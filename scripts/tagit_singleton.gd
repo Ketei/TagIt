@@ -2488,6 +2488,7 @@ func show_splash() -> void:
 	new_splash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	new_splash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	new_splash.size = get_window().size
+	new_splash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	
 	new_bg_col.color = Color(0.165, 0.169, 0.176)
 	new_bg_col.show_behind_parent = true

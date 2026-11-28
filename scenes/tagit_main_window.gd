@@ -249,14 +249,15 @@ func _ready() -> void:
 	
 	project_backup.exited_correctly = false # Set just in case.
 	
-	show_splash()
+	if OS.has_feature("editor"):
+		TagIt.show_splash()
 	
 	var splash_time: float = maxf(0.0, 2.0 - TagIt.get_splash_time())
 	
 	if 0.1 < splash_time:
 		await get_tree().create_timer(splash_time).timeout
 	
-	hide_splash()
+	TagIt.hide_splash()
 	
 	if TagIt.settings.news_shown < DataManager.TAGIT_VERSION_ARRAY:
 		_block_events = true
@@ -303,53 +304,6 @@ func _input(event: InputEvent) -> void:
 		
 	if _local_consumed:
 		get_viewport().set_input_as_handled()
-
-
-func show_splash() -> void:
-	if splash_node != null:
-		return
-	
-	front_container.visible = true
-	
-	var new_splash := TextureRect.new()
-	var new_bg_col := ColorRect.new()
-	
-	new_splash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	new_splash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	
-	new_bg_col.color = Color(0.165, 0.169, 0.176)
-	new_bg_col.show_behind_parent = true
-	new_bg_col.size = new_splash.size
-	new_bg_col.mouse_filter = Control.MOUSE_FILTER_PASS
-	
-	if FileAccess.file_exists("user://custom_splash.webp"):
-		var img := Image.load_from_file("user://custom_splash.webp")
-		if img != null:
-			new_splash.texture = ImageTexture.create_from_image(img)
-		else:
-			new_splash.texture = preload("res://textures/splash.png")
-	else:
-		new_splash.texture = preload("res://textures/splash.png")
-	
-	new_splash.add_child(new_bg_col)
-	front_container.add_child(new_splash)
-	splash_node = new_splash
-
-
-func hide_splash() -> void:
-	if splash_node == null:
-		return
-	
-	var tween: Tween = create_tween()
-	tween.tween_property(
-			splash_node,
-			^"modulate",
-			Color.TRANSPARENT,
-			0.5)
-	await tween.finished
-	splash_node.queue_free()
-	splash_node = null
-	front_container.visible = false
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
