@@ -62,7 +62,7 @@ func _on_category_icon_updated(cat_id: int, icon_id: int) -> void:
 
 func _on_category_color_updated(cat_id: int, color: String) -> void:
 	set_category_color(cat_id, color)
-	
+
 
 func create_category(cat_name: String, cat_desc: String, id: int, initial_range: int, icon_texture: Texture2D, icon_color: Color) -> void:
 	var new_category: TreeItem = create_item(root_tree)

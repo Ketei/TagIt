@@ -2,8 +2,7 @@ class_name TagItWizard
 extends Control
 
 
-signal wizard_finished(tags: Array[String])
-signal wizard_cancelled
+signal wizard_finished(success: bool, tags: Array[String])
 
 const SINGLE_COLOR_BODY: String = "monotone"
 const TWO_COLOR_BODY: String = "two tone"
@@ -2717,7 +2716,7 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
-		wizard_cancelled.emit()
+		wizard_finished.emit(false, [])
 
 
 func update_actions_character_tree(update_type: CharUpdateType, uuid: String) -> void:
@@ -2906,7 +2905,7 @@ func focus_main() -> void:
 
 
 func _on_close_wizard_pressed() -> void:
-	wizard_cancelled.emit()
+	wizard_finished.emit(false, [])
 
 
 func _on_cloth_item_edited() -> void:
@@ -3269,11 +3268,11 @@ func on_add_pairing_pressed() -> void:
 func on_next_pressed() -> void:
 	if current_page < 5:
 		if current_page == 4 and characters.size() == 0:
-			wizard_finished.emit(generate_tags())
+			wizard_finished.emit(true, generate_tags())
 		else:
 			current_page += 1
 	else:
-		wizard_finished.emit(generate_tags())
+		wizard_finished.emit(true, generate_tags())
 	
 	match current_page:
 		0:
@@ -3297,7 +3296,7 @@ func on_previous_pressed() -> void:
 	if 0 < current_page:
 		current_page -= 1
 	else:
-		wizard_cancelled.emit()
+		wizard_finished.emit(false, [])
 
 
 func on_character_tag_changed(new_char: String) -> void:

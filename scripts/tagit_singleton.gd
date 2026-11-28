@@ -2,6 +2,7 @@ class_name DataManager
 extends Node
 
 
+signal hydrus_connection_changed(connected: bool)
 signal message_logged(msg: String)
 signal group_created(group_id: int, group_name: String)
 signal group_deleted(group_id: int)
@@ -18,6 +19,7 @@ signal website_created(site_id: int, site_name: String)
 signal website_updated(site_id: int, data_updated: Dictionary)
 signal website_deleted(site_id: int)
 signal icon_created(icon_id: int)
+signal icon_deleted(icon_id: int)
 
 const DATABASE_PATH: String = "user://tag_database.db"
 const SEARCH_WILDCARD: String = "*"
@@ -47,6 +49,14 @@ enum SortingType {
 	ALPHABETICAL,
 	PRIORITY
 }
+
+var _close_signaled: bool = false
+var _hydrus_connected: bool = false:
+	set(h):
+		if h == _hydrus_connected:
+			return
+		_hydrus_connected = h
+		hydrus_connection_changed.emit(h)
 
 var tag_database: SQLite = null
 var icons: Dictionary[int, Dictionary] = {} # id: {name: string, texture: resource}
@@ -282,6 +292,14 @@ func _ready() -> void:
 	tag_search_data = PackedStringArray(data_tags)
 	tag_search_data.sort()
 	tag_search_array.sort()
+
+
+func is_connected_to_hydrus() -> bool:
+	return _hydrus_connected
+
+
+func was_close_signaled() -> bool:
+	return _close_signaled
 
 
 # --- Icons ---
@@ -1583,7 +1601,15 @@ func create_empty_tags(tags: Array[String], create_valid: bool = true) -> void:
 
 
 func get_tag_data_column(tag_id: int, column: String) -> Variant:
-	return tag_database.select_rows("data", "tag_id = " + str(tag_id), [column])[0][column]
+	var select_result: Array = tag_database.select_rows(
+			"data",
+			"tag_id = " + str(tag_id),
+			[column])
+	if select_result.is_empty():
+		return null
+	else:
+		var data: Dictionary = select_result[0]
+		return data.get(column)
 
 
 func get_tag_data_columns(tag_id: int, columns:Array[String]) -> Dictionary[String, Variant]:
@@ -2385,11 +2411,13 @@ func save_icon(icon_name: String, icon_image: Image) -> int:
 
 
 func delete_icon(icon_id: int) -> void:
+	var deleted: bool = icons.erase(icon_id)
 	tag_database.delete_rows("icons", "id = " + str(icon_id))
-	icons.erase(icon_id)
 	for cat in icon_category:
 		if icon_category[cat]["icon"] == icon_id:
 			icon_category[cat]["icon"] = 1
+	if deleted:
+		icon_deleted.emit(icon_id)
 
 
 func delete_category(category_id: int) -> void:
@@ -2481,7 +2509,6 @@ func show_splash() -> void:
 	if not splash_node.is_node_ready():
 		await splash_node.ready
 	splash_node.set_meta(&"SplashTime", Time.get_ticks_msec())
-	
 
 
 static func resize_image_to_constraints(image: Image) -> Image:

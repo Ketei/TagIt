@@ -6,7 +6,6 @@ const CREATE_GROUP_DIALOG = preload("res://scenes/dialogs/create_group_dialog.ts
 const NEW_TAG_DIALOG = preload("res://scenes/dialogs/new_tag_dialog.tscn")
 const ICON_SELECTION_DIALOG = preload("res://scenes/dialogs/icon_selection_dialog.tscn")
 const SITE_CONFIRMATION_DIALOG = preload("res://scenes/dialogs/site_confirmation_dialog.tscn")
-const SET_DESC_DIALOG = preload("res://scenes/dialogs/set_desc_dialog.tscn")
 const SET_DESC_CATEGORY_DIALOG = preload("res://scenes/dialogs/set_desc_category_dialog.tscn")
 const COLOR_PICKER_DIALOG = preload("res://scenes/dialogs/color_picker_dialog.tscn")
 const NEW_ALIAS_CONFIRM_DIALOG = preload("res://scenes/dialogs/new_alias_confirm_dialog.tscn")
@@ -23,16 +22,6 @@ const UnsavedConfirmationDialog = preload("res://scenes/dialogs/unsaved_confirma
 # ----- Resource Preload -----
 const EXPAND_DOWN_ICON = preload("res://icons/expand_down_icon.svg")
 const EXPAND_UP_ICON = preload("res://icons/expand_up_icon.svg")
-# ----- Hydrus -----
-const LOCAL_ADDRESS: String = "http://127.0.0.1:%d/"
-const HEADER: String = "Hydrus-Client-API-Access-Key:"
-# ----- eSix -----
-const ESIX_SEARCH_URL: String = "https://e621.net/wiki_pages/show_or_new?title="
-
-# Endpoints
-const THUMBNAILS: String = "get_files/thumbnail?file_id=%d"
-const SEARCH: String = "get_files/search_files?tags="
-const HYDRUS_FILE_ENDPOINT: String = "get_files/file?file_id=%d"
 
 @export var search_time: float = 0.3
 
@@ -52,10 +41,14 @@ var _block_events: bool = false:
 			3:
 				tools_panel.set_process_input(!is_blocking)
 var _help_pressed: bool = false
-var _close_signaled: bool = false
+var _close_signaled: bool = false:
+	set(c):
+		_close_signaled = c
+		TagIt._close_signaled = c
 var _cleanup_timeout: bool = false
 var _sorting_displayed: bool = false
-var _current_wiki_search: String = ""
+
+var TagIt: DataManager = SingletonManager.TagIt
 
 var selector: Control = null:
 	set(new_selector):
@@ -93,18 +86,8 @@ var current_description: String = "":
 var hydrus_connected: bool = false:
 	set(connection):
 		hydrus_connected = connection
-		if connection:
-			settings_connection_status_txt_rect.texture = load("res://icons/connected_icon.svg")
-			settings_connection_status_txt_rect.modulate = Color(0.441, 0.883, 0)
-		else:
-			settings_connection_status_txt_rect.texture = load("res://icons/disconnected_icon.svg")
-			settings_connection_status_txt_rect.modulate = Color(0.78, 0.139, 0.117)
+		TagIt._hydrus_connected = connection
 var loading_image: bool = false
-var loading_thumbnails: bool = false:
-	set(is_loading):
-		loading_thumbnails = is_loading
-		wiki_reload_images_button.disabled = is_loading
-		thumbnail_size_changer.disabled = is_loading
 
 var prio_list_node: Control = null
 var sort_submenu: PopupMenu = null
@@ -144,74 +127,26 @@ var project_index: TagItProjectResource = null
 @onready var all_tags_search_ln_edt: LineEdit = $MainContainer/TagsPanel/TagsMargin/TagSearchContainer/MenuContainer/AllTagsSearchLnEdt
 @onready var tag_search_container: Control = $MainContainer/TagsPanel/TagsMargin/TagSearchContainer
 @onready var export_tag_btn: MenuButton = $MainContainer/TagsPanel/TagsMargin/TagSearchContainer/MenuContainer/ButtonButtons/ExportTagBtn
-
 # ----------------
-# ----- Settings -----
-@onready var settings_new_icon_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/IconsContainer/TitleContainer/NewIconBtn
-@onready var settings_new_group_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/GroupsContainer/TitleContainer/NewGroupBtn
-@onready var settings_expand_api_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/InfoContainer/ExpandBtn
-@onready var settings_request_api_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer/RequestAPIBtn
-@onready var settings_connect_api_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer/ConnectAPIBtn
-@onready var settings_new_site_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer/DataContainer/ButtonsContainer/NewSiteBtn
-@onready var settings_new_cat_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/CategoryContainer/TitleContainer/NewCatBtn
-@onready var settings_icons_tree: Tree = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/IconsContainer/IconsTree
-@onready var settings_groups_tree: Tree = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/GroupsContainer/GroupsTree
-@onready var settings_category_tree: Tree = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/CategoryContainer/CategoryTree
-@onready var settings_sites_tree: Tree = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer/DataContainer/SitesTree
-@onready var settings_api_container: HBoxContainer = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer
-@onready var settings_image_load_spn_bx: SpinBox = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/ToggleContainer/ImageLoadSpnBx
-@onready var settings_load_img_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/ToggleContainer/LoadImgChkBtn
-@onready var settings_site_opt_btn: OptionButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SitePanel/MainContainer/OptionsContainer/DefaultSiteOptBtn
-@onready var settings_logs_txt_edt: TextEdit = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/LogsContainer/PanelContainer/MarginContainer/SettingsLogsTxtEdt
-@onready var settings_key_ln_edt: LineEdit = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/KeyContainer/KeyLnEdt
-@onready var settings_port_spn_bx: SpinBox = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/PortContainer/PortSpnBx
-@onready var settings_connection_status_txt_rect: TextureRect = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer/ConnectionStatusTxtRect
-@onready var settings_autofill_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutofillPanel/MainContainer/AutofillChkBtn
-@onready var settings_include_invalid_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/InvalidPanel/MainContainer/IncludeInvalidChkBtn
-@onready var settings_blacklist_remove_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistPanel/MainContainer/BlacklistRemoveChkBtn
-@onready var settings_link_e_six_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/LinksPanel/MainContainer/LinkESixChkBtn
-@onready var settings_request_sugg_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/SuggestionsContainer/RequestSuggChkBtn
-@onready var settings_relevancy_spn_bx: SpinBox = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/RelevancyContainer/MainContainer/RelevancySpnBx
-@onready var settings_search_esix_tags_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/SearchContainer/SearchESixTagsBtn
-@onready var settings_results_per_srch_spn_bx: SpinBox = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ResultsPerSearchPanel/MainContainer/HBoxContainer/ResPerSrchSpnBx
-@onready var settings_clear_logs_btn: Button = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/LogsContainer/LogsHeader/ClearLogsBtn
-@onready var settings_blacklist_used_chk_btn: CheckButton = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistUsedPanel/MainContainer/BlacklistUsedChkBtn
-@onready var settings_backup_freq_spn_bx: SpinBox = $MainContainer/SettingsPanel/SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer/HBoxContainer/BackupFreqSpnBx
 
-# --------------------
-# ----- Wiki -----
-@onready var hydrus_requester: HTTPRequest = $HydrusRequester
-@onready var hydrus_large_image: HTTPRequest = $HydrusLargeImage
-@onready var thumbnail_size_changer: OptionButton = $MainContainer/WikiPanel/WikiMargin/WikiContainer/ImageContainer/WikiDets/ThumbSize/ThumbnailSizeChanger
-@onready var wiki_gallery: ScrollContainer = $MainContainer/WikiPanel/WikiMargin/WikiContainer/ImageContainer/ScrollContainer
-@onready var wiki_title_lbl: Label = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/WikiTitleCtnr/TitleLbl
-@onready var wiki_cat_lbl: Label = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/WikiTitleCtnr/CatContainer/WikiCatLbl
-@onready var wiki_prio_lbl: Label = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/WikiTitleCtnr/CatContainer/WikiPrioLbl
-@onready var wiki_rtl: RichTextLabel = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/WikiScrollCtnr/WikiRTL
-@onready var wiki_search_ln_edt: LineEdit = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/SearchContainer/WikiSearchLnEdt
-@onready var wiki_search_btn: Button = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/SearchContainer/SearchBtn
-@onready var wiki_reload_images_button: Button = $MainContainer/WikiPanel/WikiMargin/WikiContainer/ImageContainer/WikiDets/ReloadImagesButton
-
-@onready var wiki_section_separator: HSeparator = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/SectionSeparator
-@onready var wiki_images_container: HFlowContainer = $MainContainer/WikiPanel/WikiMargin/WikiContainer/ImageContainer/ScrollContainer/ImagesContainer
-@onready var wiki_aliases_container: VBoxContainer = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/AliasesContainer
-@onready var wiki_aliases_label: Label = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/AliasesContainer/DataContainer/ScrollContainer/AliasesLabel
-@onready var wiki_parents_container: VBoxContainer = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/ParentsContainer
-@onready var wiki_parents_label: Label = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/InfoMargin/InfoContainer/ParentsContainer/DataContainer/ScrollContainer/ParentsLabel
-@onready var wiki_image_side: VBoxContainer = $MainContainer/WikiPanel/WikiMargin/WikiContainer/ImageContainer
-@onready var wiki_esix_search_btn: Button = $MainContainer/WikiPanel/WikiMargin/WikiContainer/WikiInfoContainer/SearchContainer/eSixSearchBtn
-
-# ----------------
 # ----- Backworkers -----
 @onready var hydrus_images: HydrusWorker = $HydrusNode
+@onready var hydrus_requester: HTTPRequest = $HydrusRequester
+@onready var hydrus_large_image: HTTPRequest = $HydrusLargeImage
 @onready var backup_timer: Timer = $BackupTimer
-
 # -----------------------
+
+# ---- Splash ----
+@onready var front_container: PanelContainer = $FrontContainer
+var splash_node: Control
+# ----------------
 
 @onready var tab_bar: TabBar = $MainContainer/MenuMargin/MenuContainer/TabBar
 
 
 func _ready() -> void:
+	TagIt = SingletonManager.TagIt
+	
 	var window := get_window()
 	window.title = "TagIt - New Project"
 	window.min_size = Vector2i(1280, 720)
@@ -233,44 +168,11 @@ func _ready() -> void:
 	sort_submenu.id_pressed.connect(_on_sort_submenu_id_selected)
 	menu_button.get_popup().set_item_submenu_node(7, sort_submenu)
 	
+	front_container.visible = false
 	tag_searcher.visible = true
 	tag_editor.visible = false
-	settings_api_container.visible = false
-	
-	wiki_section_separator.visible = false
-	wiki_parents_container.visible = false
-	wiki_aliases_container.visible = false
 	
 	generate_icon_range()
-	
-	settings_category_tree.icon_range = icon_range.size() - 1
-	settings_category_tree.icon_string = generate_icon_string()
-	
-	var categories: Dictionary = SingletonManager.TagIt.get_categories()
-	var sites: Dictionary = SingletonManager.TagIt.get_sites()
-	var groups: Dictionary = SingletonManager.TagIt.get_tag_groups()
-	
-	for category in categories:
-		settings_category_tree.create_category(
-				categories[category]["name"],
-				categories[category]["description"],
-				category,
-				Arrays.binary_search(icon_range, categories[category]["icon_id"]),
-				SingletonManager.TagIt.get_icon_texture(categories[category]["icon_id"]),
-				Color.from_string(categories[category]["icon_color"], Color.WHITE))
-	
-	for icon in SingletonManager.TagIt.icons:
-		var icon_name: String = SingletonManager.TagIt.get_icon_name(icon)
-		var icon_texture: Texture2D = SingletonManager.TagIt.get_icon_texture(icon)
-		settings_icons_tree.add_icon(icon, icon_name, icon_texture)
-	
-	for site in sites:
-		settings_sites_tree.add_site(
-			sites[site]["name"], site)
-	
-	for group in groups:
-		settings_groups_tree.create_group(groups[group]["name"],
-		group)
 	
 	var menu_popup: PopupMenu = menu_button.get_popup()
 	
@@ -286,45 +188,12 @@ func _ready() -> void:
 	help_button.get_popup().set_item_shortcut(0, load("res://shortcuts/about_shortcut.tres"))
 	
 	# --- Loading and applying TagIt saved settings ---
-	wiki_search_ln_edt.use_timer = SingletonManager.TagIt.settings.use_autofill
-	settings_results_per_srch_spn_bx.value = SingletonManager.TagIt.settings.results_per_search
-	settings_autofill_chk_btn.button_pressed = SingletonManager.TagIt.settings.use_autofill
-	settings_include_invalid_chk_btn.button_pressed = SingletonManager.TagIt.settings.include_invalid
-	settings_blacklist_remove_chk_btn.button_pressed = SingletonManager.TagIt.settings.blacklist_removed
-	settings_link_e_six_chk_btn.button_pressed = SingletonManager.TagIt.settings.link_to_esix
-	settings_load_img_chk_btn.button_pressed = SingletonManager.TagIt.settings.load_wiki_images
-	settings_search_esix_tags_btn.button_pressed = SingletonManager.TagIt.settings.search_tags_on_esix
-	if settings_load_img_chk_btn.button_pressed:
-		settings_image_load_spn_bx.editable = true
-		settings_key_ln_edt.editable = true
-		settings_port_spn_bx.editable = true
-		settings_request_api_btn.disabled = false
-		settings_connect_api_btn.disabled = false
-	settings_image_load_spn_bx.value = SingletonManager.TagIt.settings.wiki_images
-	settings_request_sugg_chk_btn.button_pressed = SingletonManager.TagIt.settings.request_suggestions
-	settings_relevancy_spn_bx.value = SingletonManager.TagIt.settings.suggestion_relevancy
-	settings_relevancy_spn_bx.editable = settings_request_sugg_chk_btn.button_pressed
-	settings_blacklist_used_chk_btn.button_pressed = SingletonManager.TagIt.settings.blacklist_used_suggestions
-	wiki_image_side.visible = settings_load_img_chk_btn.button_pressed
-	thumbnail_size_changer.select(SingletonManager.TagIt.settings.wiki_thumbnail_size)
-	match SingletonManager.TagIt.settings.wiki_thumbnail_size:
-		0:
-			wiki_gallery.set_thumbnail_size(Vector2i(100, 100))
-		1:
-			wiki_gallery.set_thumbnail_size(Vector2i(150, 150))
-		2:
-			wiki_gallery.set_thumbnail_size(Vector2i(300, 300))
-		3:
-			wiki_gallery.set_thumbnail_size(Vector2i(600, 600))
-	$MainContainer/TaggerContainer/MainMargin/Containers/TagsContainer.size.x = SingletonManager.TagIt.settings.tag_container_width
-	#tagger_suggestion_tree.size.y = SingletonManager.TagIt.settings.suggestions_height
-	backup_timer.wait_time = maxf(60.0, float(SingletonManager.TagIt.settings.backup_frequency) * 60.0)
-	settings_backup_freq_spn_bx.value = SingletonManager.TagIt.settings.backup_frequency
+	$MainContainer/TaggerContainer/MainMargin/Containers/TagsContainer.size.x = TagIt.settings.tag_container_width
+	backup_timer.wait_time = maxf(60.0, float(TagIt.settings.backup_frequency) * 60.0)
 	
 	# Checking for autosaves
 	project_backup = AutoSave.get_autosave_file()
 	if not project_backup.exited_correctly:
-		#var restore_groups:Dictionary = SingletonManager.TagIt.get_groups_and_tags(project_backup.groups)
 		tagger_container.set_tags_of_list("", project_backup.main_list)
 		for list_id in project_backup.lists:
 			tagger_container.set_tags_of_list(
@@ -366,101 +235,41 @@ func _ready() -> void:
 	all_tags_tree.delete_tag_pressed.connect(on_delete_tag_pressed)
 	export_tag_btn.get_popup().id_pressed.connect(on_export_button_id_pressed)
 	$MainContainer/TagsPanel/TagsMargin/TagSearchContainer/MenuContainer/ButtonButtons/ImportMenuBtn.get_popup().id_pressed.connect(on_import_button_id_pressed)
-	# --- Wiki ---
-	thumbnail_size_changer.item_selected.connect(on_thumbnail_size_changed)
-	wiki_search_ln_edt.text_submitted.connect(on_wiki_searched)
-	hydrus_images.frames_created.connect(on_wiki_frame_created)
-	hydrus_images.frames_loading_finished.connect(on_frames_loading_finished)
-	wiki_gallery.thumbnail_pressed.connect(on_wiki_thumbnail_pressed)
-	hydrus_images.full_image_loaded.connect(on_wiki_image_loaded)
-	wiki_panel.load_next_image.connect(on_wiki_next_image)
-	wiki_panel.load_previous_image.connect(on_wiki_previous_image)
-	wiki_esix_search_btn.pressed.connect(on_esix_wiki_search)
-	wiki_search_ln_edt.timer_finished.connect(on_wiki_timer_timeout)
-	wiki_search_btn.pressed.connect(on_wiki_search_button_pressed)
-	wiki_reload_images_button.pressed.connect(_on_reload_images_pressed)
+	
 	# --- Tools ---
 	tools_panel.tags_requested.connect(_on_tool_tag_requested)
-	# --- Settings ---
-	settings_load_img_chk_btn.toggled.connect(on_api_toggle_changed)
-	settings_expand_api_btn.pressed.connect(on_expand_api_pressed)
-	settings_new_site_btn.pressed.connect(on_new_site_pressed)
-	settings_category_tree.set_category_desc_pressed.connect(on_set_category_desc)
-	settings_category_tree.set_category_color_pressed.connect(on_set_category_color)
-	settings_category_tree.category_icon_changed.connect(on_category_icon_changed)
-	settings_category_tree.category_deleted.connect(on_category_deleted)
-	settings_new_cat_btn.pressed.connect(on_create_category_pressed)
-	settings_groups_tree.group_desc_updated.connect(on_set_group_desc)
-	settings_groups_tree.group_deleted.connect(on_group_deleted)
-	settings_new_group_btn.pressed.connect(on_create_group_pressed)
-	settings_icons_tree.icon_deleted.connect(on_delete_icon)
-	settings_new_icon_btn.pressed.connect(on_create_icon_pressed)
-	settings_connect_api_btn.pressed.connect(on_connect_to_hydrus)
-	settings_request_api_btn.pressed.connect(on_request_pressed)
-	settings_request_sugg_chk_btn.toggled.connect(_on_request_tags_toggled)
-	settings_autofill_chk_btn.toggled.connect(on_autofill_toggled)
-	settings_include_invalid_chk_btn.toggled.connect(on_include_invalid_toggled)
-	settings_blacklist_remove_chk_btn.toggled.connect(on_blacklist_suggestions_toggled)
-	settings_link_e_six_chk_btn.toggled.connect(on_link_esix_toggled)
-	settings_request_sugg_chk_btn.toggled.connect(on_request_suggestions_toggled)
-	settings_relevancy_spn_bx.value_changed.connect(on_suggest_relevancy_value_changed)
-	settings_site_opt_btn.item_selected.connect(on_default_site_changed)
-	settings_search_esix_tags_btn.toggled.connect(on_search_esix_tags_toggled)
-	settings_results_per_srch_spn_bx.value_changed.connect(on_results_per_search_changed)
-	settings_image_load_spn_bx.value_changed.connect(on_wiki_image_amount_changed)
-	settings_clear_logs_btn.pressed.connect(_on_clear_logs_pressed)
-	settings_blacklist_used_chk_btn.toggled.connect(_on_blacklist_used_suggestions_toggled)
-	settings_backup_freq_spn_bx.value_changed.connect(_on_backup_timer_changed)
+	
 	# -- Others --
 	backup_timer.timeout.connect(_on_backup_timer_timeout)
 	
-	SingletonManager.TagIt.website_created.connect(on_website_changed)
-	SingletonManager.TagIt.website_deleted.connect(on_website_changed)
-	SingletonManager.TagIt.tag_updated.connect(on_tag_updated)
-	SingletonManager.TagIt.message_logged.connect(on_log_created)
+	TagIt.tag_updated.connect(on_tag_updated)
+	TagIt.icon_created.connect(_on_icon_created_or_deleted)
+	TagIt.icon_deleted.connect(_on_icon_created_or_deleted)
+	TagIt.settings.backup_time_changed.connect(_on_backup_timer_changed)
 	
 	project_backup.exited_correctly = false # Set just in case.
 	
-	settings_sites_tree.website_activated.connect(_on_website_activated)
+	show_splash()
 	
-	if OS.has_feature("editor"): # Show splash only in editor for testing purposes.
-		SingletonManager.TagIt.show_splash()
-	
-	var splash_time: float = maxf(0.0, 2.0 - SingletonManager.TagIt.get_splash_time())
+	var splash_time: float = maxf(0.0, 2.0 - TagIt.get_splash_time())
 	
 	if 0.1 < splash_time:
 		await get_tree().create_timer(splash_time).timeout
 	
-	SingletonManager.TagIt.hide_splash()
+	hide_splash()
 	
-	if SingletonManager.TagIt.settings.news_shown < DataManager.TAGIT_VERSION_ARRAY:
+	if TagIt.settings.news_shown < DataManager.TAGIT_VERSION_ARRAY:
 		_block_events = true
 		var news_window: PanelContainer = preload("res://scenes/update_window.tscn").instantiate()
 		news_window.window_closed.connect(_on_news_closed)
 		add_child(news_window)
 		news_window.visible = true
 	
-	if SingletonManager.TagIt.settings.load_wiki_images and SingletonManager.TagIt.settings.has_valid_hydrus_login():
-		settings_connection_status_txt_rect.modulate = Color(0.88, 0.727, 0.104)
-		settings_connect_api_btn.disabled = true
-		settings_request_api_btn.disabled = true
-		settings_key_ln_edt.editable = false
-		settings_port_spn_bx.editable = false
-		
-		settings_port_spn_bx.value = SingletonManager.TagIt.settings.hydrus_port
-		settings_key_ln_edt.text = SingletonManager.TagIt.settings.hydrus_key
-		hydrus_connected = await connect_to_hydrus(
-				SingletonManager.TagIt.settings.hydrus_port,
-				SingletonManager.TagIt.settings.hydrus_key)
-		
-		if not hydrus_connected:
-			settings_request_api_btn.disabled = false
-			settings_key_ln_edt.editable = true
-			settings_port_spn_bx.editable = true
-		else:
-			settings_connect_api_btn.text = "Disconnect"
-		
-		settings_connect_api_btn.disabled = false
+	if TagIt.settings.load_wiki_images and TagIt.settings.has_valid_hydrus_login():
+		settings_panel.set_connection_gui_enabled(false)
+		hydrus_connected = await hydrus_images.connect_to_hydrus(
+				TagIt.settings.hydrus_port,
+				TagIt.settings.hydrus_key)
 
 
 func _input(event: InputEvent) -> void:
@@ -494,7 +303,53 @@ func _input(event: InputEvent) -> void:
 		
 	if _local_consumed:
 		get_viewport().set_input_as_handled()
+
+
+func show_splash() -> void:
+	if splash_node != null:
 		return
+	
+	front_container.visible = true
+	
+	var new_splash := TextureRect.new()
+	var new_bg_col := ColorRect.new()
+	
+	new_splash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	new_splash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	
+	new_bg_col.color = Color(0.165, 0.169, 0.176)
+	new_bg_col.show_behind_parent = true
+	new_bg_col.size = new_splash.size
+	new_bg_col.mouse_filter = Control.MOUSE_FILTER_PASS
+	
+	if FileAccess.file_exists("user://custom_splash.webp"):
+		var img := Image.load_from_file("user://custom_splash.webp")
+		if img != null:
+			new_splash.texture = ImageTexture.create_from_image(img)
+		else:
+			new_splash.texture = preload("res://textures/splash.png")
+	else:
+		new_splash.texture = preload("res://textures/splash.png")
+	
+	new_splash.add_child(new_bg_col)
+	front_container.add_child(new_splash)
+	splash_node = new_splash
+
+
+func hide_splash() -> void:
+	if splash_node == null:
+		return
+	
+	var tween: Tween = create_tween()
+	tween.tween_property(
+			splash_node,
+			^"modulate",
+			Color.TRANSPARENT,
+			0.5)
+	await tween.finished
+	splash_node.queue_free()
+	splash_node = null
+	front_container.visible = false
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
@@ -600,22 +455,19 @@ func save_current_project() -> void:
 	set_save_required(false)
 
 
-func _on_backup_timer_changed(new_value: int) -> void:
-	new_value = clampi(new_value, 0, 30)
-	if new_value <= 0:
+func _on_backup_timer_changed(minutes: int) -> void:
+	if minutes <= 0:
 		if not backup_timer.is_stopped():
 			backup_timer.stop()
 	else:
-		backup_timer.wait_time = float(new_value) * 60.0
+		backup_timer.wait_time = float(minutes) * 60.0
 		if _save_required:
 			if backup_timer.is_stopped():
 				backup_timer.start()
 			else:
-				if float(new_value) * 60.0 < backup_timer.time_left:
+				if float(minutes) * 60.0 < backup_timer.time_left:
 					backup_timer.stop()
 					backup_timer.start()
-	
-	SingletonManager.TagIt.settings.backup_frequency = new_value
 
 
 func _on_backup_timer_timeout() -> void:
@@ -645,12 +497,8 @@ func _list_changed() -> void:
 		set_save_required(true)
 	if not _backup_required:
 		_backup_required = true
-	if 0 < SingletonManager.TagIt.settings.backup_frequency and backup_timer.is_stopped():
+	if 0 < TagIt.settings.backup_frequency and backup_timer.is_stopped():
 		backup_timer.start()
-
-
-func _on_blacklist_used_suggestions_toggled(enabled: bool) -> void:
-	SingletonManager.TagIt.settings.blacklist_used_suggestions = enabled
 
 
 func _on_sort_submenu_id_selected(id: int) -> void:
@@ -706,7 +554,7 @@ func on_export_button_id_pressed(id: int) -> void:
 		0: # Export tags
 			on_export_tags_pressed()
 		1: # Export All
-			on_tags_exported(SingletonManager.TagIt.get_all_tag_ids(true))
+			on_tags_exported(TagIt.get_all_tag_ids(true))
 
 
 func on_file_selected(file_path: String, overwrite: bool, file_dialog: FileDialog) -> void:
@@ -716,14 +564,14 @@ func on_file_selected(file_path: String, overwrite: bool, file_dialog: FileDialo
 	file_dialog.queue_free()
 	
 	if file_string.is_empty():
-		SingletonManager.TagIt.log_message(
+		TagIt.log_message(
 				"The file couldn't be loaded.",
 				DataManager.LogLevel.ERROR)
 		notify_import(false, false)
 		return
 	
 	if json.parse(file_string) != OK:
-		SingletonManager.TagIt.log_message(
+		TagIt.log_message(
 				str(
 						"There was an error while trying to parse tag data on line ",
 						json.get_error_line(),
@@ -734,7 +582,7 @@ func on_file_selected(file_path: String, overwrite: bool, file_dialog: FileDialo
 		return
 	
 	if typeof(json.data) != TYPE_DICTIONARY:
-		SingletonManager.TagIt.log_message(
+		TagIt.log_message(
 				"The data structure in the provided JSON couldn't be loaded.",
 				DataManager.LogLevel.ERROR)
 		notify_import(false, false)
@@ -743,7 +591,7 @@ func on_file_selected(file_path: String, overwrite: bool, file_dialog: FileDialo
 	var data: Dictionary = json.data.duplicate()
 
 	if not json.data.has("type"):
-		SingletonManager.TagIt.log_message(
+		TagIt.log_message(
 				"[JSON PARSER] JSON missing type.",
 				DataManager.LogLevel.ERROR)
 		notify_import(false, false)
@@ -751,12 +599,12 @@ func on_file_selected(file_path: String, overwrite: bool, file_dialog: FileDialo
 	
 	if data["type"] == 0:
 		if not data.has_all(["aliases", "category", "group", "group_desc", "group_suggestions", "is_valid", "name", "parents", "priority", "suggestions", "tooltip", "type", "wiki"]):
-			SingletonManager.TagIt.log_message("[JSON PARSER] JSON data is a dictionary but is missing some keys.", SingletonManager.TagIt.LogLevel.ERROR)
+			TagIt.log_message("[JSON PARSER] JSON data is a dictionary but is missing some keys.", TagIt.LogLevel.ERROR)
 			notify_import(false, false)
 			return
 	
 		if not typeof(data["category"]) == TYPE_DICTIONARY or not data["category"].has_all(["category_color", "category_icon", "description", "icon_name", "name"]):
-			SingletonManager.TagIt.log_message("[JSON PARSER] JSON data category is missing some data.", SingletonManager.TagIt.LogLevel.ERROR)
+			TagIt.log_message("[JSON PARSER] JSON data category is missing some data.", TagIt.LogLevel.ERROR)
 			notify_import(false, false)
 			return
 		
@@ -764,7 +612,7 @@ func on_file_selected(file_path: String, overwrite: bool, file_dialog: FileDialo
 		
 	elif data["type"] == 1:
 		if not data.has_all(["categories", "groups", "icons", "tags", "type"]):
-			SingletonManager.TagIt.log_message("[JSON PARSER] JSON data is a dictionary but is missing some keys.", SingletonManager.TagIt.LogLevel.ERROR)
+			TagIt.log_message("[JSON PARSER] JSON data is a dictionary but is missing some keys.", TagIt.LogLevel.ERROR)
 			notify_import(false, false)
 			return
 		json_group_to_db(data, overwrite)
@@ -811,64 +659,6 @@ func on_export_dialog_cancelled(file_dialog: FileDialog) -> void:
 	file_dialog.queue_free()
 
 
-func on_wiki_image_amount_changed(new_amount: int) -> void:
-	SingletonManager.TagIt.settings.wiki_images = new_amount
-
-
-func on_results_per_search_changed(new_amount: int) -> void:
-	SingletonManager.TagIt.settings.results_per_search = new_amount
-
-
-func on_search_esix_tags_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.search_tags_on_esix = is_toggled
-
-
-func on_wiki_timer_timeout() -> void:
-	if not wiki_search_ln_edt.has_focus():
-		return
-	
-	wiki_search_ln_edt.clear_list()
-	
-	var clean_text: String = wiki_search_ln_edt.text.strip_edges().to_lower()
-	var prefix: bool = clean_text.ends_with(DataManager.SEARCH_WILDCARD)
-	var suffix: bool = clean_text.begins_with(DataManager.SEARCH_WILDCARD)
-	
-	if prefix:
-		clean_text = clean_text.trim_prefix(DataManager.SEARCH_WILDCARD).strip_edges(true, false)
-	if suffix:
-		clean_text = clean_text.trim_suffix(DataManager.SEARCH_WILDCARD).strip_edges(false, true)
-	
-	while clean_text.begins_with(DataManager.SEARCH_WILDCARD):
-		clean_text = clean_text.trim_prefix(DataManager.SEARCH_WILDCARD).strip_edges(true, false)
-	
-	while clean_text.ends_with(DataManager.SEARCH_WILDCARD):
-		clean_text = clean_text.trim_suffix(DataManager.SEARCH_WILDCARD).strip_edges(false, true)
-	
-	if clean_text.is_empty():
-		return
-	
-	var results: PackedStringArray = []
-	
-	if prefix and suffix:
-		results = SingletonManager.TagIt.search_for_tag_contains(clean_text, wiki_search_ln_edt.item_limit, true)
-	elif suffix:
-		results = SingletonManager.TagIt.search_for_tag_suffix(clean_text, wiki_search_ln_edt.item_limit, true)
-	else:
-		results = SingletonManager.TagIt.search_for_tag_prefix(clean_text, wiki_search_ln_edt.item_limit, true)
-	
-	var id_results: Array[int] = Array(SingletonManager.TagIt.get_tags_ids(results).values(), TYPE_INT, &"", null)
-	
-	var tags_with_aliases: Dictionary = SingletonManager.TagIt.get_aliases_consequent_names_from(id_results)
-	
-	if not results.is_empty():
-		for tag in results:
-			if tags_with_aliases.has(SingletonManager.TagIt.get_tag_id(tag)):
-				wiki_search_ln_edt.add_item(tag, tags_with_aliases[SingletonManager.TagIt.get_tag_id(tag)])
-			else:
-				wiki_search_ln_edt.add_item(tag)
-		wiki_search_ln_edt.show_items()
-
-
 func sort_tags_alphabetical() -> void:
 	if _sorting_displayed:
 		return
@@ -879,28 +669,6 @@ func sort_tags_category() -> void:
 	if _sorting_displayed:
 		return
 	tagger_container.sort_tags_category()
-
-
-func on_wizard_finished(tags: Array[String], inputs_silenced: Control, silenced: bool) -> void:
-	tagger_container.add_tags_from_action("Add Wizard Tags", tags)
-	_block_events = false
-	selector.queue_free()
-	selector = null
-	
-	if silenced and inputs_silenced != null:
-		inputs_silenced.set_process_input(true)
-
-
-func on_wizard_cancelled(inputs_silenced: Control, silenced: bool) -> void:
-	selector.queue_free()
-	selector = null
-	if silenced and inputs_silenced != null:
-		inputs_silenced.set_process_input(true)
-
-
-func on_esix_wiki_search() -> void:
-	OS.shell_open(
-		ESIX_SEARCH_URL + wiki_search_ln_edt.text.strip_edges())
 
 
 func _on_create_alt_list_pressed() -> void:
@@ -938,7 +706,7 @@ func _on_create_alt_list_pressed() -> void:
 			tagger_container.load_tag_list(id)
 
 
-func instantiate_save_selector() -> void:
+func instantiate_save_selector(as_copy: bool = false) -> void:
 	get_viewport().gui_release_focus()
 	var texture: Texture2D = tagger_container.get_project_thumbnail_image()
 	backup_timer.paused = true
@@ -965,18 +733,18 @@ func instantiate_save_selector() -> void:
 	var new_title: String = result[1]
 	var new_description: String = result[2]
 	
-	if SingletonManager.TagIt.verbose:
-		SingletonManager.TagIt.log_silent(
-				"[TagIt] Saving project with UUID: " + current_project_uuid,
-				DataManager.LogLevel.INFO)
-	
 	loaded_project.title = new_title
 	loaded_project.description = new_description
 	
-	if current_project_uuid.is_empty():
+	if current_project_uuid.is_empty() or as_copy:
 		loaded_project._uuid = UUID.generate_new()
 		project_index.create_from_project(loaded_project)
 		project_index.save()
+	
+	if TagIt.verbose:
+		TagIt.log_silent(
+				"[TagIt] Saving project with UUID: " + current_project_uuid,
+				DataManager.LogLevel.INFO)
 	
 	save_current_project()
 	
@@ -1014,8 +782,8 @@ func instance_project_loader_selector() -> void:
 		backup_timer.paused = false
 		return
 	
-	if SingletonManager.TagIt.verbose:
-		SingletonManager.TagIt.log_silent(
+	if TagIt.verbose:
+		TagIt.log_silent(
 				"[TagIt] Opening project with UUID: " + project,
 				DataManager.LogLevel.INFO)
 	
@@ -1088,24 +856,22 @@ func instance_preset_selector() -> void:
 
 func instantiate_wizard() -> void:
 	get_viewport().gui_release_focus()
-	var input_silenced: Control = null
-	if tagger_container.visible:
-		input_silenced = tagger_container
-	elif wiki_panel.visible:
-		input_silenced = wiki_panel
-	elif tools_panel.visible:
-		input_silenced = tools_panel
-	var processing_input: bool = input_silenced.is_processing_input() if input_silenced != null else false
-	if input_silenced != null:
-		input_silenced.set_process_input(false)
-	
 	var res: Resource = tagger_container.get_current_list_image()
-	selector = preload("res://scenes/wizard.tscn").instantiate()
-	selector.wizard_finished.connect(on_wizard_finished.bind(input_silenced, processing_input))
-	selector.wizard_cancelled.connect(on_wizard_cancelled.bind(input_silenced, processing_input))
-	add_child(selector)
-	selector.focus_main()
-	selector.set_project_texture(res)
+	var wizard: TagItWizard = preload("res://scenes/wizard.tscn").instantiate()
+	selector = wizard
+	add_child(wizard)
+	
+	wizard.focus_main()
+	wizard.set_project_texture(res)
+	
+	var result: Array = await wizard.wizard_finished
+	wizard.queue_free()
+	selector = null
+	
+	if not result[0]:
+		return
+	
+	tagger_container.add_tags_from_action("Add Wizard Tags", result[1])
 
 
 func instantiate_blacklist() -> void:
@@ -1147,9 +913,9 @@ func on_menu_button_id_selected(id: int) -> void:
 						save_current_project()
 					else:
 						if selector != null:
-							SingletonManager.TagIt.log_message(
+							TagIt.log_message(
 								"[ERROR] Loading tried to save but selector is in memory.",
-								SingletonManager.TagIt.LogLevel.ERROR)
+								TagIt.LogLevel.ERROR)
 							save_confirmation.queue_free()
 							backup_timer.paused = false
 							return
@@ -1179,9 +945,9 @@ func on_menu_button_id_selected(id: int) -> void:
 				save_current_project()
 			else:
 				if selector != null:
-					SingletonManager.TagIt.log_message(
+					TagIt.log_message(
 						"[ERROR] Loading tried to save but selector is in memory.",
-						SingletonManager.TagIt.LogLevel.ERROR)
+						TagIt.LogLevel.ERROR)
 					return
 				
 				instantiate_save_selector()
@@ -1189,9 +955,9 @@ func on_menu_button_id_selected(id: int) -> void:
 			if _block_events:
 				return
 			if selector != null:
-				SingletonManager.TagIt.log_message(
+				TagIt.log_message(
 					"[ERROR] Loading tried to open but selector is in memory.",
-					SingletonManager.TagIt.LogLevel.ERROR)
+					TagIt.LogLevel.ERROR)
 				return
 			instance_project_loader_selector()
 		4: # Sort Alphabetical
@@ -1222,12 +988,11 @@ func on_menu_button_id_selected(id: int) -> void:
 			if _block_events:
 				return
 			if selector != null:
-				SingletonManager.TagIt.log_message(
+				TagIt.log_message(
 					"[ERROR] Loading tried to save but selector is in memory.",
-					SingletonManager.TagIt.LogLevel.ERROR)
+					TagIt.LogLevel.ERROR)
 				return
-			
-			instantiate_save_selector()
+			instantiate_save_selector(true)
 		17: # Change Prio
 			if prio_list_node != null:
 				return
@@ -1263,57 +1028,9 @@ func new_list() -> void:
 		backup_timer.stop()
 
 
-func on_selector_project_saved(title: String) -> void:
-	selector.set_emit_signals(false)
-	if SingletonManager.TagIt.verbose:
-		SingletonManager.TagIt.log_silent(
-				"[TagIt] Saving project with UUID: " + current_project_uuid,
-				DataManager.LogLevel.INFO)
-	
-	loaded_project.title = title
-	
-	if current_project_uuid.is_empty():
-		loaded_project._uuid = UUID.generate_new()
-		project_index.create_from_project(loaded_project)
-		project_index.save()
-	
-	save_current_project()
-	
-	set_save_required(false, false)
-	get_window().title = "TagIt - " + title
-	selector.play_outro()
-	await selector.outro_finished
-	selector.visible = false
-	selector.queue_free()
-	selector = null
-	_saving = false
-
-
-func on_selector_project_selected(project_uuid: String) -> void:
-	selector.set_emit_signals(false)
-	if SingletonManager.TagIt.verbose:
-		SingletonManager.TagIt.log_silent(
-				"[TagIt] Opening project with UUID: " + project_uuid,
-				DataManager.LogLevel.INFO)
-	
-	var project: TagItProject = project_index.get_project_data(project_uuid)
-	tagger_container.load_project(project)
-	loaded_project = project
-	
-	get_window().title = "TagIt - " + project.title
-	set_save_required(false, false)
-	current_title = project.title
-	
-	selector.play_outro()
-	await selector.outro_finished
-	selector.visible = false
-	selector.queue_free()
-	selector = null
-
-
 func on_selector_project_deleted(project_uuid: String, card: TagItProjectCard) -> void:
-	if SingletonManager.TagIt.verbose:
-		SingletonManager.TagIt.log_silent(
+	if TagIt.verbose:
+		TagIt.log_silent(
 				"[TagIt] Deleting project with UUID: " + project_uuid,
 				DataManager.LogLevel.INFO)
 	
@@ -1329,35 +1046,6 @@ func on_selector_project_deleted(project_uuid: String, card: TagItProjectCard) -
 		await selector.erase_card(card)
 
 
-
-func on_selector_close_pressed(is_save: bool = false) -> void:
-	selector.set_emit_signals(false)
-	selector.play_outro()
-	await selector.outro_finished
-	selector.visible = false
-	selector.queue_free()
-	selector = null
-	if is_save:
-		_saving = false
-
-
-func on_selector_template_selected(template_uuid: String) -> void:
-	selector.set_emit_signals(false)
-	var request_suggestions: bool = SingletonManager.TagIt.settings.request_suggestions
-	SingletonManager.TagIt.settings.request_suggestions = false
-	var templates := TemplateResource.get_templates()
-	var template_data: = templates.get_template(template_uuid)
-	
-	tagger_container.load_template(template_data)
-	
-	selector.play_outro()
-	await selector.outro_finished
-	selector.visible = false
-	selector.queue_free()
-	selector = null
-	SingletonManager.TagIt.settings.request_suggestions = request_suggestions
-
-
 func on_selector_template_erased(template_uuid: String, card: TagItProjectCard) -> void:
 	tools_panel.on_template_deleted(template_uuid)
 	var templates := TemplateResource.get_templates()
@@ -1368,406 +1056,16 @@ func on_selector_template_erased(template_uuid: String, card: TagItProjectCard) 
 		await selector.erase_card(card)
 
 
-func on_default_site_changed(default_site: int) -> void:
-	SingletonManager.TagIt.settings.default_site = default_site
-
-
-func on_suggest_relevancy_value_changed(new_value: int) -> void:
-	SingletonManager.TagIt.settings.suggestion_relevancy = new_value
-
-
-func on_request_suggestions_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.request_suggestions = is_toggled
-
-
-func on_autofill_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.use_autofill = is_toggled
-	wiki_search_ln_edt.use_timer = is_toggled
-	tagger_container.set_autofill(is_toggled)
-
-
-func on_include_invalid_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.include_invalid = is_toggled
-
-
-func on_blacklist_suggestions_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.blacklist_removed = is_toggled
-
-
-func on_link_esix_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.link_to_esix = is_toggled
-
-
-func parse_hydrus_image_headers(headers_array: PackedStringArray) -> Dictionary:
-	var _headers: Dictionary = {}
-	for item in headers_array:
-		var elements = item.split(":")
-		_headers[elements[0].strip_edges().to_lower()] = elements[1].strip_edges()
-	return _headers
-
-
-func get_thumbnails(ids_array: Array) -> void:
-	if loading_thumbnails:
-		return
-	
-	loading_thumbnails = true
-	# http://127.0.0.1:%d/ -> http://127.0.0.1:1234/
-	var ip_port: String = LOCAL_ADDRESS % SingletonManager.TagIt.settings.hydrus_port
-	
-	# http://127.0.0.1:1234/ -> http://127.0.0.1:1234/get_files/thumbnail?file_id=%d
-	var thumbnail_endpoint: String = ip_port.path_join(THUMBNAILS)
-	
-	#var url_building: String = LOCAL_ADDRESS.format([SingletonManager.TagIt.settings.hydrus_port]) + THUMBNAILS
-	var frames_to_create: Dictionary = {}
-	var headers := get_hydrus_headers()
-	
-	for pic_id in ids_array:
-		if _close_signaled:
-			break
-		var url: String = thumbnail_endpoint % pic_id
-		
-		hydrus_requester.request(url, headers)
-		var response_array = await hydrus_requester.request_completed
-		
-		if response_array[0] != OK or response_array[1] != 200:
-			continue
-		
-		var _heads: Dictionary = parse_hydrus_image_headers(response_array[2])
-		frames_to_create[int(pic_id)] = {
-			"data": response_array[3],
-			"format": _heads["content-type"].split("/")[1]
-			}
-		
-	if not _close_signaled:
-		hydrus_images.create_frames.emit(frames_to_create)
-
-
-func on_wiki_frame_created(frames: SpriteFrames, id: int) -> void:
-	wiki_gallery.create_image(frames.get_frame_texture(&"default", 0), id)
-
-
-func on_wiki_thumbnail_pressed(thumbnail_id: int, img_idx: int) -> void:
-	if loading_image:
-		return
-	
-	loading_image = true
-	wiki_panel.show_spinner()
-	var ip_port: String = LOCAL_ADDRESS % SingletonManager.TagIt.settings.hydrus_port
-	var endpoint: String = ip_port.path_join(HYDRUS_FILE_ENDPOINT)
-	var url: String = endpoint % thumbnail_id
-	
-	hydrus_large_image.request(url, get_hydrus_headers())
-	var response: Array = await hydrus_large_image.request_completed
-	
-	if response[0] != OK or response[1] != 200 or _close_signaled:
-		wiki_panel.hide_throbber()
-		loading_image = false
-		return
-	
-	var _heads: Dictionary = parse_hydrus_image_headers(response[2])
-	hydrus_images.load_full_image.emit(response[3], _heads["content-type"].split("/")[1])
-	wiki_panel.image_index = img_idx
-
-
 func _on_search_in_wiki_pressed(tag: String) -> void:
-	if wiki_search_ln_edt.editable:
+	if wiki_panel.search_available():
 		tab_bar.current_tab = 1
-		wiki_search_ln_edt.text = tag
-		on_wiki_searched(tag)
-
-
-func on_wiki_image_loaded(full_image: SpriteFrames, animated: bool) -> void:
-	if not animated:
-		wiki_panel.set_static_image(
-				full_image.get_frame_texture(&"default", 0))
-	else:
-		wiki_panel.set_gif(full_image)
-	
-	loading_image = false
-
-
-func _on_reload_images_pressed() -> void:
-	if not SingletonManager.TagIt.settings.load_wiki_images or not hydrus_connected:
-		return
-	wiki_search_ln_edt.editable = false
-	wiki_search_btn.disabled = true
-	
-	wiki_gallery.clear_gallery()
-	var files = await search_hydrus_files(
-			Array([_current_wiki_search], TYPE_STRING, &"", null),
-			SingletonManager.TagIt.settings.wiki_images)
-	get_thumbnails(files)
-
-
-func on_wiki_next_image(from: int) -> void:
-	var new_index: int = posmod(from + 1, wiki_images_container.get_child_count())
-	var image_id: int = wiki_images_container.get_child(new_index).get_meta(&"image_id", -1)
-	if image_id != -1 and new_index != from:
-		wiki_panel.show_spinner()
-		on_wiki_thumbnail_pressed(image_id, new_index)
-
-
-func on_wiki_previous_image(from: int) -> void:
-	var new_index: int = posmod(from - 1, wiki_images_container.get_child_count())
-	var image_id: int = wiki_images_container.get_child(new_index).get_meta(&"image_id", -1)
-	if image_id != -1 and new_index != from:
-		wiki_panel.show_spinner()
-		on_wiki_thumbnail_pressed(image_id, new_index)
-
-
-func get_hydrus_headers(key: String = SingletonManager.TagIt.settings.hydrus_key) -> PackedStringArray:
-	return PackedStringArray([HEADER + key])
-
-
-func search_hydrus_files(tags_array: Array[String], tag_count: int) -> Array[int]:
-	if not hydrus_connected:
-		return []
-	
-	var ip_address: String = LOCAL_ADDRESS % SingletonManager.TagIt.settings.hydrus_port
-	var endpoint: String = ip_address.path_join(SEARCH)
-	var url = endpoint
-	
-	#var request_url: String = LOCAL_ADDRESS.format([SingletonManager.TagIt.settings.hydrus_port]) + SEARCH
-	
-	if not tags_array.is_empty():
-		var tags_to_format: String = "["
-		#var tag_category := SingletonManager.TagIt.category
-		for tag in tags_array:
-			var prefix_text: String = SingletonManager.TagIt.get_hydrus_category_prefix(SingletonManager.TagIt.get_tag_data_column(SingletonManager.TagIt.get_tag_id(tag), "category_id")) if SingletonManager.TagIt.has_tag(tag) and SingletonManager.TagIt.has_data(SingletonManager.TagIt.get_tag_id(tag)) else ""
-			if not prefix_text.is_empty():
-				prefix_text += ":"
-			tags_to_format += "\"" + prefix_text + tag  + "\","
-		tags_to_format += "\"system:limit={0}\",".format([str(tag_count)])
-		tags_to_format += "\"system:filetype=image,gif\","
-		tags_to_format += "\"system:archive\""
-		tags_to_format += "]"
-		url += tags_to_format.uri_encode() + "&"
-	url += "file_sort_type=4"
-	hydrus_requester.request(url, get_hydrus_headers())
-	
-	var response = await hydrus_requester.request_completed
-	
-	if int(response[0]) != OK or int(response[1]) != 200:
-		SingletonManager.TagIt.log_message(
-			"API response was not 0, 200\nResponse: " + str(response[0]) + ", " + str(response[1]),
-			SingletonManager.TagIt.LogLevel.WARNING
-		)
-		return[]
-	
-	var json = JSON.new()
-	json.parse(response[3].get_string_from_utf8())
-	var parsed = json.get_data()
-	var ids: Array[int] = []
-	ids.assign(parsed["file_ids"])
-	
-	return ids
-
-
-func on_connect_to_hydrus() -> void:
-	if not hydrus_connected:
-		settings_request_api_btn.disabled = true
-		settings_connect_api_btn.disabled = true
-		settings_key_ln_edt.editable = false
-		settings_port_spn_bx.editable = false
-		settings_connection_status_txt_rect.modulate = Color(0.88, 0.727, 0.104)
-		hydrus_connected = await connect_to_hydrus(int(settings_port_spn_bx.value), settings_key_ln_edt.text)
-		
-		if not hydrus_connected:
-			settings_request_api_btn.disabled = false
-		else:
-			settings_connect_api_btn.text = "Disconnect"
-		settings_connect_api_btn.disabled = false
-	else:
-		settings_connect_api_btn.text = "Connect"
-		settings_request_api_btn.disabled = false
-		settings_key_ln_edt.editable = true
-		settings_port_spn_bx.editable = true
-		hydrus_connected = false
-		settings_connection_status_txt_rect.modulate = Color(0.78, 0.137, 0.118)
-
-
-func parse_hydrus_headers(headers_array: Array) -> Dictionary:
-	var _headers: Dictionary = {}
-	for item in headers_array:
-		var elements = item.split(":")
-		_headers[elements[0].strip_edges().to_lower()] = elements[1].strip_edges()
-	return _headers
-
-
-func connect_to_hydrus(port: int, key: String) -> bool:
-	var ip_address: String = LOCAL_ADDRESS % port
-	var url: String = ip_address.path_join("verify_access_key")
-	#var access_string: String = LOCAL_ADDRESS.format([port]) + "verify_access_key"
-	hydrus_requester.request(url, get_hydrus_headers(key))
-	
-	var response: Array = await hydrus_requester.request_completed
-
-	var headers = parse_hydrus_headers(response[2])
-
-	if response[0] != OK:
-		SingletonManager.TagIt.log_message(
-				"Hydrus Response: " + str(response[0]),
-				SingletonManager.TagIt.LogLevel.INFO)
-	else:
-		if headers.server.begins_with("client api"):
-			var json = JSON.new()
-			json.parse(response[3].get_string_from_utf8())
-			var parsed = json.get_data()
-			
-			if response[1] == 200:
-				if parsed["basic_permissions"].has(3.0):
-					if SingletonManager.TagIt.settings.hydrus_port != port:
-						SingletonManager.TagIt.settings.hydrus_port = port
-					if SingletonManager.TagIt.settings.hydrus_key != key:
-						SingletonManager.TagIt.settings.hydrus_key = key
-					SingletonManager.TagIt.log_message(
-							"Successfully connected to Hydrus",
-							SingletonManager.TagIt.LogLevel.INFO)
-					return true
-				else:
-					SingletonManager.TagIt.log_message(
-						"Key doesn't have Search/Fetch permissions (3)",
-						SingletonManager.TagIt.LogLevel.ERROR
-					)
-			else:
-				SingletonManager.TagIt.log_message(
-					"Hydrus Exception: " + str(parsed["error"]) + "\n, " + str(parsed["exception_type"]),
-					SingletonManager.TagIt.LogLevel.ERROR)
-	return false
-
-
-func request_hydrus_permissions(port: int) -> String:
-	var ip_address: String = LOCAL_ADDRESS % port
-	var url: String = ip_address.path_join("request_new_permissions?name=TagIt%20-%20Tag%20List%20Assistant&basic_permissions=%5B3%5D")
-	#var request_url: String = LOCAL_ADDRESS.format([str(port)]) + "request_new_permissions?name=TagIt%20-%20Tag%20List%20Assistant&basic_permissions=%5B3%5D"
-	
-	SingletonManager.TagIt.log_message(
-		"Requesting Hydrus access key.",
-		SingletonManager.TagIt.LogLevel.INFO)
-	
-	var request_error := hydrus_requester.request(url)
-	
-	if request_error != OK:
-		SingletonManager.TagIt.log_message(
-			"HTTP response (Hydrus): " + "\nCouldn't create request. Error: " + str(request_error),
-			SingletonManager.TagIt.LogLevel.INFO)
-		return ""
-	
-	var client_response: Array = await hydrus_requester.request_completed
-	
-	SingletonManager.TagIt.log_message(
-		"HTTP response (Hydrus): " + str(client_response[0]) + "\nHydrus response: " + str(client_response[1]),
-		SingletonManager.TagIt.LogLevel.INFO)
-	
-	if client_response[0] != OK or client_response[1] != 200:
-		return ""
-	
-	var json: JSON = JSON.new()
-	
-	json.parse(client_response[3].get_string_from_utf8())
-	
-	return json.data["access_key"]
-
-
-func on_request_pressed() -> void:
-	settings_request_api_btn.disabled = true
-	settings_connect_api_btn.disabled = true
-	
-	var access_key: String = await request_hydrus_permissions(int(settings_port_spn_bx.value))
-	
-	if not access_key.is_empty():
-		settings_key_ln_edt.text = access_key
-	
-	settings_request_api_btn.disabled = false
-	settings_connect_api_btn.disabled = false
-
-
-func on_category_deleted(id: int) -> void:
-	SingletonManager.TagIt.delete_category(id)
-
-
-func on_thumbnail_size_changed(size_idx: int) -> void:
-	SingletonManager.TagIt.settings.wiki_thumbnail_size = size_idx
-	match size_idx:
-		0:
-			wiki_gallery.set_thumbnail_size(Vector2i(100, 100))
-		1:
-			wiki_gallery.set_thumbnail_size(Vector2i(150, 150))
-		2:
-			wiki_gallery.set_thumbnail_size(Vector2i(300, 300))
-		3:
-			wiki_gallery.set_thumbnail_size(Vector2i(600, 600))
-
-
-func on_wiki_search_button_pressed() -> void:
-	on_wiki_searched(wiki_search_ln_edt.text)
-
-
-func on_wiki_searched(search_text: String) -> void:
-	var wiki_search: String = search_text.strip_edges().to_lower()
-	_current_wiki_search = wiki_search
-	wiki_gallery.clear_gallery()
-	wiki_search_ln_edt.editable = false
-	wiki_search_btn.disabled = true
-	
-	if SingletonManager.TagIt.has_tag(wiki_search) and SingletonManager.TagIt.has_tag_data(wiki_search):
-		var tag_data := SingletonManager.TagIt.get_tag_data(SingletonManager.TagIt.get_tag_id(wiki_search))
-		wiki_title_lbl.text = Strings.title_case(tag_data["tag"])
-		wiki_rtl.text = tag_data["description"]
-		wiki_cat_lbl.text = SingletonManager.TagIt.get_category_column(tag_data["category"], "name")
-		wiki_prio_lbl.text = str(tag_data["priority"])
-		
-		if tag_data["parents"].is_empty():
-			wiki_parents_container.visible = false
-		else:
-			var parents: Dictionary = SingletonManager.TagIt.get_tags_name(tag_data["parents"])
-			wiki_parents_label.text = ", ".join(parents.values())
-			wiki_parents_container.visible = true
-		
-		if tag_data["aliases"].is_empty():
-			wiki_aliases_container.visible = false
-		else:
-			var aliases: Dictionary = SingletonManager.TagIt.get_tags_name(tag_data["aliases"])
-			wiki_aliases_label.text = ", ".join(aliases.values())
-			wiki_aliases_container.visible = true
-		
-		wiki_section_separator.visible = wiki_parents_container.visible or wiki_aliases_container.visible
-		wiki_panel.update_focus()
-		if SingletonManager.TagIt.settings.load_wiki_images and hydrus_connected:
-			wiki_reload_images_button.disabled = true
-			thumbnail_size_changer.disabled = true
-			var files = await search_hydrus_files(
-					Array([wiki_search], TYPE_STRING, &"", null),
-					SingletonManager.TagIt.settings.wiki_images)
-			
-			get_thumbnails(files)
-		else:
-			wiki_search_ln_edt.editable = true
-			wiki_search_btn.disabled = false
-		
-	else:
-		wiki_rtl.clear()
-		wiki_search_ln_edt.editable = true
-		wiki_search_btn.disabled = false
-		wiki_title_lbl.text = "[ No Wiki Entry ]"
-		wiki_parents_container.visible = false
-		wiki_aliases_container.visible = false
-		wiki_section_separator.visible = false
-		wiki_cat_lbl.text = "[No Category]"
-		wiki_prio_lbl.text = "[N/A]"
-		wiki_panel.update_focus()
-
-
-func on_frames_loading_finished() -> void:
-	wiki_search_ln_edt.editable = true
-	wiki_search_btn.disabled = false
-	loading_thumbnails = false
+		wiki_panel.search_for_tag(tag)
 
 
 func on_tag_updated(tag_id: int) -> void:
-	var tag_data := SingletonManager.TagIt.get_tag_data(tag_id)
-	var categories := SingletonManager.TagIt.get_category_data(tag_data["category"])
-	var group_name: String = SingletonManager.TagIt.get_tag_group_data(tag_data["group"])["name"] if 0 < tag_data["group"] else ""
+	var tag_data := TagIt.get_tag_data(tag_id)
+	var categories := TagIt.get_category_data(tag_data["category"])
+	var group_name: String = TagIt.get_tag_group_data(tag_data["group"])["name"] if 0 < tag_data["group"] else ""
 	
 	tag_search_container.update_table_tag(
 		tag_id,
@@ -1780,153 +1078,6 @@ func on_tag_updated(tag_id: int) -> void:
 		tag_data["is_valid"])
 
 
-func on_website_changed(_ig_a: Variant = null, _ig_b: Variant = null) -> void:
-	tagger_container.validate_site_count()
-
-
-func on_group_deleted(group_id: int) -> void:
-	SingletonManager.TagIt.remove_tag_group(group_id)
-
-
-func on_set_group_desc(id: int) -> void:
-	var new_desc_window = SET_DESC_DIALOG.instantiate()
-	add_child(new_desc_window)
-	new_desc_window.set_desc(
-			SingletonManager.TagIt.get_tag_group_cell(id, "description"))
-	new_desc_window.show()
-	new_desc_window.focus_first()
-	
-	var response: Array = await new_desc_window.dialog_finished
-	if response[0]:
-		SingletonManager.TagIt.set_group_desc(id, response[1])
-	new_desc_window.queue_free()
-
-
-func on_set_category_desc(id: int) -> void:
-	var new_desc_window = SET_DESC_CATEGORY_DIALOG.instantiate()
-	add_child(new_desc_window)
-	new_desc_window.set_desc(SingletonManager.TagIt.get_category_column(id, "description"))
-	new_desc_window.set_prefix(SingletonManager.TagIt.get_hydrus_category_prefix(id))
-	new_desc_window.show()
-	new_desc_window.focus_first()
-	
-	var response: Array = await new_desc_window.dialog_finished
-	if response[0]:
-		SingletonManager.TagIt.update_category(id, {"description": response[1]})
-		if response[2].is_empty():
-			SingletonManager.TagIt.remove_hydrus_category_prefix(id)
-		else:
-			SingletonManager.TagIt.set_hydrus_category_prefix(
-				id,
-				response[2])
-	
-	new_desc_window.queue_free()
-
-
-func on_set_category_color(id: int, initial: String) -> void:
-	var color_dialog := COLOR_PICKER_DIALOG.instantiate()
-	add_child(color_dialog)
-	color_dialog.set_color(initial)
-	color_dialog.show()
-	color_dialog.focus_first()
-	
-	var response: Array = await color_dialog.dialog_finished
-	
-	if response[0]:
-		SingletonManager.TagIt.set_category_icon_color(id, response[1])
-		tagger_container.set_category_color(id, response[1])
-	
-	color_dialog.queue_free()
-
-
-func on_create_icon_pressed() -> void:
-	var new_icon_select := ICON_SELECTION_DIALOG.instantiate()
-	add_child(new_icon_select)
-	new_icon_select.show()
-	new_icon_select.focus_first()
-	var response: Array = await new_icon_select.icon_finished
-	if response[0]:
-		SingletonManager.TagIt.save_icon(response[1], response[2])
-		generate_icon_range()
-		settings_category_tree.icon_range = icon_range.size() - 1
-		settings_category_tree.icon_string = generate_icon_string()
-	new_icon_select.queue_free()
-
-
-func generate_icon_string() -> String:
-	var icons: Array[String] = []
-	for icon_id in icon_range:
-		icons.append(SingletonManager.TagIt.get_icon_name(icon_id))
-	return ",".join(icons)
-
-
-func on_delete_icon(id: int) -> void:
-	SingletonManager.TagIt.delete_icon(id)
-	
-	generate_icon_range()
-	settings_category_tree.icon_string = generate_icon_string()
-	settings_category_tree.icon_range = icon_range.size() - 1
-
-
-func on_new_site_pressed() -> void:
-	var new_site_dialog := SITE_CONFIRMATION_DIALOG.instantiate()
-	add_child(new_site_dialog)
-	new_site_dialog.show()
-	new_site_dialog.focus_first()
-	var response = await new_site_dialog.site_concluded
-	if response[0]:
-		var site_id: int = SingletonManager.TagIt.create_site(response[1], response[2], response[3], response[4])
-		settings_sites_tree.add_site(response[1], site_id)
-	new_site_dialog.queue_free()
-
-
-func _on_website_activated(site: int) -> void:
-	var website_data: Dictionary = SingletonManager.TagIt.get_site_data(site)
-	
-	var whitespace_readable: String = website_data["whitespace"]
-	var separator_readable: String = website_data["separator"]
-	
-	whitespace_readable = whitespace_readable.replace("\t", "\\t").replace("\n", "\\n")
-	separator_readable = separator_readable.replace("\t", "\\t").replace("\n", "\\n")
-	
-	var new_site_dialog := SITE_CONFIRMATION_DIALOG.instantiate()
-	new_site_dialog.is_create = false
-	add_child(new_site_dialog)
-	new_site_dialog.site_name_ln_edt.text = website_data["name"]
-	new_site_dialog.whitespace_ln_edt.text = whitespace_readable
-	new_site_dialog.separator_ln_edit.text = separator_readable
-	new_site_dialog.use_prefix_btn.button_pressed = website_data["use_prefix"]
-	new_site_dialog.show()
-	new_site_dialog.focus_first()
-	var response = await new_site_dialog.site_concluded
-	new_site_dialog.queue_free()
-	if not response[0]:
-		return
-	var n: String = response[1]
-	var w: String = response[2]
-	var s: String = response[3]
-	var p: bool = response[4]
-	
-	var d_n: bool = n != website_data["name"]
-	var d_w: bool = w != website_data["whitespace"]
-	var d_s: bool = s != website_data["separator"]
-	var d_p: bool = p != website_data["use_prefix"]
-	
-	var rows_to_update: Dictionary = {}
-	
-	if d_n:
-		rows_to_update["name"] = n
-	if d_w:
-		rows_to_update["whitespace"] = w
-	if d_s:
-		rows_to_update["separator"] = s
-	if d_p:
-		rows_to_update["use_prefix"] = p
-	
-	if not rows_to_update.is_empty():
-		SingletonManager.TagIt.update_site(site, rows_to_update)
-
-
 func on_new_tag_pressed() -> void:
 	var new_tag_dialog := NEW_TAG_DIALOG.instantiate()
 	add_child(new_tag_dialog)
@@ -1936,8 +1087,8 @@ func on_new_tag_pressed() -> void:
 	var dialog_response: Array = await new_tag_dialog.creation_finished
 	
 	if dialog_response[0]:
-		if SingletonManager.TagIt.has_tag(dialog_response[1]) and SingletonManager.TagIt.has_data(SingletonManager.TagIt.get_tag_id(dialog_response[1])):
-			load_and_select_tag(SingletonManager.TagIt.get_tag_id(dialog_response[1]))
+		if TagIt.has_tag(dialog_response[1]) and TagIt.has_data(TagIt.get_tag_id(dialog_response[1])):
+			load_and_select_tag(TagIt.get_tag_id(dialog_response[1]))
 		else:
 			create_tag(dialog_response[1])
 	
@@ -1945,8 +1096,8 @@ func on_new_tag_pressed() -> void:
 
 
 func create_tag(tag_name: String) -> void:
-	SingletonManager.TagIt.create_tag(tag_name, 1, "", 0)
-	var tag_id: int = SingletonManager.TagIt.get_tag_id(tag_name)
+	TagIt.create_tag(tag_name, 1, "", 0)
+	var tag_id: int = TagIt.get_tag_id(tag_name)
 	load_and_select_tag(tag_id)
 	open_tag_editor(tag_id)
 
@@ -1973,35 +1124,35 @@ func on_search_text_submitted(search: String) -> void:
 	
 	match search_mode:
 		-1:# Show all
-			tag_search_container.set_search_results(SingletonManager.TagIt.get_all_tag_ids(true))
+			tag_search_container.set_search_results(TagIt.get_all_tag_ids(true))
 		0: # Exact
-			if SingletonManager.TagIt.has_tag(clean_search) and SingletonManager.TagIt.has_data(SingletonManager.TagIt.get_tag_id(clean_search)):
+			if TagIt.has_tag(clean_search) and TagIt.has_data(TagIt.get_tag_id(clean_search)):
 				tag_search_container.set_search_results(
 						Array(
-								[SingletonManager.TagIt.get_tag_id(clean_search)],
+								[TagIt.get_tag_id(clean_search)],
 								TYPE_INT,
 								&"",
 								null))
 		1: # Ends with
 			var id_array: Array[int] = []
-			var tags := SingletonManager.TagIt.get_tags(
-					SingletonManager.TagIt.get_all_tag_ids(true))
+			var tags := TagIt.get_tags(
+					TagIt.get_all_tag_ids(true))
 			for tag in tags:
-				if SingletonManager.TagIt.get_tag_name(tag).ends_with(clean_search):
+				if TagIt.get_tag_name(tag).ends_with(clean_search):
 					id_array.append(tag)
 			tag_search_container.set_search_results(id_array)
 		2: # Begins with
 			var id_array: Array[int] = []
-			var tags := SingletonManager.TagIt.get_tags(
-					SingletonManager.TagIt.get_all_tag_ids(true))
+			var tags := TagIt.get_tags(
+					TagIt.get_all_tag_ids(true))
 			for tag in tags:
 				if tags[tag]["name"].begins_with(clean_search):
 					id_array.append(tag)
 			tag_search_container.set_search_results(id_array)
 		3: # Contains
 			var id_array: Array[int] = []
-			var tags := SingletonManager.TagIt.get_tags(
-					SingletonManager.TagIt.get_all_tag_ids(true))
+			var tags := TagIt.get_tags(
+					TagIt.get_all_tag_ids(true))
 			for tag in tags:
 				if tags[tag]["name"].contains(clean_search):
 					id_array.append(tag)
@@ -2009,9 +1160,9 @@ func on_search_text_submitted(search: String) -> void:
 
 
 func append_search(tag_name: String, tag_id: int = 0) -> void:
-	var id: int = tag_id if 0 < tag_id else SingletonManager.TagIt.get_tag_id(tag_name)
+	var id: int = tag_id if 0 < tag_id else TagIt.get_tag_id(tag_name)
 	
-	var tag_data := SingletonManager.TagIt.get_tag_data(id)
+	var tag_data := TagIt.get_tag_data(id)
 	
 	tag_search_container.add_tag_to_table(
 			id,
@@ -2023,7 +1174,7 @@ func append_search(tag_name: String, tag_id: int = 0) -> void:
 
 
 func load_and_select_tag(tag_id: int) -> void:
-	all_tags_search_ln_edt.text = SingletonManager.TagIt.get_tag_name(tag_id) 
+	all_tags_search_ln_edt.text = TagIt.get_tag_name(tag_id) 
 	all_tags_tree.clear_tags()
 	append_search("", tag_id)
 	all_tags_tree.select_tag(0)
@@ -2070,88 +1221,18 @@ func on_tab_changed(tab:int) -> void:
 
 func generate_icon_range() -> void:
 	icon_range.clear()
-	for id in SingletonManager.TagIt.icons.keys():
+	for id in TagIt.icons.keys():
 		icon_range.append(int(id))
 	
 	icon_range.sort()
 
 
-func on_category_icon_changed(cat_id: int, range_selected: int) -> void:
-	var r: int = icon_range[range_selected]
-	SingletonManager.TagIt.set_category_icon(
-			cat_id,
-			r)
-	tagger_container.set_category_icon(
-			cat_id,
-			SingletonManager.TagIt.get_icon_texture(r))
-
-
-func on_expand_api_pressed() -> void:
-	settings_api_container.visible = not settings_api_container.visible
-	settings_expand_api_btn.icon = EXPAND_UP_ICON if settings_api_container.visible else EXPAND_DOWN_ICON
-
-
-func on_api_toggle_changed(is_enabled: bool) -> void:
-	SingletonManager.TagIt.settings.load_wiki_images = is_enabled
-	wiki_image_side.visible = is_enabled
-	settings_port_spn_bx.editable = is_enabled
-	settings_key_ln_edt.editable = is_enabled
-	settings_image_load_spn_bx.editable = is_enabled
-	settings_request_api_btn.disabled = not is_enabled
-	settings_connect_api_btn.disabled = not is_enabled
-
-
-func _on_request_tags_toggled(is_toggled: bool) -> void:
-	SingletonManager.TagIt.settings.request_suggestions = is_toggled
-	settings_relevancy_spn_bx.editable = is_toggled
-
-
-func on_create_category_pressed() -> void:
-	var dialog_window := CREATE_GROUP_DIALOG.instantiate()
-	dialog_window.title = "Create Category..."
-	add_child(dialog_window)
-	dialog_window.show()
-	dialog_window.focus_first()
-	
-	var result = await dialog_window.dialog_finished
-	
-	if result[0]:
-		SingletonManager.TagIt.create_category(result[1], result[2])
-	
-	dialog_window.queue_free()
-
-
-func on_create_group_pressed() -> void:
-	var dialog_window = CREATE_GROUP_DIALOG.instantiate()
-	add_child(dialog_window)
-	dialog_window.show()
-	dialog_window.focus_first()
-	
-	var result = await dialog_window.dialog_finished
-	
-	if result[0]:
-		settings_groups_tree.create_group(
-			result[1],
-			SingletonManager.TagIt.create_tag_group(result[1], result[2]))
-	
-	dialog_window.queue_free()
-
-
 func on_dialog_cancel_free(dialog: AcceptDialog) -> void:
 	dialog.queue_free()
+
+
 func on_cancelled(dialog: FileDialog) -> void:
 	dialog.queue_free()
-
-
-func on_log_created(msg: String) -> void:
-	if 201 < settings_logs_txt_edt.get_line_count():
-		var first_line: String = settings_logs_txt_edt.get_line(0)
-		settings_logs_txt_edt.text = settings_logs_txt_edt.text.substr(first_line.length()).strip_edges(true, false)
-	
-	if 1000 < msg.length():
-		settings_logs_txt_edt.text += msg.substr(0, 1000) + "\n"
-	else:
-		settings_logs_txt_edt.text += msg + "\n"
 
 
 func on_edit_tag_pressed(tag_id: int) -> void:
@@ -2171,7 +1252,7 @@ func on_export_tag_pressed(tag_id: int) -> void:
 
 
 func on_delete_tag_pressed(tag_id: int) -> void:
-	SingletonManager.TagIt.delete_tag_data(tag_id)
+	TagIt.delete_tag_data(tag_id)
 
 
 # These need testing. A lot.
@@ -2184,7 +1265,7 @@ func json_tag_to_db(data: Dictionary, overwrite: bool = false) -> void:
 	var clean_name: String = data["name"].strip_edges().to_lower()
 	
 	if clean_name.is_empty():
-		SingletonManager.TagIt.log_message(
+		TagIt.log_message(
 				"[JSON PARSER] JSON data doesn't have a tag name.",
 				DataManager.LogLevel.ERROR)
 		notify_import(false, false)
@@ -2193,11 +1274,11 @@ func json_tag_to_db(data: Dictionary, overwrite: bool = false) -> void:
 	var icon_id: int = 0
 	var cat_id: int = 0
 	var group_id: int = 0
-	var group_sugg_data: Dictionary = SingletonManager.TagIt.get_tag_groups()
-	var category_data: Dictionary = SingletonManager.TagIt.get_categories()
+	var group_sugg_data: Dictionary = TagIt.get_tag_groups()
+	var category_data: Dictionary = TagIt.get_categories()
 	
-	for icon in SingletonManager.TagIt.icons.keys():
-		if Strings.nocasecmp_equal(SingletonManager.TagIt.icons[icon]["name"], data["category"]["icon_name"]):
+	for icon in TagIt.icons.keys():
+		if Strings.nocasecmp_equal(TagIt.icons[icon]["name"], data["category"]["icon_name"]):
 			icon_id = icon
 			break
 	
@@ -2214,23 +1295,23 @@ func json_tag_to_db(data: Dictionary, overwrite: bool = false) -> void:
 	if 0 == icon_id:
 		var new_img := Image.new()
 		new_img.load_webp_from_buffer(PackedByteArray(data["category"]["category_icon"]))
-		icon_id = SingletonManager.TagIt.save_icon(data["category"]["icon_name"], new_img)
+		icon_id = TagIt.save_icon(data["category"]["icon_name"], new_img)
 	
 	if cat_id == 0:
-		cat_id = SingletonManager.TagIt.create_category(data["category"]["name"], data["category"]["description"])
-		SingletonManager.TagIt.set_category_icon_color(
+		cat_id = TagIt.create_category(data["category"]["name"], data["category"]["description"])
+		TagIt.set_category_icon_color(
 				cat_id,
 				data["category"]["category_color"] if Color.html_is_valid(data["category"]["category_color"]) else "ffffff")
-		SingletonManager.TagIt.set_category_icon(cat_id, icon_id)
+		TagIt.set_category_icon(cat_id, icon_id)
 	
 	if group_id == 0 and not data["group"].is_empty():
-		group_id = SingletonManager.TagIt.create_tag_group(data["group"], data["group_desc"])
+		group_id = TagIt.create_tag_group(data["group"], data["group_desc"])
 		group_sugg_data[group_id] = {"name": data["group"], "description": data["group_desc"]}
 	
-	if SingletonManager.TagIt.has_tag(clean_name) and SingletonManager.TagIt.has_tag_data(clean_name):
+	if TagIt.has_tag(clean_name) and TagIt.has_tag_data(clean_name):
 		if overwrite:
-			var tag_id: int = SingletonManager.TagIt.get_tag_id(clean_name)
-			SingletonManager.TagIt.update_tag_data(
+			var tag_id: int = TagIt.get_tag_id(clean_name)
+			TagIt.update_tag_data(
 					tag_id,
 					{
 						"category_id": cat_id,
@@ -2239,13 +1320,13 @@ func json_tag_to_db(data: Dictionary, overwrite: bool = false) -> void:
 						"tooltip": data["tooltip"],
 						"priority": data["priority"]
 					})
-			SingletonManager.TagIt.remove_aliases_to(tag_id)
+			TagIt.remove_aliases_to(tag_id)
 			if not data["aliases"].is_empty():
-				SingletonManager.TagIt.add_aliases(data["aliases"], clean_name)
-			SingletonManager.TagIt.remove_all_parents_from(tag_id)
+				TagIt.add_aliases(data["aliases"], clean_name)
+			TagIt.remove_all_parents_from(tag_id)
 			if not data["parents"].is_empty():
-				SingletonManager.TagIt.add_parents(tag_id, Array(data["parents"], TYPE_STRING, &"", null))
-			SingletonManager.TagIt.remove_all_group_suggestions(tag_id)
+				TagIt.add_parents(tag_id, Array(data["parents"], TYPE_STRING, &"", null))
+			TagIt.remove_all_group_suggestions(tag_id)
 			var _new_suggestions: Array[int] = []
 			
 			for group_sugg_text in data["group_suggestions"]:
@@ -2253,32 +1334,32 @@ func json_tag_to_db(data: Dictionary, overwrite: bool = false) -> void:
 					if Strings.nocasecmp_equal(group_sugg_text, group_sugg_data[grp_id]["name"]):
 						_new_suggestions.append(grp_id)
 			if not _new_suggestions.is_empty():
-				SingletonManager.TagIt.add_group_suggestions(tag_id, _new_suggestions)
+				TagIt.add_group_suggestions(tag_id, _new_suggestions)
 		else:
-			SingletonManager.TagIt.log_message(
+			TagIt.log_message(
 					"[TagIt] Tag \"" + clean_name + "\" already in DB. Skipping.",
-					SingletonManager.TagIt.LogLevel.INFO)
+					TagIt.LogLevel.INFO)
 		notify_import()
 		return
 
-	SingletonManager.TagIt.create_tag(
+	TagIt.create_tag(
 			clean_name,
 			cat_id,
 			data["wiki"],
 			group_id,
 			data["tooltip"])
 	
-	var new_tag_id: int = SingletonManager.TagIt.get_tag_id(clean_name)
+	var new_tag_id: int = TagIt.get_tag_id(clean_name)
 	
 	if not data["aliases"].is_empty():
-		SingletonManager.TagIt.add_aliases(data["aliases"], clean_name)
+		TagIt.add_aliases(data["aliases"], clean_name)
 	
 	if not data["parents"].is_empty():
-		SingletonManager.TagIt.add_parents(new_tag_id, data["parents"])
+		TagIt.add_parents(new_tag_id, data["parents"])
 	if not data["suggestions"].is_empty():
-		SingletonManager.TagIt.add_suggestions(new_tag_id, data["suggestions"])
-	SingletonManager.TagIt.set_tag_priority(new_tag_id, data["priority"])
-	SingletonManager.TagIt.set_tag_valid(new_tag_id, data["is_valid"])
+		TagIt.add_suggestions(new_tag_id, data["suggestions"])
+	TagIt.set_tag_priority(new_tag_id, data["priority"])
+	TagIt.set_tag_valid(new_tag_id, data["is_valid"])
 	
 	var _new_tag_suggestions: Array[int] = []
 	for group_sugg_text in data["group_suggestions"]:
@@ -2286,7 +1367,7 @@ func json_tag_to_db(data: Dictionary, overwrite: bool = false) -> void:
 			if Strings.nocasecmp_equal(group_sugg_text, group_sugg_data[grp_id]["name"]):
 				_new_tag_suggestions.append(grp_id)
 	if not _new_tag_suggestions.is_empty():
-		SingletonManager.TagIt.add_group_suggestions(new_tag_id, _new_tag_suggestions)
+		TagIt.add_group_suggestions(new_tag_id, _new_tag_suggestions)
 	
 	notify_import()
 
@@ -2305,8 +1386,8 @@ func notify_import(multiple: bool = false, success: bool = true) -> void:
 
 
 func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
-	var cats_data := SingletonManager.TagIt.get_categories()
-	var groups_data := SingletonManager.TagIt.get_tag_groups() # id: Dict
+	var cats_data := TagIt.get_categories()
+	var groups_data := TagIt.get_tag_groups() # id: Dict
 	
 	var all_icons: Dictionary = {} # name: -> ID
 	var all_cats: Dictionary = {}
@@ -2316,8 +1397,8 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 	var json_cats: Dictionary = {}
 	var json_groups: Dictionary = {}
 	
-	for icon_id in SingletonManager.TagIt.icons:
-		all_icons[SingletonManager.TagIt.icons[icon_id]["name"].to_lower()] = icon_id
+	for icon_id in TagIt.icons:
+		all_icons[TagIt.icons[icon_id]["name"].to_lower()] = icon_id
 	for cat in cats_data:
 		all_cats[cats_data[cat]["name"].to_lower()] = cat
 	for group_id in groups_data:
@@ -2342,13 +1423,13 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 		
 		var image_data: Image = Image.new()
 		if image_data.load_webp_from_buffer(icon_dict["bits"]) == OK:
-			json_icons[icon_idx] = SingletonManager.TagIt.save_icon(icon_dict["name"], image_data)
+			json_icons[icon_idx] = TagIt.save_icon(icon_dict["name"], image_data)
 	
 	var cat_idx: int = -1
 	for category_dict: Dictionary in json_result["categories"]:
 		cat_idx += 1
 		if not typeof(category_dict) == TYPE_DICTIONARY or not category_dict.has_all(["name", "color", "icon", "description"]):
-			SingletonManager.TagIt.log_message("[JSON PARSER] Category with index " + str(cat_idx) + " is missing data.", SingletonManager.TagIt.LogLevel.ERROR)
+			TagIt.log_message("[JSON PARSER] Category with index " + str(cat_idx) + " is missing data.", TagIt.LogLevel.ERROR)
 			continue
 		
 		var id_found: bool = false
@@ -2361,21 +1442,21 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 		if id_found:
 			continue
 		
-		var category_id: int = SingletonManager.TagIt.create_category(category_dict["name"], category_dict["description"])
+		var category_id: int = TagIt.create_category(category_dict["name"], category_dict["description"])
 		var valid_color: String = category_dict["color"] if Color.html_is_valid(category_dict["color"]) else "ffffff"
 		json_cats[cat_idx] = category_id
 		
-		SingletonManager.TagIt.set_category_icon_color(category_id, valid_color)
+		TagIt.set_category_icon_color(category_id, valid_color)
 		
 		if json_icons.has(int(category_dict["icon"])):
-			SingletonManager.TagIt.set_category_icon(category_id, json_icons[int(category_dict["icon"])])
+			TagIt.set_category_icon(category_id, json_icons[int(category_dict["icon"])])
 	
 	var group_idx: int = -1
 	for group_dict in json_result["groups"]:
 		group_idx += 1
 		
 		if typeof(group_dict) != TYPE_DICTIONARY or not group_dict.has_all(["name", "description"]):
-			SingletonManager.TagIt.log_message("[JSON PARSER] Group with index " + str(group_idx) + " is missing some data.", SingletonManager.TagIt.LogLevel.ERROR)
+			TagIt.log_message("[JSON PARSER] Group with index " + str(group_idx) + " is missing some data.", TagIt.LogLevel.ERROR)
 			continue # Skipping incomplete dictionaries.
 		
 		var group_id: int = 0
@@ -2389,14 +1470,14 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 		if has_group:
 			continue
 		
-		group_id = SingletonManager.TagIt.create_tag_group(group_dict["name"], group_dict["description"])
+		group_id = TagIt.create_tag_group(group_dict["name"], group_dict["description"])
 		all_groups[group_dict["name"].to_lower()] = group_id #{"name": group_dict["name"], "description": group_dict["description"]}
 		json_groups[group_idx] = group_id
 	
 	var empty_tags: Dictionary = {}
 	for empty_entry in json_result["tags"]:
 		for empty_parent:String in empty_entry["parents"]:
-			if empty_parent.is_empty() or SingletonManager.TagIt.has_tag(empty_parent):
+			if empty_parent.is_empty() or TagIt.has_tag(empty_parent):
 				continue
 			var key: String = empty_parent.left(1)
 			if not empty_tags.has(key):
@@ -2405,7 +1486,7 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 				Arrays.insert_sorted_asc(empty_tags[key], empty_parent)
 		
 		for empty_suggestion:String in empty_entry["suggestions"]:
-			if empty_suggestion.is_empty() or SingletonManager.TagIt.has_tag(empty_suggestion):
+			if empty_suggestion.is_empty() or TagIt.has_tag(empty_suggestion):
 				continue
 			var key: String = empty_suggestion.left(1)
 			if not empty_tags.has(key):
@@ -2414,7 +1495,7 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 				Arrays.insert_sorted_asc(empty_tags[key], empty_suggestion)
 		
 		for empty_alias:String in empty_entry["aliases"]:
-			if empty_alias.is_empty() or SingletonManager.TagIt.has_tag(empty_alias):
+			if empty_alias.is_empty() or TagIt.has_tag(empty_alias):
 				continue
 			var key: String = empty_alias.left(1)
 			if not empty_tags.has(key):
@@ -2427,24 +1508,24 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 		new_tags.append_array(empty_tags[entry_key])
 	
 	if not new_tags.is_empty():
-		SingletonManager.TagIt.create_empty_tags(new_tags)
+		TagIt.create_empty_tags(new_tags)
 	
 	var tag_idx: int = -1
 	for tag:Dictionary in json_result["tags"]:
 		if typeof(tag) != TYPE_DICTIONARY or not tag.has_all(["name", "priority", "is_valid", "category", "wiki", "tooltip", "group", "aliases", "parents", "suggestions", "group_suggestions"]):
-			SingletonManager.TagIt.log_message("[JSON PARSER] Tag with index " + str(tag_idx) + " is missing some data.", SingletonManager.TagIt.LogLevel.ERROR)
+			TagIt.log_message("[JSON PARSER] Tag with index " + str(tag_idx) + " is missing some data.", TagIt.LogLevel.ERROR)
 			continue # Skipping incomplete dictionaries.
 		
 		var clean_tag: String = tag["name"].strip_edges().to_lower()
 		var group_id: int = 0 if not json_groups.has(int(tag["group"])) else json_groups[int(tag["group"])]
 		var cat_id: int = 1 if not json_cats.has(int(tag["category"])) else json_cats[int(tag["category"])]
 		
-		if SingletonManager.TagIt.has_tag(clean_tag) and SingletonManager.TagIt.has_tag_data(clean_tag):
+		if TagIt.has_tag(clean_tag) and TagIt.has_tag_data(clean_tag):
 			if overwrite:
-				var _tag_id: int = SingletonManager.TagIt.get_tag_id(clean_tag)
-				SingletonManager.TagIt.update_tag(_tag_id, {"is_valid": tag["is_valid"]})
+				var _tag_id: int = TagIt.get_tag_id(clean_tag)
+				TagIt.update_tag(_tag_id, {"is_valid": tag["is_valid"]})
 				@warning_ignore("incompatible_ternary")
-				SingletonManager.TagIt.update_tag_data(
+				TagIt.update_tag_data(
 					_tag_id,
 					{
 						"group_id": group_id if 0 < group_id else null,
@@ -2454,17 +1535,17 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 						"category_id": cat_id
 					})
 				
-				SingletonManager.TagIt.remove_aliases_to(_tag_id)
-				SingletonManager.TagIt.remove_all_parents_from(_tag_id)
-				SingletonManager.TagIt.remove_all_group_suggestions(_tag_id)
-				SingletonManager.TagIt.remove_all_suggestions(_tag_id)
+				TagIt.remove_aliases_to(_tag_id)
+				TagIt.remove_all_parents_from(_tag_id)
+				TagIt.remove_all_group_suggestions(_tag_id)
+				TagIt.remove_all_suggestions(_tag_id)
 			else:
-				SingletonManager.TagIt.log_message(
+				TagIt.log_message(
 					"[TagIt] Tag \"" + clean_tag + "\" already in DB. Skipping.",
-					SingletonManager.TagIt.LogLevel.INFO)
+					TagIt.LogLevel.INFO)
 				continue
 		else:
-			SingletonManager.TagIt.create_tag(
+			TagIt.create_tag(
 				clean_tag,
 				cat_id,
 				tag["wiki"],
@@ -2472,7 +1553,7 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 				tag["tooltip"].strip_edges(),
 				tag["priority"])
 	
-		var tag_id: int = SingletonManager.TagIt.get_tag_id(clean_tag)
+		var tag_id: int = TagIt.get_tag_id(clean_tag)
 		var group_suggestions: Array[int] = []
 	
 		for group_text in tag["group_suggestions"]:
@@ -2482,10 +1563,10 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 					break
 		
 		if not tag["parents"].is_empty():
-			SingletonManager.TagIt.add_parents(tag_id, Array(tag["parents"], TYPE_STRING, &"", null))
+			TagIt.add_parents(tag_id, Array(tag["parents"], TYPE_STRING, &"", null))
 		
 		if not tag["suggestions"].is_empty():
-			SingletonManager.TagIt.add_suggestions(
+			TagIt.add_suggestions(
 					tag_id,
 					Array(
 								tag["suggestions"],
@@ -2493,10 +1574,10 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 								&"",
 								null))
 		if not group_suggestions.is_empty():
-			SingletonManager.TagIt.add_group_suggestions(tag_id, group_suggestions)
+			TagIt.add_group_suggestions(tag_id, group_suggestions)
 		 
 		if not tag["aliases"].is_empty():
-			SingletonManager.TagIt.add_aliases(
+			TagIt.add_aliases(
 					Array(tag["aliases"],
 							TYPE_STRING,
 							&"",
@@ -2507,9 +1588,9 @@ func json_group_to_db(json_result: Dictionary, overwrite: bool = false) -> void:
 
 
 func db_tag_to_json(tag_id: int, path: String) -> void:
-	var data := SingletonManager.TagIt.get_tag_data(tag_id)
-	var groups := SingletonManager.TagIt.get_tag_groups()
-	var cat_data := SingletonManager.TagIt.get_category_data(data["category"])
+	var data := TagIt.get_tag_data(tag_id)
+	var groups := TagIt.get_tag_groups()
+	var cat_data := TagIt.get_category_data(data["category"])
 	var group_suggestions: PackedStringArray = []
 	var json_file := FileAccess.open(path, FileAccess.WRITE)
 	
@@ -2517,7 +1598,7 @@ func db_tag_to_json(tag_id: int, path: String) -> void:
 		group_suggestions.append(groups[grp_sugg]["name"])
 	
 	var int_array: Array[int] = []
-	int_array.assign(SingletonManager.TagIt.get_icon_texture(SingletonManager.TagIt.get_category_icon_id(data["category"])).get_image().save_webp_to_buffer())
+	int_array.assign(TagIt.get_icon_texture(TagIt.get_category_icon_id(data["category"])).get_image().save_webp_to_buffer())
 	
 	var tag = {
 		"type": 0,
@@ -2527,16 +1608,16 @@ func db_tag_to_json(tag_id: int, path: String) -> void:
 		"category": {
 			"name": cat_data["name"],
 			"category_icon": int_array,
-			"icon_name": SingletonManager.TagIt.get_icon_name(cat_data["icon_id"]),
+			"icon_name": TagIt.get_icon_name(cat_data["icon_id"]),
 			"category_color": cat_data["icon_color"],
 			"description": cat_data["description"]},
 		"wiki": data["description"],
 		"tooltip": data["tooltip"],
 		"group": groups[data["group"]]["name"] if 0 < data["group"] else "",
 		"group_desc": groups[data["group"]]["description"] if 0 < data["group"] else "",
-		"parents": SingletonManager.TagIt.get_tags_name(data["parents"]).values(),
-		"suggestions": SingletonManager.TagIt.get_tags_name(data["suggestions"]).values(),
-		"aliases": SingletonManager.TagIt.get_tags_name(data["aliases"]).values(),
+		"parents": TagIt.get_tags_name(data["parents"]).values(),
+		"suggestions": TagIt.get_tags_name(data["suggestions"]).values(),
+		"aliases": TagIt.get_tags_name(data["aliases"]).values(),
 		"group_suggestions": group_suggestions}
 	
 	json_file.store_string(JSON.stringify(tag, "\t"))
@@ -2549,14 +1630,14 @@ func db_group_to_json(tag_ids: Array[int], path: String) -> void:
 	var tags: Array[Dictionary] = [] 
 	var groups: Array[Dictionary] = []
 	
-	var all_groups: Dictionary = SingletonManager.TagIt.get_tag_groups()
-	var all_categories: Dictionary = SingletonManager.TagIt.get_categories()
+	var all_groups: Dictionary = TagIt.get_tag_groups()
+	var all_categories: Dictionary = TagIt.get_categories()
 	
 	for tag in tag_ids:
-		var data: Dictionary = SingletonManager.TagIt.get_tag_data(tag)
+		var data: Dictionary = TagIt.get_tag_data(tag)
 
 		var category: int = data["category"]
-		var icon: String = SingletonManager.TagIt.get_icon_name(SingletonManager.TagIt.get_category_icon_id(category)).to_lower()
+		var icon: String = TagIt.get_icon_name(TagIt.get_category_icon_id(category)).to_lower()
 		var group_name: String = all_groups[data["group"]]["name"] if 0 < data["group"] else ""
 		var cat_name: String = all_categories[category]["name"]
 		var group_suggestions: PackedStringArray = []
@@ -2579,7 +1660,7 @@ func db_group_to_json(tag_ids: Array[int], path: String) -> void:
 		if not has_icon:
 			_icon_idx = icons.size()
 			var bits: Array[int] = []
-			bits.assign(SingletonManager.TagIt.get_icon_texture(all_categories[category]["icon_id"]).get_image().save_webp_to_buffer())
+			bits.assign(TagIt.get_icon_texture(all_categories[category]["icon_id"]).get_image().save_webp_to_buffer())
 			icons.append({"name": icon, "bits": bits})
 		
 		var has_category: bool = false
@@ -2621,9 +1702,9 @@ func db_group_to_json(tag_ids: Array[int], path: String) -> void:
 			"wiki": data["description"],
 			"tooltip": data["tooltip"],
 			"group": _group_idx,
-			"aliases": SingletonManager.TagIt.get_tags_name(data["aliases"]).values(),
-			"parents": SingletonManager.TagIt.get_tags_name(data["parents"]).values(),
-			"suggestions": SingletonManager.TagIt.get_tags_name(data["suggestions"]).values(),
+			"aliases": TagIt.get_tags_name(data["aliases"]).values(),
+			"parents": TagIt.get_tags_name(data["parents"]).values(),
+			"suggestions": TagIt.get_tags_name(data["suggestions"]).values(),
 			"group_suggestions": group_suggestions})
 	
 	var json_data: Dictionary = {
@@ -2648,7 +1729,7 @@ func heal_json_dict(dict: Dictionary) -> void:
 		"category": {
 			"name": "generic",
 			"description": "",
-			"category_icon": SingletonManager.TagIt.get_icon_texture(1).get_image().save_webp_to_buffer(),
+			"category_icon": TagIt.get_icon_texture(1).get_image().save_webp_to_buffer(),
 			"icon_name": "Generic",
 			"category_color": "ffffff"},
 		"wiki": "",
@@ -2731,8 +1812,8 @@ func heal_json_dict(dict: Dictionary) -> void:
 		dict["group_suggestions"] = typed_array
 
 
-func _on_clear_logs_pressed() -> void:
-	settings_logs_txt_edt.clear()
+func _on_icon_created_or_deleted(_id: int) -> void:
+	generate_icon_range()
 
 
 func _notification(what):
@@ -2798,11 +1879,11 @@ func _notification(what):
 				await get_tree().process_frame # Wait before checking again
 		
 		if 0 < hydrus_images.working:
-			SingletonManager.TagIt.log_silent(
+			TagIt.log_silent(
 					"Program closed while subthread was still working",
 					DataManager.LogLevel.INFO)
 		
 		tagger_container.clean_undo()
 		hydrus_images.queue_free.call_deferred()
 		project_backup.safe_exit()
-		SingletonManager.TagIt.quit_request()
+		TagIt.quit_request()

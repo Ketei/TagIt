@@ -79,6 +79,8 @@ var media_status: MediaStatus = MediaStatus.STOPPED:
 
 var image_changed: bool = false
 
+var TagIt: DataManager
+
 # Suggestions not to be shown again for the session
 var _suggestion_blacklist: Dictionary[String, Variant] = {}
 var _group_blacklist: Dictionary[int, Variant] = {}
@@ -157,6 +159,8 @@ var sorting_node: Control = null
 
 
 func _ready() -> void:
+	TagIt = SingletonManager.TagIt
+	
 	# --- Visual Setup ---
 	reset_image_btn.visible = false
 	playback_controls.visible = false
@@ -207,7 +211,10 @@ func _ready() -> void:
 	
 	tags_tree.search_in_wiki_pressed.connect(search_in_wiki_pressed.emit)
 	
+	TagIt.settings.autofill_toggled.connect(set_autofill)
 	SingletonManager.eSixAPI.suggestions_found.connect(_on_esix_api_suggestions_found)
+	TagIt.website_created.connect(_on_website_created)
+	TagIt.website_deleted.connect(_on_website_erased)
 
 
 func _input(event: InputEvent) -> void:
@@ -281,6 +288,14 @@ func _input(event: InputEvent) -> void:
 			var deletion: bool = event.keycode == KEY_BACKSPACE or event.keycode == KEY_DELETE
 			if printable or deletion:
 				grab_tag_line_focus()
+
+
+func _on_website_created(_id: int, _name: String) -> void:
+	validate_site_count()
+
+
+func _on_website_erased(_id: int) -> void:
+	validate_site_count()
 
 
 func set_tags_of_list(list_id: String, tags: Array, create: bool = false) -> void:

@@ -39,6 +39,8 @@ func _ready() -> void:
 	SingletonManager.TagIt.tag_created.connect(on_tag_created)
 	SingletonManager.TagIt.tags_validity_updated.connect(on_tag_validity_updated)
 	SingletonManager.TagIt.tags_created.connect(_on_tags_created)
+	SingletonManager.TagIt.category_color_updated.connect(_on_category_color_changed)
+	SingletonManager.TagIt.category_icon_updated.connect(_on_category_icon_changed)
 
 
 func _input(event: InputEvent) -> void:
@@ -528,3 +530,12 @@ func sort_tags_category(ascending: bool = true) -> void:
 		if tag.get_index() != idx:
 			tag.move_before(root.get_child(idx))
 		idx += 1
+
+
+func _on_category_color_changed(category: int, color: String) -> void:
+	update_category_color(category, color)
+
+
+func _on_category_icon_changed(category_id: int, icon_id: int) -> void:
+	var icon_tex: Texture2D = SingletonManager.TagIt.get_icon_texture(icon_id)
+	update_category_icon(category_id, icon_tex)

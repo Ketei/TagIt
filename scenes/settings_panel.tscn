@@ -1,0 +1,666 @@
+[gd_scene format=3 uid="uid://qwrgs1fty8v7"]
+
+[ext_resource type="StyleBox" uid="uid://bhixcdmu2tfx" path="res://style/tab_panel_style.tres" id="1_55dg1"]
+[ext_resource type="Script" uid="uid://bt7tjnqee5udi" path="res://scenes/settings_script.gd" id="2_x6avs"]
+[ext_resource type="Script" uid="uid://dpxxtbwrn3u1s" path="res://scenes/websites_opt_btn.gd" id="3_685x5"]
+[ext_resource type="LabelSettings" uid="uid://dhe44w5njgeym" path="res://style/label_help_style.tres" id="4_uc520"]
+[ext_resource type="Texture2D" uid="uid://otmkm27eyfy" path="res://icons/expand_down_icon.svg" id="5_errrb"]
+[ext_resource type="Texture2D" uid="uid://d24o3rwmiwpcp" path="res://icons/disconnected_icon.svg" id="6_ayjm0"]
+[ext_resource type="Theme" uid="uid://u13wuypqagrc" path="res://style/table_theme.tres" id="7_yoo65"]
+[ext_resource type="Script" uid="uid://ddwlo4iy4pg13" path="res://scenes/settings_icons_tree.gd" id="8_cdfrj"]
+[ext_resource type="Script" uid="uid://laoncifdjegn" path="res://scenes/settings_groups_tree_script.gd" id="9_h6qgl"]
+[ext_resource type="Script" uid="uid://c51jaykqubc61" path="res://scenes/cat_icon_script.gd" id="10_2hoig"]
+[ext_resource type="Texture2D" uid="uid://clhle5w66lto8" path="res://icons/new_site_icon.svg" id="11_lv2wk"]
+[ext_resource type="Script" uid="uid://goqp0a0bm2h7" path="res://scenes/settings_sites_tree.gd" id="12_40hyp"]
+
+[node name="SettingsPanel" type="PanelContainer" unique_id=251020181]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+theme_override_styles/panel = ExtResource("1_55dg1")
+script = ExtResource("2_x6avs")
+
+[node name="SettingsMargin" type="MarginContainer" parent="." unique_id=1643275142]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin" unique_id=341809435]
+layout_mode = 2
+
+[node name="AllScrlContainer" type="ScrollContainer" parent="SettingsMargin/MainContainer" unique_id=1378023707]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
+
+[node name="SettingsContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer" unique_id=1703452149]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CategoryContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1816501018]
+layout_mode = 2
+
+[node name="LeftSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer" unique_id=1733547540]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer" unique_id=2127327081]
+layout_mode = 2
+text = "General"
+
+[node name="RightSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer" unique_id=1278604037]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SitePanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=232070017]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SitePanel" unique_id=651287122]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OptionsContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SitePanel/MainContainer" unique_id=623539886]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SitePanel/MainContainer/OptionsContainer" unique_id=1083016852]
+layout_mode = 2
+text = " Default Site:"
+
+[node name="DefaultSiteOptBtn" type="OptionButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SitePanel/MainContainer/OptionsContainer" unique_id=865158250]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+script = ExtResource("3_685x5")
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SitePanel/MainContainer" unique_id=999559633]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "The formatting selected when opening and creating new lists."
+label_settings = ExtResource("4_uc520")
+
+[node name="AutofillPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1130329880]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutofillPanel" unique_id=1191514814]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AutofillChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutofillPanel/MainContainer" unique_id=1831880776]
+layout_mode = 2
+size_flags_horizontal = 3
+button_pressed = true
+text = "Autofill"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutofillPanel/MainContainer" unique_id=607291839]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Enable/Disable tag autofil through the application."
+label_settings = ExtResource("4_uc520")
+
+[node name="InvalidPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1650168358]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/InvalidPanel" unique_id=1110278032]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="IncludeInvalidChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/InvalidPanel/MainContainer" unique_id=1467648755]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Include Invalid"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/InvalidPanel/MainContainer" unique_id=513431588]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "If a tag list should include invalid tags added to a list."
+label_settings = ExtResource("4_uc520")
+
+[node name="BlacklistPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1787289563]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistPanel" unique_id=30435119]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BlacklistRemoveChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistPanel/MainContainer" unique_id=245306510]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Blacklist removed suggestions"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistPanel/MainContainer" unique_id=1994568531]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Makes it so tags you manually remove won't be suggested again on that list."
+label_settings = ExtResource("4_uc520")
+
+[node name="BlacklistUsedPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1616419946]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistUsedPanel" unique_id=1416739348]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BlacklistUsedChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistUsedPanel/MainContainer" unique_id=1781442807]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Blacklist used suggestions"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/BlacklistUsedPanel/MainContainer" unique_id=454905200]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Makes it so tags you add won't be suggested again on that list."
+label_settings = ExtResource("4_uc520")
+
+[node name="LinksPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1172401348]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/LinksPanel" unique_id=1385906777]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LinkESixChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/LinksPanel/MainContainer" unique_id=490465830]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Link to e621 wiki"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/LinksPanel/MainContainer" unique_id=1538144053]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "When clicking a tag link, if the wiki doensn't have it, open e621 in your browser."
+label_settings = ExtResource("4_uc520")
+
+[node name="ResultsPerSearchPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1454111851]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ResultsPerSearchPanel" unique_id=1194177382]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ResultsPerSearchPanel/MainContainer" unique_id=862137564]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ResultsPerSearchPanel/MainContainer/HBoxContainer" unique_id=728080032]
+layout_mode = 2
+size_flags_horizontal = 3
+text = " Results per Search"
+
+[node name="ResPerSrchSpnBx" type="SpinBox" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ResultsPerSearchPanel/MainContainer/HBoxContainer" unique_id=1474709258]
+layout_mode = 2
+min_value = 10.0
+value = 20.0
+alignment = 1
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ResultsPerSearchPanel/MainContainer" unique_id=2074142838]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "How many results will appear when searching on the Tags tab."
+label_settings = ExtResource("4_uc520")
+
+[node name="AutosavePanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=927445163]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel" unique_id=591205193]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer" unique_id=320759343]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer/HBoxContainer" unique_id=1245812383]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Backup frequency"
+
+[node name="BackupFreqSpnBx" type="SpinBox" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer/HBoxContainer" unique_id=2016798751]
+layout_mode = 2
+max_value = 60.0
+value = 5.0
+suffix = "min"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer" unique_id=1178309860]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "How often (in minutes) the current list will be backed up. Set to 0 to disable."
+label_settings = ExtResource("4_uc520")
+
+[node name="ImagesPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=212139555]
+layout_mode = 2
+
+[node name="MainContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel" unique_id=578780078]
+layout_mode = 2
+
+[node name="EnableContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer" unique_id=1708663959]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ToggleContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer" unique_id=1240710823]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LoadImgChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/ToggleContainer" unique_id=1151302659]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Load Images"
+
+[node name="ImageLoadSpnBx" type="SpinBox" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/ToggleContainer" unique_id=1320884896]
+layout_mode = 2
+max_value = 120.0
+editable = false
+
+[node name="InfoContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer" unique_id=1786711428]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/InfoContainer" unique_id=1102551955]
+layout_mode = 2
+text = "If the local wiki should try to load images from your"
+label_settings = ExtResource("4_uc520")
+
+[node name="HydrusLinkBtn" type="LinkButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/InfoContainer" unique_id=68698200]
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "https://github.com/hydrusnetwork/hydrus"
+theme_override_colors/font_color = Color(0.225237, 0.810605, 0.945651, 1)
+text = "Hydrus"
+uri = "https://github.com/hydrusnetwork/hydrus"
+
+[node name="Label2" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/InfoContainer" unique_id=1217616776]
+layout_mode = 2
+text = "installation."
+label_settings = ExtResource("4_uc520")
+
+[node name="ExpandBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/InfoContainer" unique_id=757904573]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 10
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("5_errrb")
+flat = true
+icon_alignment = 1
+vertical_icon_alignment = 2
+
+[node name="ApiContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer" unique_id=1912377537]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PortContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer" unique_id=756583575]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/PortContainer" unique_id=1139583890]
+layout_mode = 2
+text = " Port:"
+
+[node name="PortSpnBx" type="SpinBox" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/PortContainer" unique_id=1648547641]
+layout_mode = 2
+size_flags_horizontal = 3
+allow_greater = true
+editable = false
+
+[node name="KeyContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer" unique_id=809842720]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/KeyContainer" unique_id=414263625]
+layout_mode = 2
+text = "API Key:"
+
+[node name="KeyLnEdt" type="LineEdit" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/KeyContainer" unique_id=307695163]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+editable = false
+caret_blink = true
+secret = true
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer" unique_id=1825350845]
+layout_mode = 2
+
+[node name="RequestAPIBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer" unique_id=1212925463]
+layout_mode = 2
+disabled = true
+text = "Request"
+
+[node name="ConnectAPIBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer" unique_id=1293742005]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+disabled = true
+text = "Connect"
+
+[node name="ConnectionStatusTxtRect" type="TextureRect" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer" unique_id=1677682130]
+modulate = Color(0.780392, 0.137255, 0.117647, 1)
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+texture = ExtResource("6_ayjm0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CategoryContainer3" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=897589610]
+layout_mode = 2
+
+[node name="LeftSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer3" unique_id=81147836]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer3" unique_id=1564001917]
+layout_mode = 2
+text = "Customization"
+
+[node name="RightSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer3" unique_id=2040646719]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SplashScreen" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=1327360608]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen" unique_id=488012648]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer" unique_id=1632394090]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer/HBoxContainer" unique_id=1061664797]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Splash Screen"
+
+[node name="SplashOptBtn" type="OptionButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer/HBoxContainer" unique_id=950409361]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+selected = 0
+item_count = 2
+popup/item_0/text = "Default"
+popup/item_0/id = 0
+popup/item_1/text = "Custom"
+popup/item_1/id = 1
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer" unique_id=464346941]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "If TagIt should use its default splash screen or a custom one"
+label_settings = ExtResource("4_uc520")
+
+[node name="CategoryContainer2" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=284527185]
+layout_mode = 2
+
+[node name="LeftSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer2" unique_id=1827281195]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer2" unique_id=1619020709]
+layout_mode = 2
+text = "E621 API"
+
+[node name="RightSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer2" unique_id=226164]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ESixApiPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=541265041]
+layout_mode = 2
+
+[node name="MainContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel" unique_id=2110387962]
+layout_mode = 2
+
+[node name="SuggestionsContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer" unique_id=1033985552]
+layout_mode = 2
+
+[node name="RequestSuggChkBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/SuggestionsContainer" unique_id=1455954634]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Request Suggestions"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/SuggestionsContainer" unique_id=2059380750]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Request e621 API for tag suggestions."
+
+[node name="RelevancyContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer" unique_id=186935708]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/RelevancyContainer" unique_id=455521573]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/RelevancyContainer/MainContainer" unique_id=1639103911]
+layout_mode = 2
+text = " Suggestion Relevancy:"
+
+[node name="RelevancySpnBx" type="SpinBox" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/RelevancyContainer/MainContainer" unique_id=1246896639]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+value = 45.0
+alignment = 1
+editable = false
+suffix = "%"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/RelevancyContainer" unique_id=400994895]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "How much the suggestion has to appear with the tag to be included."
+
+[node name="SearchContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer" unique_id=7625497]
+layout_mode = 2
+
+[node name="SearchESixTagsBtn" type="CheckButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/SearchContainer" unique_id=1014178810]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Search tags on e621 database"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ESixApiPanel/MainContainer/SearchContainer" unique_id=804035109]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Include e621 tag results when searching for tags."
+
+[node name="CategoryContainer4" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=349476826]
+layout_mode = 2
+
+[node name="LeftSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer4" unique_id=1695984214]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer4" unique_id=1530163010]
+layout_mode = 2
+text = "Custom Data"
+
+[node name="RightSeparator" type="HSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CategoryContainer4" unique_id=1976171367]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CustomDataPanel" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=898744137]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="AllContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel" unique_id=1120163286]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer" unique_id=1684467008]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="IconsContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer" unique_id=297031879]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/IconsContainer" unique_id=2017259976]
+layout_mode = 2
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/IconsContainer/TitleContainer" unique_id=677122751]
+layout_mode = 2
+text = "Icons"
+
+[node name="NewIconBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/IconsContainer/TitleContainer" unique_id=1116768452]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 10
+text = "+"
+
+[node name="IconsTree" type="Tree" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/IconsContainer" unique_id=566312259]
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("7_yoo65")
+columns = 2
+hide_folding = true
+hide_root = true
+select_mode = 1
+script = ExtResource("8_cdfrj")
+
+[node name="VSeparator" type="VSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer" unique_id=1607646242]
+layout_mode = 2
+
+[node name="GroupsContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer" unique_id=99001171]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/GroupsContainer" unique_id=1653863928]
+layout_mode = 2
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/GroupsContainer/TitleContainer" unique_id=215609178]
+layout_mode = 2
+text = "Groups"
+
+[node name="NewGroupBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/GroupsContainer/TitleContainer" unique_id=54927078]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 10
+text = "+"
+
+[node name="GroupsTree" type="Tree" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/GroupsContainer" unique_id=1239338548]
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("7_yoo65")
+theme_override_constants/icon_max_width = 16
+hide_folding = true
+hide_root = true
+select_mode = 1
+script = ExtResource("9_h6qgl")
+
+[node name="VSeparator2" type="VSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer" unique_id=1379433083]
+layout_mode = 2
+
+[node name="CategoryContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer" unique_id=1598273474]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/CategoryContainer" unique_id=1693553063]
+layout_mode = 2
+
+[node name="CategoryLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/CategoryContainer/TitleContainer" unique_id=2128900451]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "Categories"
+vertical_alignment = 1
+
+[node name="NewCatBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/CategoryContainer/TitleContainer" unique_id=362162847]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 10
+text = "+"
+
+[node name="CategoryTree" type="Tree" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/MainContainer/CategoryContainer" unique_id=1113944728]
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("7_yoo65")
+columns = 2
+column_titles_visible = true
+allow_reselect = true
+hide_folding = true
+hide_root = true
+script = ExtResource("10_2hoig")
+
+[node name="SitesAliasContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer" unique_id=697871680]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="DataContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer" unique_id=750436879]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonsContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer/DataContainer" unique_id=1739544386]
+layout_mode = 2
+alignment = 2
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer/DataContainer/ButtonsContainer" unique_id=1144479891]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Websites"
+
+[node name="NewSiteBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer/DataContainer/ButtonsContainer" unique_id=1956972899]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+icon = ExtResource("11_lv2wk")
+flat = true
+icon_alignment = 1
+
+[node name="SitesTree" type="Tree" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer/DataContainer" unique_id=169658660]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_vertical = 3
+theme = ExtResource("7_yoo65")
+hide_folding = true
+hide_root = true
+select_mode = 1
+script = ExtResource("12_40hyp")
+
+[node name="VSeparator" type="VSeparator" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/CustomDataPanel/AllContainer/SitesAliasContainer" unique_id=1438818802]
+layout_mode = 2
+
+[node name="LogsContainer" type="VBoxContainer" parent="SettingsMargin/MainContainer" unique_id=1198254025]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LogsHeader" type="HBoxContainer" parent="SettingsMargin/MainContainer/LogsContainer" unique_id=101026200]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/LogsContainer/LogsHeader" unique_id=908340427]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Logs:"
+
+[node name="ClearLogsBtn" type="Button" parent="SettingsMargin/MainContainer/LogsContainer/LogsHeader" unique_id=191328530]
+layout_mode = 2
+text = "Clear Logs"
+
+[node name="PanelContainer" type="PanelContainer" parent="SettingsMargin/MainContainer/LogsContainer" unique_id=1877819351]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="SettingsMargin/MainContainer/LogsContainer/PanelContainer" unique_id=1976211920]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_right = 4
+
+[node name="SettingsLogsTxtEdt" type="TextEdit" parent="SettingsMargin/MainContainer/LogsContainer/PanelContainer/MarginContainer" unique_id=2063582633]
+layout_mode = 2
+theme_override_colors/font_readonly_color = Color(1, 1, 1, 1)
+editable = false
+wrap_mode = 1

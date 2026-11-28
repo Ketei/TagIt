@@ -81,6 +81,7 @@ func _init(card_edit: bool = false, texture: ImageTexture = null, title: String 
 	image_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image_container.show_behind_parent = true
 	_backdrop.color = Color(0.125, 0.145, 0.251)
+	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 	_data_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
@@ -103,8 +104,10 @@ func _init(card_edit: bool = false, texture: ImageTexture = null, title: String 
 	_title_container.position.y = (CARD_SIZE.y / 3.0) * 2.0
 	_title_container.size.x = CARD_SIZE.x - (DESCRIPTION_MARGIN * 2)
 	_title_container.size.y = 48.0
+	_title_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_container.add_theme_stylebox_override(&"panel", preload("res://scenes/card_title_style.tres"))
 	
+	_description_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_description_container.position.y = _title_container.position.y + _title_container.size.y + 8
 	_description_container.size.x = CARD_SIZE.x - (CONTENT_MARGINS * 2)
 	_description_container.size.y = ((CARD_SIZE.y - (CONTENT_MARGINS * 2)) - _description_container.position.y) / 3 * 2
@@ -126,6 +129,7 @@ func _init(card_edit: bool = false, texture: ImageTexture = null, title: String 
 	
 	_description_label.text = description
 	_description_label.bbcode_enabled = true
+	_description_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	
 	var empty: StyleBoxEmpty = StyleBoxEmpty.new()
 	_description_editor.text = description

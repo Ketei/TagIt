@@ -60,13 +60,15 @@ var _table_active: bool = false:
 		_table_active = a
 		var enable_process: bool = a and not _table_empty
 		set_process(enable_process)
-		set_process_input(enable_process)
 var _table_empty: bool = false:
 	set(t):
 		_table_empty = t
 		var enable_process: bool = not t and _table_active
 		set_process(enable_process)
-		set_process_input(enable_process)
+var _is_closing: bool = false:
+	set(c):
+		_is_closing = c
+		set_process_input(not c)
 
 var _left_pile_x: float = 0.0
 var _right_pile_x: float = 0.0
@@ -94,7 +96,7 @@ var right_deck_btn: Button
 
 func _ready() -> void:
 	set_process(is_table_active)
-	set_process_input(is_table_active)
+	set_process_unhandled_input(is_table_active)
 	get_viewport().size_changed.connect(_on_viewport_size_changed, CONNECT_DEFERRED)
 	_recalculate_viewport_metrics()
 	_setup_search_timer()
@@ -115,15 +117,6 @@ func _ready() -> void:
 	#await _fade_in()
 	#await _slide_deck_in()
 	#_deal_initial_cards()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _is_fading or _is_recalling or not is_table_active:
-		return
-	
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		project_load_requested.emit("", null)
 
 
 func open(grab_text_focus: bool = true) -> void:
@@ -164,6 +157,7 @@ func finish_open_transition(selected_card: TagItProjectCard) -> void:
 	var tween := create_tween().set_parallel(true)
 	var stack_idx: int = 0
 	
+	_is_closing = true
 	erase_button.disabled = true
 	search_bar.editable = false
 	
@@ -192,7 +186,6 @@ func finish_open_transition(selected_card: TagItProjectCard) -> void:
 		_button_tween = null
 		if erase_button.visible:
 			erase_button.disabled = true
-			print("Adding erase button!")
 			tween.tween_property(erase_button, ^"modulate", Color.TRANSPARENT, ENTER_DURATION)
 	else:
 		tween.tween_property(erase_button, ^"modulate", Color.TRANSPARENT, ERASE_BUTTON_FADE)
@@ -423,6 +416,7 @@ func _on_card_selected(card: TagItProjectCard) -> void:
 		return
 	
 	_table_active = false
+	_gui_active = false
 	search_bar.editable = false
 	
 	scroll_progress = float(idx)
@@ -606,9 +600,26 @@ func _process(delta: float) -> void:
 			_fade_out_erase_button()
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if not event.pressed or event.echo or not visible or _is_fading or _is_recalling:
+			return
+		
+		if event.keycode == KEY_ESCAPE:
+			if not event.shift_pressed and not event.ctrl_pressed:
+				get_viewport().set_input_as_handled()
+				project_load_requested.emit("", null)
+		elif event.ctrl_pressed and event.keycode == KEY_F and not event.shift_pressed:
+			if not search_bar.has_focus():
+				search_bar.grab_focus(true)
+				search_bar.caret_column = search_bar.text.length()
+			search_bar.select_all()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if not is_table_active or not _gui_active:
 		return
+	
 	if event is InputEventMouseButton and event.pressed:
 		var new_target: float = target_scroll
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:

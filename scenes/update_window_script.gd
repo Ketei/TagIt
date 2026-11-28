@@ -15,7 +15,8 @@ const adds: Array[String] = [
 	"Projects and templates have new animations. When selecting a project/template, click it again to load it."
 ]
 const fixes: Array[String] = [
-	"Fixed templates not loading their respective tags."]
+	"Fixed 'Save As' not creating a different save of a project.",
+	"Fixed wiki thumbnail images not working correctly."]
 
 
 func _ready() -> void:

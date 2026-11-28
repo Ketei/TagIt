@@ -2,17 +2,31 @@ class_name AppSettingsRes
 extends Resource
 
 
+signal autofill_toggled(to: bool)
+signal use_wiki_images_toggled(to: bool)
+signal backup_time_changed(to: int)
+
 const SETTINGS_PATH: String = "user://tagit_settings.tres"
 
 @export var results_per_search: int = 20
 
 @export var default_site: int = -1
-@export var use_autofill: bool = true
+@export var use_autofill: bool = true:
+	set(u):
+		if use_autofill == u:
+			return
+		use_autofill = u
+		autofill_toggled.emit(u)
 @export var include_invalid: bool = false
 @export var blacklist_removed: bool = false
 @export var blacklist_used_suggestions: bool = false
 @export var link_to_esix: bool = false
-@export var load_wiki_images: bool = false
+@export var load_wiki_images: bool = false:
+	set(l):
+		if load_wiki_images == l:
+			return
+		load_wiki_images = l
+		use_wiki_images_toggled.emit(l)
 @export var wiki_images: int = 16
 @export var wiki_thumbnail_size: int = 1
 @export var hydrus_port: int = 0
@@ -26,7 +40,14 @@ const SETTINGS_PATH: String = "user://tagit_settings.tres"
 @export var projects_version: int = DataManager.PROJECTS_VERSION
 @export var templates_version: int = DataManager.TEMPLATES_VERSION
 @export var custom_sorting: Array[Dictionary] = []
-@export var backup_frequency: int = 5 # Time in minutes.
+@export var backup_frequency: int = 5: # Time in minutes.
+	set(b):
+		var new_time: int = maxi(0, b)
+		if new_time == b:
+			return
+		
+		backup_frequency = new_time
+		backup_time_changed.emit(new_time)
 
 
 static func get_settings() -> AppSettingsRes:
