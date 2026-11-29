@@ -1,12 +1,14 @@
 extends IDTree
 
 
+@warning_ignore("unused_signal")
+signal tags_changed
 signal suggestions_dropped(suggestions: Array[String])
 signal groups_dropped(groups: Dictionary[int, Dictionary])
 signal move_tags_to_list_pressed(list: String, tags: Array[String])
 signal move_tags_to_new_list_pressed(tags: Array[String])
 signal search_in_wiki_pressed(tag: String)
-signal tags_changed
+signal erase_tags_requested(tags: Array[String])
 
 
 var _current_alt: int = 0
@@ -46,12 +48,16 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if has_focus() and event is InputEventKey:
 		if get_selected() != null and Input.is_action_just_pressed(&"ui_text_delete"):
+			var tags_to_erase: Array[String] = []
+			
 			var next_target:= get_next_selected(null)
 			while next_target != null:
 				var next: TreeItem = get_next_selected(next_target)
-				next_target.free()
+				var tag: String = next_target.get_text(0)
+				tags_to_erase.append(tag)
 				next_target = next
-			tags_changed.emit()
+			if not tags_to_erase.is_empty():
+				erase_tags_requested.emit(tags_to_erase)
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_A and not event.is_echo() and Input.is_key_pressed(KEY_CTRL):
 			select_all()
@@ -146,12 +152,14 @@ func _on_main_popup_id_pressed(id: int) -> void:
 		search_in_wiki_pressed.emit(
 				get_selected().get_text(0))
 	elif id == 2:
+		var tags_to_erase: Array[String] = []
 		var to_delete: TreeItem = get_next_selected(null)
 		while to_delete != null:
 			var next: TreeItem = get_next_selected(to_delete)
-			to_delete.free()
+			tags_to_erase.append(to_delete.get_text(0))
 			to_delete = next
-		tags_changed.emit()
+		if not tags_to_erase.is_empty():
+			erase_tags_requested.emit(tags_to_erase)
 
 
 func _on_submenu_index_pressed(index: int) -> void:

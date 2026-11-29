@@ -198,6 +198,7 @@ func _ready() -> void:
 	tags_tree.groups_dropped.connect(_on_groups_dropped_on_tags)
 	tags_tree.move_tags_to_new_list_pressed.connect(_on_move_tags_to_new_list_pressed)
 	tags_tree.move_tags_to_list_pressed.connect(_on_move_tags_to_list_pressed)
+	tags_tree.erase_tags_requested.connect(_on_erase_tags_requested)
 	
 	groups_tree.groups_deleted.connect(_on_groups_deleted)
 	groups_tree.suggestions_activated.connect(_on_groups_suggestions_activated)
@@ -1459,13 +1460,36 @@ func _on_tag_submited(text: String) -> void:
 	if list == null or list.has_text(tag_text):
 		return
 	
+	var tags_to_add: Dictionary[String, Variant] = {}
+	var clean_tags: Dictionary[String, int] = {}
 	
-	if SingletonManager.TagIt.has_tag(tag_text):
-		tag_text = SingletonManager.TagIt.get_alias_name(tag_text)
+	var prefix: String = Strings.get_string_prefix(tag_text)
+	if not prefix.is_empty() and TagIt.has_prefix(prefix):
+		var format: Array[String] = TagIt.format_prefix(tag_text)
+		for new_tag in format:
+			tags_to_add[new_tag] = null
+	else:
+		if TagIt.has_tag(tag_text):
+			tag_text = TagIt.get_alias_name(tag_text)
+		tags_to_add[tag_text] = null
+	
+	if tags_to_add.is_empty():
+		return
+	
+	for tag in tags_to_add:
+		if SingletonManager.TagIt.has_tag(tag):
+			var alias: String = TagIt.get_alias_name(tag)
+			var id: int = TagIt.get_tag_id(alias)
+			clean_tags[alias] = id
+		else:
+			clean_tags[tag] = TagIt.get_tag_id(tag)
+	
+	var tags_array: Array[String] = []
+	tags_array.assign(clean_tags.keys())
 	
 	_undo.create_action("Add Tag '%s'" % tag_text)
-	_undo.add_do_method(_do_add_tag.bind(tag_text, current_list))
-	_undo.add_undo_method(_undo_add_tag.bind(tag_text, current_list))
+	_undo.add_do_method(_do_add_tags.bind(current_list, tags_array.duplicate()))
+	_undo.add_undo_method(_undo_add_tags.bind(current_list, tags_array.duplicate()))
 	_undo.commit_action()
 	list_changed.emit()
 	
@@ -2038,6 +2062,41 @@ func _on_esix_api_suggestions_found(for_tag: String, for_list: String, suggestio
 
 func _on_copy_tags_btn_pressed() -> void:
 	copy_generated_tags()
+
+
+func _on_erase_tags_requested(tags: Array[String]) -> void:
+	if tags.is_empty():
+		return
+	
+	var list: String = current_list
+	_undo.create_action("Remove Tags")
+	_undo.add_do_method(_do_remove_tags.bind(list, tags.duplicate()))
+	_undo.add_undo_method(_undo_remove_tags.bind(list, tags.duplicate()))
+	_undo.commit_action()
+	list_changed.emit()
+
+
+func _undo_remove_tags(on_list: String, tags: Array[String]) -> void:
+	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
+	if list == null:
+		return
+	
+	var active: bool = on_list == current_list
+	for tag in tags:
+		var id: int = TagIt.get_tag_id(tag)
+		if list.add_tag(tag, id) and active:
+			_add_tag_to_tree(id, tag)
+
+
+func _do_remove_tags(on_list: String, tags: Array[String]) -> void:
+	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
+	if list == null:
+		return
+	
+	var active: bool = on_list == current_list
+	for tag in tags:
+		if list.remove_tag_text(tag) and active:
+			tags_tree.remove_tag_from_text(tag)
 
 
 class TagList extends RefCounted:

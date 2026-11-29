@@ -11,12 +11,14 @@ const FIX_STR: String = "[font_size=20][b][color=SKY_BLUE]Fixes[/color][/b][/fon
 @onready var changes_rt_label: RichTextLabel = $MainCenter/MainPanel/MainContainer/InfoContainer/ChangesRTLabel
 
 
-const adds: Array[String] = [
-	"Projects and templates have new animations. When selecting a project/template, click it again to load it."
-]
+const adds: Array[String] = []
 const fixes: Array[String] = [
 	"Fixed 'Save As' not creating a different save of a project.",
-	"Fixed wiki thumbnail images not working correctly."]
+	"Fixed wiki thumbnail images not working correctly.",
+	"Fixed erasing tags not working correctly.",
+	"Fixed changing lists after deleting a tag causing a crash",
+	"Corrected the page count on the tags window showing a float instead of an integer",
+	"Fixed prefixes not working correctly."]
 
 
 func _ready() -> void:

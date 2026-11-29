@@ -238,7 +238,7 @@ func set_search_results(result_array: Array[int]) -> void:
 	results = result_array
 	
 	current_page_spn_bx.max_value = ceilf(result_array.size() / float(SingletonManager.TagIt.settings.results_per_search)) if not result_array.is_empty() else 1.0
-	pages_label.text = "/ " + str(current_page_spn_bx.max_value)
+	pages_label.text = "/ " + str(int(current_page_spn_bx.max_value))
 	current_page_spn_bx.set_value_no_signal(1)
 	on_value_changed(1)
 
