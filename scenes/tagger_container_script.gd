@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal search_in_wiki_pressed(tag: String)
 signal list_changed
+signal create_single_alt_pressed
 
 enum MediaStatus {
 	PLAYING,
@@ -225,9 +226,26 @@ func _input(event: InputEvent) -> void:
 		
 		if event.ctrl_pressed and not event.alt_pressed:
 			if event.keycode == KEY_G:
+				if event.shift_pressed:
+					return
 				generate_tag_list()
+				_animate_button_text(generate_list_btn)
 				get_viewport().set_input_as_handled()
+			elif event.keycode == KEY_I:
+				if event.shift_pressed:
+					return
+				if open_img_btn.visible:
+					if not open_img_btn.disabled:
+						_animate_button_icon(open_img_btn, false)
+						_on_select_image_pressed()
+				get_viewport().set_input_as_handled()
+			elif event.keycode == KEY_R:
+				if reset_image_btn.visible and not reset_image_btn.disabled:
+					_animate_button_icon(reset_image_btn, false)
+					_on_reset_image_pressed()
 			elif event.keycode == KEY_F:
+				if event.shift_pressed:
+					return
 				open_tag_searcher()
 				get_viewport().set_input_as_handled()
 			elif event.keycode == KEY_Z:
@@ -246,7 +264,6 @@ func _input(event: InputEvent) -> void:
 					if can_undo():
 						undo()
 				get_viewport().set_input_as_handled()
-				
 			elif event.keycode == KEY_Y and not event.shift_pressed:
 				var current_focus: Control = get_viewport().gui_get_focus_owner()
 				if current_focus is LineEdit:
@@ -259,17 +276,16 @@ func _input(event: InputEvent) -> void:
 				if can_redo():
 					redo()
 				get_viewport().set_input_as_handled()
-		elif event.alt_pressed:
+		elif event.alt_pressed and not event.ctrl_pressed and not event.shift_pressed:
 			if event.keycode == KEY_C:
-				var focused_node: Control = get_viewport().gui_get_focus_owner()
-				if focused_node is LineEdit:
-					if focused_node.is_editing():
-						return
-				elif focused_node is TextEdit:
-					if focused_node.editable:
-						return
-				copy_generated_tags()
+				if event.shift_pressed:
+					return
+				copy_generated_tags(true)
 				get_viewport().set_input_as_handled()
+			elif event.keycode == KEY_I:
+				if clear_img_btn.visible:
+					if not clear_img_btn.disabled:
+						_on_clear_project_image()
 		else:
 			if event.ctrl_pressed or event.alt_pressed:
 				return
@@ -521,6 +537,22 @@ func load_template(template: TagItTemplate) -> void:
 	_undo.add_undo_method(_undo_load_template.bind(current_list, template_tags.duplicate(), groups_remove))
 	_undo.commit_action()
 	list_changed.emit()
+	
+	var ids: Dictionary = TagIt.get_tags_ids(template_tags)
+	var valid_tag_ids: Array[int] = Arrays.create_typed(TYPE_INT, ids.values())
+	var sugg_ids: Array = TagIt.get_suggestions_for_tags(valid_tag_ids)
+	var suggestions: Dictionary = TagIt.get_tags_name(sugg_ids) # id:Name
+	
+	for id in suggestions:
+		var text: String = suggestions[id]
+		if list.has_text(text):
+			continue
+		if list.add_suggestion(text):
+			_add_suggestion_to_tree(text)
+	
+	for added_item in template_tags:
+		if list.remove_suggestion(added_item):
+			suggestion_tags.delete_tag(added_item)
 
 
 func can_undo() -> bool:
@@ -543,10 +575,8 @@ func redo() -> void:
 		list_changed.emit()
 
 
-func load_tag_list(list_id: String) -> bool:
+func load_tag_list(list_id: String, update_dropdown: bool = false) -> bool:
 	var new_list: TagList = lists.get(list_id, shared_list)
-	if new_list == null:
-		return false
 	
 	delete_list_btn.disabled = new_list == shared_list
 	
@@ -581,8 +611,8 @@ func load_tag_list(list_id: String) -> bool:
 	
 	suggestion_tags.clear_suggestions()
 	for suggestion in new_list._suggestions:
-		suggestion_tags.add_suggestion(suggestion)
-	
+		_add_suggestion_to_tree(suggestion)
+		
 	if new_list.image_type.is_empty():
 		if media_type != MediaType.NONE:
 			match media_type:
@@ -621,7 +651,31 @@ func load_tag_list(list_id: String) -> bool:
 					media_status = MediaStatus.STOPPED
 				gif_player.gif = new_list.image
 		scroll_zoom_view.reset_zoom()
+	
+	if update_dropdown:
+		for idx in list_opt_btn.item_count:
+			if list_opt_btn.get_item_metadata(idx) == list_id:
+				list_opt_btn.select(idx)
+				break
+	
 	return true
+
+
+func _animate_button_text(btn: Button) -> void:
+	btn.add_theme_color_override(&"font_color", Color(0.451, 0.678, 1.0))
+	await get_tree().create_timer(0.2).timeout
+	btn.remove_theme_color_override(&"font_color")
+	
+
+
+func _animate_button_icon(btn: Button, toggle_disable: bool = true) -> void:
+	if toggle_disable:
+		btn.disabled = true
+	btn.modulate = Color(0.451, 0.678, 1.0)
+	await get_tree().create_timer(0.2).timeout
+	btn.modulate = Color.WHITE
+	if toggle_disable:
+		btn.disabled = false
 
 
 func generate_tag_list() -> void:
@@ -643,25 +697,31 @@ func generate_tag_list() -> void:
 	
 	var ids: Array[int] = Arrays.create_typed(TYPE_INT, id_tags.values())
 	
-	var final_tag_ids: Array = SingletonManager.TagIt.get_final_tag_ids(ids)
+	var final_tag_ids: Array[int] = SingletonManager.TagIt.get_final_tag_ids(ids)
 	var sorted_tags: Dictionary = SingletonManager.TagIt.sort_tag_ids_by_priority(final_tag_ids)
 	if not sorted_tags.has(0):
 		sorted_tags[0] = Arrays.create_typed(TYPE_INT)
 	
-	# --- Preparing for custom order ---
 	var named_ids: Dictionary[String, int] = {}
 	var use_prefixes: bool = SingletonManager.TagIt.site_uses_prefixes(site_opt_btn.get_selected_website_id())
 	
+	var custom_id_priorities: Dictionary[int, int] = {}
+	if not custom_order_list.is_empty():
+		var custom_keys: Array[String] = Arrays.create_typed(TYPE_STRING, custom_order_list.keys())
+		var custom_tag_ids: Dictionary = SingletonManager.TagIt.get_tags_ids(custom_keys)
+		for custom_tag in custom_tag_ids:
+			custom_id_priorities[custom_tag_ids[custom_tag]] = custom_order_list[custom_tag]
+	
 	for priority in sorted_tags:
 		# ID: Name
-		var tag_names: Dictionary = SingletonManager.TagIt.get_tags_name(sorted_tags[priority], use_prefixes)
+		var tag_names: Dictionary[int, String] = SingletonManager.TagIt.get_tags_name(sorted_tags[priority], use_prefixes)
 		
 		for tag_id in tag_names:
 			var tag_text: String = tag_names[tag_id]
-			if custom_order_list.has(tag_text):
-				named_ids[tag_text] = custom_order_list[tag_text]
+			if custom_id_priorities.has(tag_id):
+				named_ids[tag_text] = custom_id_priorities[tag_id]
 			else:
-				named_ids[tag_names[tag_id]] = priority
+				named_ids[tag_text] = priority
 	
 	for tag in clear_tags:
 		if custom_order_list.has(tag):
@@ -686,7 +746,7 @@ func generate_tag_list() -> void:
 	priorities.sort_custom(Arrays.sort_custom_desc)
 	var tags_array: Array[String] = []
 	
-	for priority in tag_priorities:
+	for priority in priorities:
 		tags_array.append_array(tag_priorities[priority])
 	
 	var website_data: Dictionary = SingletonManager.TagIt.get_site_formatting(formatter_opt_btn.get_selected_website_id())
@@ -813,6 +873,10 @@ func launch_alt_wizard() -> void:
 	if not success:
 		return
 	
+	if not alt_wizard._use_wizard:
+		create_single_alt_pressed.emit()
+		return
+	
 	var main_list: String = alt_wizard.get_main_list_id()
 	var alt_list: String = alt_wizard.get_alt_list_id()
 	var moved_tags: Array[String] = alt_wizard.get_selected_main()
@@ -839,6 +903,8 @@ func clear() -> void:
 	
 	gen_version_opt_btn.clear()
 	
+	_undo.clear_history(false)
+	tags_tree.clear_popup_alts()
 	tags_tree.clear_tags()
 	suggestion_tags.clear_suggestions()
 	groups_tree.clear_groups()
@@ -932,6 +998,8 @@ func show_custom_sorting_window() -> void:
 	if sorting_node == null:
 		sorting_node = preload("res://scenes/custom_sort_window.tscn").instantiate()
 		add_child(sorting_node)
+	else:
+		sorting_node.visible = true
 	
 	sorting_node.set_custom_sorting(SingletonManager.TagIt.settings.custom_sorting)
 	var result: Array = await sorting_node.custom_sort_finished
@@ -1019,8 +1087,14 @@ func open_tag_searcher() -> void:
 	tag_search_node.focus_main()
 
 
-func copy_generated_tags() -> void:
+func copy_generated_tags(animate_button: bool = false) -> void:
 	DisplayServer.clipboard_set(tags_label.text)
+	if animate_button:
+		copy_btn.disabled = true
+		copy_btn.modulate = Color(0.451, 0.678, 1.0)
+		await get_tree().create_timer(0.2).timeout
+		copy_btn.modulate = Color.WHITE
+		copy_btn.disabled = false
 
 
 func grab_tag_line_focus(caret_to_end: bool = true) -> void:
@@ -1051,6 +1125,30 @@ func add_tags_from_action(action: String, tags: Array[String]) -> void:
 	_undo.add_do_method(_do_add_tags.bind(current_list, valid_tags.duplicate()))
 	_undo.add_undo_method(_undo_add_tags.bind(current_list, valid_tags.duplicate()))
 	_undo.commit_action()
+	
+	var ids: Dictionary = TagIt.get_tags_ids(valid_tags)
+	var valid_tag_ids: Array[int] = Arrays.create_typed(TYPE_INT, ids.values())
+	var sugg_ids: Array = SingletonManager.TagIt.get_suggestions_for_tags(valid_tag_ids)
+	var suggestions: Dictionary = TagIt.get_tags_name(sugg_ids) # id:Name
+	
+	for id in suggestions:
+		var text: String = suggestions[id]
+		if list.has_text(text):
+			continue
+		if list.add_suggestion(text):
+			_add_suggestion_to_tree(text)
+	
+	for added_item in valid_tags:
+		if list.remove_suggestion(added_item):
+			suggestion_tags.delete_tag(added_item)
+	
+	if TagIt.settings.request_suggestions:
+		var list_id: String = current_list
+		for tag in valid_tags:
+			SingletonManager.eSixAPI.search_suggestions(
+				tag,
+				list_id)
+	
 	list_changed.emit()
 
 
@@ -1075,7 +1173,7 @@ func _do_add_tags(on_list: String, tags: Array[String]) -> void:
 	
 	var update: bool = current_list == on_list
 	for tag in tags:
-		var id: int = SingletonManager.TagIt.get_tag_id(tag)
+		var id: int = TagIt.get_tag_id(tag)
 		if list.add_tag(tag, id) and update:
 			_add_tag_to_tree(id, tag)
 
@@ -1204,12 +1302,14 @@ func _on_searcher_tags_selected(tags: PackedStringArray) -> void:
 	var suggestions: Dictionary = SingletonManager.TagIt.get_tags_name(sugg_ids) # id:Name
 	
 	for id in suggestions:
-		if list.has_id(id):
+		var text: String = suggestions[id]
+		if list.has_text(text):
 			continue
-		suggestion_tags.add_suggestion(suggestions[id])
+		if list.add_suggestion(text):
+			_add_suggestion_to_tree(text)
 	
 	for added_item in tags_to_add:
-		if suggestion_tags.has_suggestion(added_item):
+		if list.remove_suggestion(added_item):
 			suggestion_tags.delete_tag(added_item)
 
 
@@ -1290,6 +1390,9 @@ func _on_search_timer_timeout() -> void:
 
 func _on_erase_tag_list_pressed() -> void:
 	var list_to_erase: String = current_list
+	if current_list.is_empty():
+		return
+	
 	var list_tags: Array[String] = tags_tree.get_all_tags_text()
 	var s_tags: Array[String] = suggestion_tags.get_suggestions()
 	
@@ -1493,6 +1596,10 @@ func _on_tag_submited(text: String) -> void:
 	_undo.commit_action()
 	list_changed.emit()
 	
+	for tag in tags_array:
+		if list.remove_suggestion(tag):
+			suggestion_tags.delete_tag(tag)
+	
 	var tag_id: int = SingletonManager.TagIt.get_tag_id(tag_text)
 	
 	# --- Lookup for Online Suggestions ---
@@ -1504,7 +1611,9 @@ func _on_tag_submited(text: String) -> void:
 		return
 	
 	# --- Add Local Suggestions ---
-	var sugg_id: Array[int] = SingletonManager.TagIt.get_suggestions(tag_id)
+	var tag_ids: Dictionary = TagIt.get_tags_ids(tags_array)
+	var id_list: Array[int] = Arrays.create_typed(TYPE_INT, tag_ids.values())
+	var sugg_id: Array[int] = SingletonManager.TagIt.get_suggestions_for_tags(id_list)
 	var suggestions: Dictionary = SingletonManager.TagIt.get_tags_name(sugg_id) # id:Name
 	for id in suggestions:
 		if list.add_suggestion(suggestions[id]):
@@ -1565,6 +1674,7 @@ func _add_tag_to_tree(tag_id: int, tag_text: String) -> void:
 			icon,
 			data_category,
 			color)
+	
 	if not current_list.is_empty() and shared_list.has_id(tag_id): # We're not at the base
 		tags_tree.set_tag_id_text_color(tag_id, Color.DARK_GRAY)
 
@@ -1659,10 +1769,11 @@ func _on_groups_suggestions_activated(suggestions: Dictionary[int, Dictionary]) 
 		var text: String = local_suggestions[id]
 		if list.has_text(text):
 			continue
-		_add_suggestion_to_tree(text)
+		if list.add_suggestion(text):
+			_add_suggestion_to_tree(text)
 	
 	for added_item in tags_to_add:
-		if suggestion_tags.has_suggestion(added_item):
+		if list.remove_suggestion(added_item):
 			suggestion_tags.delete_tag(added_item)
 	# -----------------------
 
@@ -1703,6 +1814,9 @@ func _undo_add_group_tags(on_list: String, tags: Array[String], group_data: Dict
 
 
 func _on_suggestions_activated(suggestions: Array[String]) -> void:
+	if suggestions.is_empty():
+		return
+	
 	var tags_to_add: Array[String] = []
 	var list: TagList = lists.get(current_list, shared_list)
 	
@@ -1714,28 +1828,27 @@ func _on_suggestions_activated(suggestions: Array[String]) -> void:
 			continue
 		tags_to_add.append(text)
 	
-	if tags_to_add.is_empty():
-		return
-	
 	_undo.create_action("Add Suggestion Tags")
 	_undo.add_do_method(_do_add_suggestion_tags.bind(current_list, tags_to_add.duplicate(), suggestions.duplicate()))
 	_undo.add_undo_method(_undo_add_suggestion_tags.bind(current_list, tags_to_add.duplicate(), suggestions.duplicate()))
 	_undo.commit_action()
+	
 	list_changed.emit()
 
 
 func _do_add_suggestion_tags(on_list: String, tags: Array[String], suggestions: Array[String]) -> void:
+	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
+	if list == null:
+		return
+	var on_current: bool = on_list == current_list
+	
 	for suggestion in suggestions:
-		suggestion_tags.delete_tag(suggestion)
+		if list.remove_suggestion(suggestion) and on_current:
+			suggestion_tags.delete_tag(suggestion)
 	
 	if tags.is_empty():
 		return
 	
-	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
-	if list == null:
-		return
-	
-	var on_current: bool = on_list == current_list
 	for item in tags:
 		var id: int = SingletonManager.TagIt.get_tag_id(item)
 		if list.add_tag(item, id) and on_current:
@@ -1743,17 +1856,18 @@ func _do_add_suggestion_tags(on_list: String, tags: Array[String], suggestions: 
 
 
 func _undo_add_suggestion_tags(on_list: String, tags: Array[String], suggestions: Array[String]) -> void:
+	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
+	if list == null:
+		return
+	var on_current: bool = current_list == on_list
+	
 	for suggestion in suggestions:
-		_add_suggestion_to_tree(suggestion)
+		if list.add_suggestion(suggestion) and on_current:
+			_add_suggestion_to_tree(suggestion)
 	
 	if tags.is_empty():
 		return
 	
-	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
-	if list == null:
-		return
-	
-	var on_current: bool = current_list == on_list
 	for tag in tags:
 		if list.remove_tag_text(tag) and on_current:
 			tags_tree.remove_tag_from_text(tag)
@@ -1770,25 +1884,38 @@ func _on_suggestions_deleted(suggestions: Array[String]) -> void:
 		blacklisted.append(item)
 	
 	_undo.create_action("Delete Suggestions")
-	_undo.add_do_method(_do_delete_suggestions.bind(blacklisted, suggestions.duplicate()))
-	_undo.add_undo_method(_undo_delete_suggestions.bind(blacklisted, suggestions.duplicate()))
+	_undo.add_do_method(_do_delete_suggestions.bind(current_list, blacklisted, suggestions.duplicate()))
+	_undo.add_undo_method(_undo_delete_suggestions.bind(current_list, blacklisted, suggestions.duplicate()))
 	_undo.commit_action()
 	list_changed.emit()
 
 
-func _do_delete_suggestions(blacklist: Array[String], suggestions: Array[String]) -> void:
+func _do_delete_suggestions(on_list: String, blacklist: Array[String], suggestions: Array[String]) -> void:
+	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
+	if list == null:
+		return
+	var at_list: bool = on_list == current_list
 	if SingletonManager.TagIt.settings.blacklist_removed:
 		for item in blacklist:
 			_suggestion_blacklist[item] = null
 	for item in suggestions:
-		suggestion_tags.delete_tag(item)
+		if list.remove_suggestion(item) and at_list:
+			suggestion_tags.delete_tag(item)
 
 
-func _undo_delete_suggestions(blacklist: Array[String], suggestions: Array[String]) -> void:
-	for item in blacklist:
-		_suggestion_blacklist.erase(item)
+func _undo_delete_suggestions(on: String, blacklist: Array[String], suggestions: Array[String]) -> void:
+	var list: TagList = shared_list if on.is_empty() else lists.get(on)
+	if list == null:
+		return
+	
+	var on_list: bool = on == current_list
+	if SingletonManager.TagIt.settings.blacklist_removed:
+		for item in blacklist:
+			_suggestion_blacklist.erase(item)
+	
 	for item in suggestions:
-		_add_suggestion_to_tree(item)
+		if list.add_suggestion(item) and on_list:
+			_add_suggestion_to_tree(item)
 
 
 func _on_groups_deleted(group_ids: Array[int]) -> void:
@@ -1863,19 +1990,16 @@ func _on_groups_dropped_on_tags(groups: Dictionary[int, Dictionary]) -> void:
 	var result_ids: Array = SingletonManager.TagIt.get_suggestions_for_tags(ids)
 	var suggestions: Dictionary = SingletonManager.TagIt.get_tags_name(result_ids) # id:Name
 	var list: TagList = lists.get(current_list, shared_list)
-	var is_base: bool = current_list.is_empty()
 	
 	for id in suggestions:
 		var tag: String = suggestions[id]
 		if list.has_text(tag):
 			continue
-		elif not is_base and shared_list.has_text(tag):
-			continue
-		
-		suggestion_tags.add_suggestion(tag)
+		if list.add_suggestion(tag):
+			_add_suggestion_to_tree(tag)
 	
 	for added_item in tags:
-		if suggestion_tags.has_suggestion(added_item):
+		if list.remove_suggestion(added_item):
 			suggestion_tags.delete_tag(added_item)
 
 

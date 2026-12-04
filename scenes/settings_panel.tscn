@@ -405,6 +405,35 @@ size_flags_stretch_ratio = 2.0
 text = "If TagIt should use its default splash screen or a custom one"
 label_settings = ExtResource("4_uc520")
 
+[node name="WizardBodies" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=734332458]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies" unique_id=1131342943]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer" unique_id=1294515673]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer/HBoxContainer" unique_id=2120359444]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Wizard Bodies"
+
+[node name="ExportBodJsonBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer/HBoxContainer" unique_id=286464675]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Export"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer" unique_id=704584906]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Export JSON so the wizard uses it instead of internal body properties."
+label_settings = ExtResource("4_uc520")
+
 [node name="CategoryContainer2" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=284527185]
 layout_mode = 2
 

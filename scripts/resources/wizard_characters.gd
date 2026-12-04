@@ -2,7 +2,7 @@ class_name TagItStorage
 extends Resource
 
 
-@export var storage_version: int = DataManager.STORAGE_VERSION
+@export var storage_version: int = 1
 @export var characters: Array[Dictionary] = []
 @export var character_map: Dictionary[String, Dictionary] = {}
 
@@ -12,6 +12,9 @@ static func get_storage() -> TagItStorage:
 		var res_loader: Resource = load("user://data_storage.tres")
 		if res_loader is TagItStorage:
 			return res_loader
+	
+	var new_storage := TagItStorage.new()
+	new_storage.storage_version = DataManager.STORAGE_VERSION
 	return TagItStorage.new()
 
 
@@ -53,7 +56,7 @@ func get_character(character_tag: String) -> WizardCharacter:
 	new_character.age = data["age"]
 	new_character.age_lore = data["age_lore"]
 	
-	new_character.properties.assign(data["colors"].duplicate())
+	new_character.properties.assign(data["body_properties"].duplicate())
 	new_character.apparel.assign(data["apparel"].duplicate())
 	new_character.traits.assign(data["traits"])
 	
@@ -72,7 +75,7 @@ func set_character(character_data: WizardCharacter) -> bool:
 		"gender_lore": character_data.gender_lore,
 		"age": character_data.age,
 		"age_lore": character_data.age_lore,
-		"colors": character_data.properties.duplicate(true),
+		"body_properties": character_data.properties.duplicate(true),
 		"apparel": character_data.apparel.duplicate(true),
 		"traits": character_data.traits.duplicate()} # Traits is [String, bool]
 	character_map[tag] = data

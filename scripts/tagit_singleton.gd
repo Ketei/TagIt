@@ -23,15 +23,15 @@ signal icon_deleted(icon_id: int)
 
 const DATABASE_PATH: String = "user://tag_database.db"
 const SEARCH_WILDCARD: String = "*"
-const DB_VERSION: int = 6
+const DB_VERSION: int = 7
 const PROJECTS_VERSION: int = 4
 const TEMPLATES_VERSION: int = 4
-const STORAGE_VERSION: int = 8
-const TAGIT_VERSION_ARRAY: Array[int] = [3, 7, 8]
+const STORAGE_VERSION: int = 9
+const TAGIT_VERSION_ARRAY: Array[int] = [3, 7, 9]
 const MAX_PARENT_RECURSION: int = 100
 const IMAGE_LIMITS: Vector2i = Vector2i(1000, 1000)
 const LEV_DISTANCE: float = 0.75
-const LEV_LOOP_LIMIT: int = 100
+const LEV_LOOP_LIMIT: int = 3000
 const INVALID_COLOR: Color = Color(0.859, 0.302, 0.376)
 const PREFIX_SEPARATOR: String = "|"
 
@@ -50,6 +50,14 @@ enum SortingType {
 	PRIORITY
 }
 
+enum SearchMode {
+	WILDCARD = -1,
+	EXACT = 0,
+	ENDS_WITH = 1,
+	BEGINS_WITH = 2,
+	CONTAINS = 3
+}
+
 var _close_signaled: bool = false
 var _hydrus_connected: bool = false:
 	set(h):
@@ -62,9 +70,8 @@ var tag_database: SQLite = null
 var icons: Dictionary[int, Dictionary] = {} # id: {name: string, texture: resource}
 var icon_category: Dictionary[int, Dictionary] = {} # id: {"icon": 0, "color": "ffffff"}
 var loaded_tags: Dictionary[String, int] = {} # Loaded in memory as need quick access. name -> id
-var invalid_tags: Array[int] = []
-var tag_search_array: PackedStringArray = []
-var tag_search_data: PackedStringArray = []
+var tag_validity_registry: Dictionary[int, bool] = {}
+var tags_with_data: Dictionary[String, bool] = {}
 var settings: AppSettingsRes = null
 var _default_icon_color: Color = Color.WHITE
 var splash_node: CanvasLayer = null
@@ -119,108 +126,107 @@ func _ready() -> void:
 	tag_database.open_db()
 	
 	# Set pragmas on tag database to improve i/o speed
-	tag_database.query("PRAGMA synchronous = NORMAL; PRAGMA journal_mode = WAL; PRAGMA temp_store = MEMORY;")
+	tag_database.query("PRAGMA synchronous = NORMAL;")
+	tag_database.query("PRAGMA journal_mode = WAL;")
+	tag_database.query("PRAGMA temp_store = MEMORY;")
 	
-	tag_database.query("SELECT name FROM sqlite_master WHERE type = 'table';")
-	var current_tables: Array = tag_database.query_result
-	
-	if current_tables.is_empty():
-		var version_table: Dictionary = {
-			"version": {"data_type": "int", "not_null": true},#, "primary_key": true},
-			"author": {"data_type": "text"}}
-		
-		var tags_table: Dictionary = {
-			"id": {"data_type": "int", "auto_increment": true, "not_null": true, "primary_key": true, "unique": true},
-			"name": {"data_type": "text", "not_null": true},
-			"is_valid": {"data_type": "int", "not_null": true, "default": 1}}
-		
-		var tag_groups: Dictionary = {
-			"id": {"data_type": "int", "primary_key": true, "not_null": true, "auto_increment": true, "unique": true},
-			"name": {"data_type": "text"}, 
-			"description": {"data_type": "text"}}
-		
-		var icons_table: Dictionary = {
-			"id": {"data_type": "int", "primary_key": true, "not_null": true, "auto_increment": true, "unique": true},
-			"name": {"data_type": "text"},
-			"image": {"data_type": "blob"}}
-		
-		var sites_table: Dictionary = {
-			"id": {"data_type": "int", "primary_key": true, "not_null": true, "auto_increment": true, "unique": true},
-			"name": {"data_type": "text"},
-			"whitespace": {"data_type": "text", "not_null": true},
-			"separator": {"data_type": "text", "not_null": true},
-			"use_prefix": {"data_type": "int", "not_null": true, "default": 0}}
-
-		tag_database.create_table("tags", tags_table)
-		tag_database.create_table("icons", icons_table)
-		tag_database.query( # prefixes
-				"CREATE TABLE prefixes (
-						prefix TEXT NOT NULL PRIMARY KEY UNIQUE,
-						format TEXT DEFAULT NULL);")
-		tag_database.query( # suggestions
-				"CREATE TABLE suggestions ( 
-					tag_id INTEGER NOT NULL, 
-					suggestion_id INTEGER NOT NULL, 
-					PRIMARY KEY (tag_id, suggestion_id), 
-					FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION, 
-					FOREIGN KEY (suggestion_id) REFERENCES tags(id));")
-		tag_database.query( # group_suggestions
-				"CREATE TABLE group_suggestions (
-					tag_id INTEGER NOT NULL,
-					group_id INTEGER NOT NULL,
-					PRIMARY KEY(tag_id, group_id),
-					FOREIGN KEY (group_id) REFERENCES groups (id) ON DELETE CASCADE ON UPDATE NO ACTION,
-					FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION);")
-		tag_database.query( # categories
-				"CREATE TABLE categories ( 
-					id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, 
-					icon_id INTEGER DEFAULT 1,
-					name TEXT DEFAULT NULL,
-					description TEXT DEFAULT NULL,
-					icon_color TEXT DEFAULT 'ffffff',
-					hydrus_prefix TEXT DEFAULT NULL,
-					FOREIGN KEY (icon_id) REFERENCES icons (id) ON DELETE SET DEFAULT ON UPDATE NO ACTION);")
-		tag_database.create_table("groups", tag_groups)
-		tag_database.query( # aliases
-				"CREATE TABLE aliases (
-					antecedent INTEGER NOT NULL,
-					consequent INTEGER NOT NULL,
-					PRIMARY KEY (antecedent, consequent),
-					FOREIGN KEY (antecedent) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION,
-					FOREIGN KEY (consequent) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION);")
-		tag_database.query( # data
-				"CREATE TABLE data ( 
-					id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, 
-					tag_id INTEGER NOT NULL, 
-					category_id INTEGER NOT NULL DEFAULT 1, 
-					group_id INTEGER DEFAULT NULL,
-					description TEXT DEFAULT NULL,
-					tooltip TEXT DEFAULT NULL,
-					priority INTEGER NOT NULL DEFAULT 0,
-					FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION,
-					FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET DEFAULT ON UPDATE NO ACTION,
-					FOREIGN KEY (group_id) REFERENCES groups (id) ON DELETE SET NULL ON UPDATE NO ACTION);")
-		tag_database.create_table("_version", version_table)
-		tag_database.insert_row("_version", {"version": DB_VERSION, "author": "Ketei"})
-		tag_database.query( # relationships
-				"CREATE TABLE relationships ( 
-				parent INTEGER NOT NULL, 
-				child INTEGER NOT NULL, 
-				PRIMARY KEY (parent, child), 
-				FOREIGN KEY (parent) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION, 
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS tags (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				name TEXT NOT NULL COLLATE NOCASE,
+				is_valid INTEGER NOT NULL DEFAULT 1);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS icons (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				name TEXT,
+				image BLOB);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS prefixes (
+				prefix TEXT NOT NULL PRIMARY KEY UNIQUE,
+				format TEXT DEFAULT NULL);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS suggestions (
+				tag_id INTEGER NOT NULL,
+				suggestion_id INTEGER NOT NULL,
+				PRIMARY KEY (tag_id, suggestion_id),
+				FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION,
+				FOREIGN KEY (suggestion_id) REFERENCES tags (id));")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS groups (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				name TEXT,
+				description TEXT);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS group_suggestions (
+				tag_id INTEGER NOT NULL,
+				group_id INTEGER NOT NULL,
+				PRIMARY KEY (tag_id, group_id),
+				FOREIGN KEY (group_id) REFERENCES groups (id) ON DELETE CASCADE ON UPDATE NO ACTION,
+				FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS categories (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				icon_id INTEGER DEFAULT 1,
+				name TEXT DEFAULT NULL,
+				description TEXT DEFAULT NULL,
+				icon_color TEXT DEFAULT 'ffffff',
+				hydrus_prefix TEXT DEFAULT NULL,
+				FOREIGN KEY (icon_id) REFERENCES icons (id) ON DELETE SET DEFAULT ON UPDATE NO ACTION);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS aliases (
+				antecedent INTEGER NOT NULL,
+				consequent INTEGER NOT NULL,
+				PRIMARY KEY (antecedent, consequent),
+				FOREIGN KEY (antecedent) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION,
+				FOREIGN KEY (consequent) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS data (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				tag_id INTEGER NOT NULL,
+				category_id INTEGER NOT NULL DEFAULT 1,
+				group_id INTEGER DEFAULT NULL,
+				description TEXT DEFAULT NULL,
+				tooltip TEXT DEFAULT NULL,
+				priority INTEGER NOT NULL DEFAULT 0,
+				FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION,
+				FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE SET DEFAULT ON UPDATE NO ACTION,
+				FOREIGN KEY (group_id) REFERENCES groups (id) ON DELETE SET NULL ON UPDATE NO ACTION);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS _version (
+				version INTEGER NOT NULL,
+				author TEXT);")
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS relationships (
+				parent INTEGER NOT NULL,
+				child INTEGER NOT NULL,
+				PRIMARY KEY (parent, child),
+				FOREIGN KEY (parent) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION,
 				FOREIGN KEY (child) REFERENCES tags (id) ON DELETE CASCADE ON UPDATE NO ACTION);")
-		tag_database.create_table("sites", sites_table)
-		
-		tag_database.insert_rows(
+	tag_database.query(
+			"CREATE TABLE IF NOT EXISTS sites (
+				id INTEGER PRIMARY KEY AUTOINCREMENT,
+				name TEXT,
+				whitespace TEXT NOT NULL,
+				separator TEXT NOT NULL,
+				use_prefix INTEGER NOT NULL DEFAULT 0);")
+
+	# Seed defaults safely on first run without duplicating on subsequent runs
+	tag_database.query("SELECT 1 FROM _version LIMIT 1;")
+	if tag_database.query_result.is_empty():
+		tag_database.insert_row("_version", {"version": DB_VERSION, "author": "Ketei"})
+
+	tag_database.query("SELECT 1 FROM icons WHERE id = 1 LIMIT 1;")
+	if tag_database.query_result.is_empty():
+		tag_database.insert_row(
 				"icons",
-				[
-					{
-						"id": 1,
-						"name": "generic",
-						"image": preload("res://icons/icon_tag_generic.svg").get_image().save_webp_to_buffer()
-					}
-				])
-		
+				{
+					"id": 1,
+					"name": "generic",
+					"image": preload("res://icons/icon_tag_generic.svg").get_image().save_webp_to_buffer()
+				})
+
+	tag_database.query("SELECT 1 FROM categories WHERE id = 1 LIMIT 1;")
+	if tag_database.query_result.is_empty():
 		tag_database.insert_row(
 				"categories",
 				{
@@ -229,25 +235,57 @@ func _ready() -> void:
 					"name": "Generic",
 					"description": "A category for tags that lacks specificity.",
 					"icon_color": "ffffff"})
-	else:
-		verify_db_tables(current_tables)
-		var version: int = tag_database.select_rows("_version", "", ["version"])[0]["version"]
-		if version < DB_VERSION:
-			update_tables(version)
-			tag_database.update_rows("_version", "version = " + str(version), {"version": DB_VERSION})
+
+	var version: int = tag_database.select_rows("_version", "", ["version"])[0]["version"]
+	if version < DB_VERSION:
+		update_tables(version)
+		tag_database.update_rows("_version", "version = " + str(version), {"version": DB_VERSION})
+
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_data_tag_id ON data(tag_id);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_nocase ON tags(name COLLATE NOCASE);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_length ON tags(LENGTH(name));")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_relationships_child ON relationships(child);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_suggestions_suggestion_id ON suggestions(suggestion_id);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_aliases_consequent ON aliases(consequent);")
+
+	# Clean up tags that are not found in any of the reference tables.
+	tag_database.query(
+		"DELETE FROM tags
+		WHERE is_valid != 0
+		AND NOT EXISTS (SELECT 1 FROM data WHERE data.tag_id = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.parent = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.child = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.tag_id = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.suggestion_id = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.antecedent = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.consequent = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM group_suggestions WHERE group_suggestions.tag_id = tags.id);")
+	
+	var version_row: Array = tag_database.select_rows("_version", "", ["version"])
+	var db_version: int = version_row[0]["version"]
+	if db_version < DB_VERSION:
+		update_tables(db_version)
+		tag_database.update_rows("_version", "version = " + str(db_version), {"version": DB_VERSION})
 		
-		# Clean up tags that are not found in any of the reference tables.
-		tag_database.query(
-			"DELETE FROM tags
-			WHERE is_valid != 0
-			AND NOT EXISTS (SELECT 1 FROM data WHERE data.tag_id = tags.id)
-			AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.parent = tags.id)
-			AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.child = tags.id)
-			AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.tag_id = tags.id)
-			AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.antecedent = tags.id)
-			AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.consequent = tags.id)
-			AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.suggestion_id = tags.id);"
-		)
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_data_tag_id ON data(tag_id);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_nocase ON tags(name COLLATE NOCASE);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_length ON tags(LENGTH(name));")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_relationships_child ON relationships(child);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_suggestions_suggestion_id ON suggestions(suggestion_id);")
+	tag_database.query("CREATE INDEX IF NOT EXISTS idx_aliases_consequent ON aliases(consequent);")
+	
+	# Clean up tags that are not found in any of the reference tables.
+	tag_database.query(
+		"DELETE FROM tags
+		WHERE is_valid != 0
+		AND NOT EXISTS (SELECT 1 FROM data WHERE data.tag_id = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.parent = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.child = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.tag_id = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.suggestion_id = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.antecedent = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.consequent = tags.id)
+		AND NOT EXISTS (SELECT 1 FROM group_suggestions WHERE group_suggestions.tag_id = tags.id);")
 	
 	if settings.projects_version < PROJECTS_VERSION:
 		update_projects(settings.projects_version)
@@ -258,15 +296,6 @@ func _ready() -> void:
 	
 	if TagItStorage.get_storage_version() < STORAGE_VERSION:
 		update_storage()
-	
-	var data_tags: Array[String] = []
-	tag_database.query("SELECT tags.id, tags.name, tags.is_valid, IIF(data.tag_id IS NULL, 0, 1) AS has_data FROM tags LEFT JOIN data ON data.tag_id = tags.id;")
-	for dict in tag_database.query_result:
-		loaded_tags[dict["name"]] = dict["id"]
-		if dict["has_data"] == 1:
-			data_tags.append(dict["name"])
-		if not dict["is_valid"]:
-			invalid_tags.append(dict["id"])
 	
 	var default_color: String = tag_database.select_rows("categories", "id = 1", ["icon_color"])[0]["icon_color"]
 	_default_icon_color = Color.from_string(default_color, Color.WHITE)
@@ -284,14 +313,6 @@ func _ready() -> void:
 		var color: String = color_data if typeof(color_data) == TYPE_STRING else "ffffff"
 		
 		icon_category[category["id"]] = {"icon": id, "color": color}
-	
-	invalid_tags.sort()
-	get_all_alias_names()
-	var all_tags: Array = loaded_tags.keys()
-	tag_search_array = PackedStringArray(all_tags)
-	tag_search_data = PackedStringArray(data_tags)
-	tag_search_data.sort()
-	tag_search_array.sort()
 
 
 func is_connected_to_hydrus() -> bool:
@@ -628,6 +649,37 @@ func update_tables(current_version: int) -> void:
 			ADD COLUMN use_prefix INTEGER NOT NULL DEFAULT 0;")
 		log_silent(
 				"Database updated from version 5 to version 6.",
+				DataManager.LogLevel.INFO)
+		update_version += 1
+	
+	if update_version == 6:
+		# Disable foreign keys outside the transaction so dropping tags does not cascade-delete child rows
+		tag_database.query("BEGIN TRANSACTION;")
+
+		# Drop indexes referencing `name` so SQLite allows dropping the column
+		tag_database.query("DROP INDEX IF EXISTS idx_tags_name_nocase;")
+		tag_database.query("DROP INDEX IF EXISTS idx_tags_name_length;")
+
+		# 1. Add temporary column and copy all existing tag names into it
+		tag_database.query("ALTER TABLE tags ADD COLUMN name_temp TEXT;")
+		tag_database.query("UPDATE tags SET name_temp = name;")
+
+		# 2. Drop the old case-sensitive column and recreate it with COLLATE NOCASE
+		tag_database.query("ALTER TABLE tags DROP COLUMN name;")
+		tag_database.query("ALTER TABLE tags ADD COLUMN name TEXT NOT NULL DEFAULT '' COLLATE NOCASE;")
+
+		# 3. Copy the names back and remove the temporary column
+		tag_database.query("UPDATE tags SET name = name_temp;")
+		tag_database.query("ALTER TABLE tags DROP COLUMN name_temp;")
+
+		# 4. Recreate indexes
+		tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_nocase ON tags(name COLLATE NOCASE);")
+		tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_length ON tags(LENGTH(name));")
+
+		tag_database.query("COMMIT;")
+
+		log_silent(
+				"Database updated from version 6 to version 7.",
 				DataManager.LogLevel.INFO)
 		update_version += 1
 
@@ -1035,6 +1087,19 @@ func update_storage() -> void:
 			var char_id: String = character["tag"]
 			storage_data.character_map[char_id] = character
 		storage_data.characters.clear()
+		current_version += 1
+		log_message(
+			"[TagIt] Data storage upgraded to version " + str(current_version),
+			LogLevel.INFO)
+	
+	if current_version == 8:
+		var new_characters: Dictionary[String, Dictionary] = WizardBodyData.convert_properties(
+				storage_data.character_map)
+		storage_data.character_map = new_characters
+		current_version += 1
+		log_message(
+			"[TagIt] Data storage upgraded to version " + str(current_version),
+			LogLevel.INFO)
 	
 	storage_data.storage_version = STORAGE_VERSION
 	storage_data.save()
@@ -1540,7 +1605,6 @@ func create_tag(tag_name: String, tag_category: int, tag_desc: String, tag_group
 		
 		register_tag_to_memory(tag_database.last_insert_rowid, tag_name, true)
 		log_message("Tag created: " + "\"" + tag_name + "\"", LogLevel.INFO)
-		#loaded_tags[tag_name] = tag_database.last_insert_rowid #tag_database.select_rows("tags", "tag = '" + tag_name + "'", ["id"])[0]["id"]
 	
 	var tag_id: int = get_tag_id(tag_name)
 	
@@ -1552,7 +1616,7 @@ func create_tag(tag_name: String, tag_category: int, tag_desc: String, tag_group
 		"priority": priority,
 		"group_id": tag_group if 0 < tag_group else null,
 		"tooltip": tooltip if not tooltip.is_empty() else null}
-	tag_search_data.insert(tag_search_data.bsearch(tag_name, false), tag_name)
+	
 	tag_database.insert_row("data", new_data)
 	tag_created.emit(tag_name, tag_id)
 
@@ -1560,8 +1624,6 @@ func create_tag(tag_name: String, tag_category: int, tag_desc: String, tag_group
 func set_data_columns(columns: Dictionary) -> void:
 	# keys are tags, values are all column data from the data table.
 	tag_database.insert_rows("data", columns.values())
-	for tag in columns:
-		tag_search_data.insert(tag_search_data.bsearch(tag, false), tag)
 
 
 func create_empty_tag(tag_name: String) -> void:
@@ -1572,7 +1634,6 @@ func create_empty_tag(tag_name: String) -> void:
 	tag_database.insert_row("tags", new_tag)
 	
 	register_tag_to_memory(tag_database.last_insert_rowid, tag_name, true)
-	#loaded_tags[tag_name] = tag_database.last_insert_rowid
 	
 	tag_created.emit(tag_name, get_tag_id(tag_name))
 	log_message("Tag created: " + "\"" + tag_name + "\"", LogLevel.INFO)
@@ -1678,9 +1739,6 @@ func get_tags_data(tags:Array[int]) -> Dictionary:
 
 
 func delete_tag_data(tag_id: int) -> void:
-	var tag_name: String = get_tag_name(tag_id)
-	var target_idx: int = tag_search_data.bsearch(tag_name)
-	
 	tag_database.delete_rows(
 			"data",
 			"tag_id = " + str(tag_id))
@@ -1688,14 +1746,19 @@ func delete_tag_data(tag_id: int) -> void:
 		"relationships",
 		"child = " + str(tag_id))
 	
-	if tag_search_data[target_idx] == tag_name:
-		tag_search_data.remove_at(target_idx)
-	
+	tag_validity_registry.erase(tag_id)
 	tag_deleted.emit(tag_id)
 
 
 func get_all_ids() -> Array[int]:
-	return Array(loaded_tags.values(), TYPE_INT, &"", null)
+	var all_ids: Array[int] = []
+	var result: Array = tag_database.select_rows(
+			"tags",
+			"",
+			["id"])
+	for row in result:
+		all_ids.append(row["id"])
+	return all_ids
 
 
 # --- Parents ---
@@ -1782,7 +1845,6 @@ func get_parents_recursive(tag_id: int, _queued_parents: Array[int] = [], _itera
 # --- Suggestions ---
 
 func add_suggestions(to: int, add: Array[String]) -> void:
-	#var suggestion_ids: Array[int] = []
 	var new_rows: Array[Dictionary] = []
 	var existing: Array[int] = []
 	
@@ -1795,7 +1857,6 @@ func add_suggestions(to: int, add: Array[String]) -> void:
 	
 	for suggestion in add:
 		if not has_tag(suggestion):
-			#create_empty_tag(suggestion)
 			new_empty.append(suggestion)
 	
 	if not new_empty.is_empty():
@@ -1832,11 +1893,16 @@ func get_suggestions(for_tag: int) -> Array[int]:
 # Iterates through the tags(ints) and returns a suggestion list
 func get_suggestions_for_tags(tags: Array) -> Array[int]:
 	var valid_ids: Array[int] = []
+	if tags.is_empty():
+		return valid_ids
+	
 	var suggestion_ids: Array[int] = []
 	valid_ids.assign(
 			tags.filter(
 					func(i) -> bool:
 						return typeof(i) == TYPE_INT))
+	if valid_ids.is_empty():
+		return suggestion_ids
 	var query: String = "SELECT suggestion_id FROM suggestions WHERE tag_id IN (" + ", ".join(valid_ids) + ");"
 	var result: bool = tag_database.query(query)
 	if not result:
@@ -1990,16 +2056,36 @@ func get_all_tag_names(with_data: bool) -> Array[String]:
 			all_tags.append(result["name"])
 		return all_tags
 	else:
+		var result: Array = tag_database.select_rows(
+				"tags",
+				"",
+				["id", "name"])
+		for result_dict in result:
+			loaded_tags[result_dict["name"]] = result_dict["id"]
 		return Array(loaded_tags.keys(), TYPE_STRING, &"", null)
 
 
 func get_tag_id(tag_name: String) -> int:
 	var clean_name: String = tag_name.strip_edges().to_lower()
-	return loaded_tags.get(clean_name, -1)
+	if loaded_tags.has(clean_name):
+		return loaded_tags[clean_name]
+	
+	var query: String = "SELECT id FROM tags WHERE name = ? COLLATE NOCASE LIMIT 1;"
+	tag_database.query_with_bindings(query, [clean_name])
+	var result: Array = tag_database.query_result
+	if result.is_empty():
+		return -1
+	
+	var tag_id: int = result[0]["id"]
+	loaded_tags[clean_name] = tag_id
+	return tag_id
 
 
 func get_tags_ids(tag_array: Array[String]) -> Dictionary[String, int]:
 	var return_dict: Dictionary[String, int] = {}
+	if tag_array.is_empty():
+		return return_dict
+	
 	for tag in tag_array:
 		if has_tag(tag):
 			return_dict[tag] = get_tag_id(tag)
@@ -2015,6 +2101,9 @@ func get_tag_name(tag_id: int) -> String:
 # preserve_order makes sure that the result names match the order of the given id_list.
 func get_tags_name(id_list: Array[int], use_prefixes: bool = false) -> Dictionary[int, String]:
 	var tag_names: Dictionary[int, String] = {}
+	if id_list.is_empty():
+		return tag_names
+	
 	var string_ids: String = "(" + ", ".join(id_list) + ")"
 	var query: String = ""
 	if use_prefixes:
@@ -2058,27 +2147,81 @@ func get_tags(id_list: Array[int]) -> Dictionary:
 	return tags_dict
 
 
-
 func has_data(tag_id: int) -> bool:
-	return not tag_database.select_rows("data", "tag_id = " + str(tag_id), ["id"]).is_empty()
+	var result: Array = tag_database.select_rows(
+			"data",
+			"tag_id = " + str(tag_id),
+			["id"])
+	return not result.is_empty()
 
 
 func has_tag_data(tag: String) -> bool:
-	return Arrays.binary_search(tag_search_data, tag) != -1
+	if tags_with_data.has(tag):
+		return tags_with_data[tag]
+	
+	var query: String = """
+		SELECT 1
+		FROM tags AS t
+		WHERE t.name = ?
+			AND EXISTS (
+				SELECT 1
+				FROM data AS d
+				WHERE d.tag_id = t.id
+			)
+		LIMIT 1;
+	"""
+	tag_database.query_with_bindings(query, [tag])
+	var result: Array = tag_database.query_result
+	
+	if result.is_empty():
+		tags_with_data[tag] = false
+		return false
+	else:
+		tags_with_data[tag] = true
+		return true
 
 
 func has_tag(tag_name: String) -> bool: 
-	# We use this because we already have the names loaded in memory. Faster this way.
-	return loaded_tags.has(tag_name)
+	var clean_tag: String = tag_name.strip_edges().to_lower()
+	if loaded_tags.has(clean_tag):
+		return true
+		
+	var columns: Array = tag_database.select_rows("tags", "name = '%s'" % clean_tag, ["*"])
+	if columns.is_empty():
+		return false
+	
+	var column: Dictionary = columns[0]
+	var tag_id: int = column["id"]
+	loaded_tags[clean_tag] = tag_id
+	tag_validity_registry[tag_id] = bool(column["is_valid"])
+	
+	return true
 
 
 func has_tag_id(tag_id: int) -> bool:
-	#return not tag_database.select_rows("tag", "id = " + str(tag_id), ["id"]).is_empty()
-	return not loaded_tags.values().has(tag_id)
+	return not tag_database.select_rows(
+		"tag",
+		"id = " + str(tag_id),
+		["id"]).is_empty()
 
 
 func is_tag_valid(id: int) -> bool:
-	return Arrays.binary_search(invalid_tags, id) == -1
+	if tag_validity_registry.has(id):
+		return tag_validity_registry[id]
+	
+	var columns: Array = tag_database.select_rows(
+			"tags",
+			"id = %d" % id,
+			["is_valid"])
+	if columns.is_empty():
+		return true
+	
+	var column: Dictionary = columns[0]
+	var column_int: int = column.get("is_valid", 1)
+	var valid: bool = bool(column_int)
+	tag_validity_registry[id] = valid
+	
+	return valid
 
 
 # For single updates
@@ -2090,10 +2233,7 @@ func set_tag_valid(tag_id: int, is_valid: bool) -> void:
 	
 	update_tag(tag_id, {"is_valid": int(is_valid)})
 	
-	if is_valid:
-		invalid_tags.remove_at(Arrays.binary_search(invalid_tags, tag_id))
-	else:
-		Arrays.insert_sorted_asc(invalid_tags, tag_id)
+	tag_validity_registry[tag_id] = is_valid
 	
 	tags_validity_updated.emit(Array([tag_id], TYPE_INT, &"", null), is_valid)
 
@@ -2107,12 +2247,7 @@ func set_tags_valid(tag_ids: Array[int], is_valid: bool) -> void:
 		" WHERE id IN " + ids_string + ";")
 	
 	for tag in tag_ids:
-		if is_valid:
-			var invalid_idx: int = Arrays.binary_search(invalid_tags, tag)
-			if invalid_idx != -1:
-				invalid_tags.remove_at(invalid_idx)
-		else:
-			Arrays.insert_sorted_asc(invalid_tags, tag)
+		tag_validity_registry[tag] = is_valid
 	
 	tags_validity_updated.emit(tag_ids.duplicate(), is_valid)
 
@@ -2247,6 +2382,10 @@ func get_final_tag_ids(current_list: Array[int]) -> Array[int]:
 
 func sort_tag_ids_by_priority(tag_ids: Array[int]) -> Dictionary:
 	var sorted_ids: Dictionary = {}
+	
+	if tag_ids.is_empty():
+		return sorted_ids
+	
 	var editing := tag_ids.duplicate()
 	editing.sort()
 	var query_string: String = "(" + ", ".join(tag_ids) + ")"
@@ -2257,7 +2396,10 @@ func sort_tag_ids_by_priority(tag_ids: Array[int]) -> Dictionary:
 		if not sorted_ids.has(tag["priority"]):
 			sorted_ids[tag["priority"]] = Array([], TYPE_INT, &"", null)
 		sorted_ids[tag["priority"]].append(tag["tag_id"])
-		editing.remove_at(Arrays.binary_search(editing, tag["tag_id"]))
+		
+		var search_idx: int = Arrays.binary_search(editing, tag["tag_id"])
+		if 0 <= search_idx:
+			editing.remove_at(search_idx)
 	
 	if not editing.is_empty():
 		if not sorted_ids.has(0):
@@ -2269,9 +2411,7 @@ func sort_tag_ids_by_priority(tag_ids: Array[int]) -> Dictionary:
 
 func register_tag_to_memory(tag_id: int, tag_name: String, is_valid: bool) -> void:
 	loaded_tags[tag_name] = tag_id
-	if not is_valid:
-		invalid_tags.append(tag_id)
-	tag_search_array.insert(tag_search_array.bsearch(tag_name), tag_name)
+	tag_validity_registry[tag_id] = is_valid
 
 
 #region Convenience Methods
@@ -2307,88 +2447,504 @@ func quit_request() -> void:
 	get_tree().quit()
 
 
-func search_for_tag_prefix(text: String, limit: int = 10, use_distance: bool = false, with_data: bool = false) -> PackedStringArray:
-	var target_array: PackedStringArray = tag_search_data if with_data else tag_search_array
+func _get_effective_threshold(query_length: int) -> float:
+	if query_length == 3:
+		return 0.66
+	return LEV_DISTANCE
+
+
+func _append_ranked_results(scored: Array[Dictionary], limit: int) -> PackedStringArray:
+	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if not is_equal_approx(a["score"], b["score"]):
+			return a["score"] > b["score"]
+		return a["length"] < b["length"]
+	)
+
 	var results: PackedStringArray = []
-	var search_index: int = target_array.bsearch(text)
-	var current: int = 0
-	var loop: int = 0
-	var max_index: int = target_array.size() - 1
-	
-	if max_index < search_index:
-		return results
-	
-	var distance: float = 0.0
-	
-	while current < limit:
-		loop += 1
-		
-		if use_distance:
-			distance = Strings.levenshtein_distance(text.to_upper(), target_array[search_index].substr(0, text.length()).to_upper())
-		else:
-			distance = 1.0 if target_array[search_index].to_upper().begins_with(text.to_upper()) else 0.0
-		
-		if LEV_DISTANCE <= distance:
-			current += 1
-			results.append(target_array[search_index])
-		
-		if max_index < search_index + 1 or (LEV_LOOP_LIMIT <= loop and use_distance):
-			break
-		
-		search_index += 1
-	
+	var count: int = mini(limit, scored.size())
+	for i: int in range(count):
+		results.append(scored[i]["name"])
 	return results
+
+
+func search_for_tag_prefix(text: String, limit: int = 10, use_distance: bool = false, with_data: bool = false) -> PackedStringArray:
+	var clean_text: String = text.strip_edges()
+	if clean_text.is_empty() or limit <= 0:
+		return []
+
+	var upper_text: String = clean_text.to_upper()
+	var prefix_len: int = upper_text.length()
+	var scored: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	
+	var p_prefix: String = ""
+	if with_data:
+		p_prefix = """
+			SELECT t.name
+			FROM tags AS t
+			WHERE t.name LIKE ? ESCAPE '\\'
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY
+				CASE
+					WHEN t.name = ? COLLATE NOCASE THEN 1
+					ELSE 2
+				END ASC,
+				LENGTH(t.name) ASC
+			LIMIT ?;
+		"""
+	else:
+		p_prefix = """
+			SELECT name
+			FROM tags
+			WHERE name LIKE ? ESCAPE '\\'
+			ORDER BY
+				CASE
+					WHEN name = ? COLLATE NOCASE THEN 1
+					ELSE 2
+				END ASC,
+				LENGTH(name) ASC
+			LIMIT ?;
+		"""
+
+	var exact_fetch_limit: int = maxi(limit * 3, 30)
+	tag_database.query_with_bindings(p_prefix, [
+		_escape_like_pattern(clean_text) + "%",
+		clean_text,
+		exact_fetch_limit
+	])
+
+	for column: Dictionary in tag_database.query_result:
+		var tag: String = column["name"]
+		seen[tag] = true
+		var tier_score: float = 1.20 if tag.to_upper() == upper_text else 1.10
+		scored.append({
+			"name": tag,
+			"score": tier_score,
+			"length": tag.length()
+		})
+
+	if not use_distance or scored.size() >= limit or clean_text.length() < 3:
+		return _append_ranked_results(scored, limit)
+
+	var threshold: float = _get_effective_threshold(clean_text.length())
+	var min_len: int = maxi(1, ceili(float(clean_text.length()) * threshold))
+	var p_fuzzy: String = ""
+	if with_data:
+		p_fuzzy = """
+			SELECT t.name
+			FROM tags AS t
+			WHERE LENGTH(t.name) >= ?
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY LENGTH(t.name) ASC
+			LIMIT ?;
+		"""
+	else:
+		p_fuzzy = "SELECT name FROM tags WHERE LENGTH(name) >= ? ORDER BY LENGTH(name) ASC LIMIT ?;"
+	tag_database.query_with_bindings(p_fuzzy, [min_len, LEV_LOOP_LIMIT])
+
+	var loop: int = 0
+	for column: Dictionary in tag_database.query_result:
+		loop += 1
+		var tag: String = column["name"]
+		if seen.has(tag):
+			if LEV_LOOP_LIMIT <= loop:
+				break
+			continue
+
+		var upper_tag: String = tag.to_upper()
+		var tag_prefix: String = upper_tag.substr(0, prefix_len)
+		var best_score: float = Strings.levenshtein_similarity(upper_text, tag_prefix, threshold)
+	
+		var words: PackedStringArray = upper_tag.split(" ", false)
+		if words.size() > 1:
+			for i: int in range(1, words.size()):
+				var word_prefix: String = words[i].substr(0, prefix_len)
+				var word_score: float = Strings.levenshtein_similarity(upper_text, word_prefix, threshold) - 0.02
+				if word_score > best_score:
+					best_score = word_score
+	
+		if threshold <= best_score:
+			seen[tag] = true
+			scored.append({
+				"name": tag,
+				"score": best_score,
+				"length": tag.length()
+			})
+	
+		if LEV_LOOP_LIMIT <= loop:
+			break
+	
+	return _append_ranked_results(scored, limit)
 
 
 func search_for_tag_suffix(text: String, limit: int = 10, use_distance: bool = false, with_data: bool = false) -> PackedStringArray:
-	var target_array: PackedStringArray = tag_search_data if with_data else tag_search_array
-	var results: PackedStringArray = []
-	var current: int = 0
+	var clean_text: String = text.strip_edges()
+	if clean_text.is_empty() or limit <= 0:
+		return []
+	
+	var upper_text: String = clean_text.to_upper()
+	var suffix_len: int = upper_text.length()
+	var scored: Array[Dictionary] = []
+	var seen: Dictionary = {}
+
+	var p_suffix: String = ""
+	if with_data:
+		p_suffix = """
+			SELECT t.name
+			FROM tags AS t
+			WHERE t.name LIKE ? ESCAPE '\\'
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY
+				CASE
+					WHEN t.name = ? COLLATE NOCASE THEN 1
+					WHEN t.name LIKE ? ESCAPE '\\' THEN 2
+					ELSE 3
+				END ASC,
+				LENGTH(t.name) ASC
+			LIMIT ?;
+		"""
+	else:
+		p_suffix = """
+			SELECT name
+			FROM tags
+			WHERE name LIKE ? ESCAPE '\\'
+			ORDER BY
+				CASE
+					WHEN name = ? COLLATE NOCASE THEN 1
+					WHEN name LIKE ? ESCAPE '\\' THEN 2
+					ELSE 3
+				END ASC,
+				LENGTH(name) ASC
+			LIMIT ?;
+		"""
+
+	var exact_fetch_limit: int = maxi(limit * 3, 30)
+	tag_database.query_with_bindings(p_suffix, [
+		"%" + _escape_like_pattern(clean_text),
+		clean_text,
+		"% " + _escape_like_pattern(clean_text),
+		exact_fetch_limit
+	])
+
+	for column: Dictionary in tag_database.query_result:
+		var tag: String = column["name"]
+		seen[tag] = true
+		var upper_tag: String = tag.to_upper()
+		var tier_score: float = 0.85
+		if upper_tag == upper_text:
+			tier_score = 1.20
+		elif upper_tag.ends_with(" " + upper_text):
+			tier_score = 1.05
+		scored.append({
+			"name": tag,
+			"score": tier_score,
+			"length": tag.length()
+		})
+
+	if not use_distance or scored.size() >= limit or clean_text.length() < 3:
+		return _append_ranked_results(scored, limit)
+	
+	var threshold: float = _get_effective_threshold(clean_text.length())
+	var min_len: int = maxi(1, ceili(float(clean_text.length()) * threshold))
+	var p_fuzzy: String = ""
+	if with_data:
+		p_fuzzy = """
+			SELECT t.name
+			FROM tags AS t
+			WHERE LENGTH(t.name) >= ?
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY LENGTH(t.name) ASC
+			LIMIT ?;
+		"""
+	else:
+		p_fuzzy = "SELECT name FROM tags WHERE LENGTH(name) >= ? ORDER BY LENGTH(name) ASC LIMIT ?;"
+	tag_database.query_with_bindings(p_fuzzy, [min_len, LEV_LOOP_LIMIT])
+
 	var loop: int = 0
-	
-	for tag in target_array:
-		var distance = 0.0
+	for column: Dictionary in tag_database.query_result:
 		loop += 1
-		
-		if use_distance:
-			distance = Strings.levenshtein_distance(text.to_upper(), tag.substr(maxi(0, tag.length() - text.length())).to_upper())
-		else:
-			distance = 1.0 if tag.to_upper().ends_with(text.to_upper()) else 0.0
-		
-		if LEV_DISTANCE <= distance:
-			current += 1
-			results.append(tag)
-		
-		if limit <= current or (LEV_LOOP_LIMIT <= loop and use_distance):
-			break
+		var tag: String = column["name"]
+		if seen.has(tag):
+			if LEV_LOOP_LIMIT <= loop:
+				break
+			continue
+
+		var upper_tag: String = tag.to_upper()
+		var tag_suffix: String = upper_tag.substr(maxi(0, upper_tag.length() - suffix_len))
+		var best_score: float = Strings.levenshtein_similarity(upper_text, tag_suffix, threshold)
 	
-	return results
+		var words: PackedStringArray = upper_tag.split(" ", false)
+		if words.size() > 1:
+			for i: int in range(words.size() - 1):
+				var word: String = words[i]
+				var word_suffix: String = word.substr(maxi(0, word.length() - suffix_len))
+				var word_score: float = Strings.levenshtein_similarity(upper_text, word_suffix, threshold) - 0.02
+				if word_score > best_score:
+					best_score = word_score
+
+		if threshold <= best_score:
+			seen[tag] = true
+			scored.append({
+				"name": tag,
+				"score": best_score,
+				"length": tag.length()
+			})
+
+		if LEV_LOOP_LIMIT <= loop:
+			break
+
+	return _append_ranked_results(scored, limit)
 
 
 func search_for_tag_contains(text: String, limit: int = 10, use_distance: bool = false, with_data: bool = false) -> PackedStringArray:
-	var target_array: PackedStringArray = tag_search_data if with_data else tag_search_array
-	var results: PackedStringArray = []
-	var current: int = 0
+	var clean_text: String = text.strip_edges()
+	if clean_text.is_empty() or limit <= 0:
+		return []
+
+	var upper_text: String = clean_text.to_upper()
+	var scored: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	
+	var p_like: String = ""
+	if with_data:
+		p_like = """
+			SELECT t.name
+			FROM tags AS t
+			WHERE t.name LIKE ? ESCAPE '\\'
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY
+				CASE
+					WHEN t.name = ? COLLATE NOCASE THEN 1
+					WHEN t.name LIKE ? ESCAPE '\\' THEN 2
+					WHEN t.name LIKE ? ESCAPE '\\' THEN 3
+					ELSE 4
+				END ASC,
+				LENGTH(t.name) ASC
+			LIMIT ?;
+		"""
+	else:
+		p_like = """
+			SELECT name
+			FROM tags
+			WHERE name LIKE ? ESCAPE '\\'
+			ORDER BY
+				CASE
+					WHEN name = ? COLLATE NOCASE THEN 1
+					WHEN name LIKE ? ESCAPE '\\'  THEN 2
+					WHEN name LIKE ? ESCAPE '\\' THEN 3
+					ELSE 4
+				END ASC,
+				LENGTH(name) ASC
+			LIMIT ?;
+		"""
+
+	var exact_fetch_limit: int = maxi(limit * 3, 30)
+	tag_database.query_with_bindings(p_like, [
+		"%" + _escape_like_pattern(clean_text) + "%",
+		clean_text,
+		_escape_like_pattern(clean_text) + "%",
+		"% " + _escape_like_pattern(clean_text) + "%",
+		exact_fetch_limit
+	])
+
+	for column: Dictionary in tag_database.query_result:
+		var tag: String = column["name"]
+		seen[tag] = true
+		var upper_tag: String = tag.to_upper()
+		var tier_score: float = 0.85
+		if upper_tag == upper_text:
+			tier_score = 1.20
+		elif upper_tag.begins_with(upper_text):
+			tier_score = 1.10
+		elif upper_tag.contains(" " + upper_text):
+			tier_score = 1.05
+		scored.append({
+			"name": tag,
+			"score": tier_score,
+			"length": tag.length()
+		})
+
+	if not use_distance or scored.size() >= limit or clean_text.length() < 3:
+		return _append_ranked_results(scored, limit)
+	
+	var threshold: float = _get_effective_threshold(clean_text.length())
+	var min_len: int = maxi(1, ceili(float(clean_text.length()) * threshold))
+	var p_fuzzy: String = ""
+	if with_data:
+		p_fuzzy = """
+			SELECT t.name
+			FROM tags AS t
+			WHERE LENGTH(t.name) >= ?
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY LENGTH(t.name) ASC
+			LIMIT ?;
+		"""
+	else:
+		p_fuzzy = "SELECT name FROM tags WHERE LENGTH(name) >= ? ORDER BY LENGTH(name) ASC LIMIT ?;"
+	tag_database.query_with_bindings(p_fuzzy, [min_len, LEV_LOOP_LIMIT])
+
 	var loop: int = 0
-	
-	for tag in target_array:
+	for column: Dictionary in tag_database.query_result:
 		loop += 1
-		if use_distance:
-			for i in range(tag.length() - text.length() + 1):
-				var piece = tag.substr(i, text.length())
-				if LEV_DISTANCE <= Strings.levenshtein_distance(text.to_upper(), piece.to_upper()):
-					current += 1
-					results.append(tag)
-					break
-		else:
-			if tag.contains(text):
-				current += 1
-				results.append(tag)
+		var tag: String = column["name"]
+		if seen.has(tag):
+			if LEV_LOOP_LIMIT <= loop:
+				break
+			continue
+
+		var upper_tag: String = tag.to_upper()
+		# Changed: Pass threshold for early-exit optimization
+		var best_score: float = Strings.levenshtein_similarity(upper_text, upper_tag, threshold)
+
+		# Compare against each individual word in multi-word tags
+		var words: PackedStringArray = upper_tag.split(" ", false)
+		if words.size() > 1:
+			for word: String in words:
+				# Changed: Pass threshold for early-exit optimization
+				var word_score: float = Strings.levenshtein_similarity(upper_text, word, threshold)
+				if word_score > best_score:
+					best_score = word_score
 		
-		if limit <= current or (LEV_LOOP_LIMIT <= loop and use_distance):
+		if threshold <= best_score:
+			seen[tag] = true
+			scored.append({
+				"name": tag,
+				"score": best_score,
+				"length": tag.length()
+			})
+
+		if LEV_LOOP_LIMIT <= loop:
 			break
+
+	return _append_ranked_results(scored, limit)
+
+
+func search_tag_ids(clean_search: String, mode: int, with_data: bool = true) -> Array[int]:
+	var ids: Array[int] = []
 	
-	return results
+	if mode == SearchMode.WILDCARD:
+		var p_all: String = ""
+		if with_data:
+			p_all = """
+				SELECT t.id
+				FROM tags AS t
+				WHERE EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+				ORDER BY t.name ASC;
+			"""
+		else:
+			p_all = "SELECT id FROM tags ORDER BY name ASC;"
+		tag_database.query(p_all)
+		for row: Dictionary in tag_database.query_result:
+			ids.append(row["id"])
+		return ids
+	
+	if clean_search.is_empty():
+		return ids
+	
+	if mode == SearchMode.EXACT:
+		var p_exact: String = ""
+		if with_data:
+			p_exact = """
+				SELECT t.id
+				FROM tags AS t
+				WHERE t.name = ?
+					AND EXISTS (
+						SELECT 1
+						FROM data AS d
+						WHERE d.tag_id = t.id
+					)
+				LIMIT 1;
+			"""
+		else:
+			p_exact = "SELECT id FROM tags WHERE name = ? LIMIT 1;"
+		tag_database.query_with_bindings(p_exact, [clean_search])
+		for row: Dictionary in tag_database.query_result:
+			ids.append(row["id"])
+		return ids
+	
+	var escaped_search: String = _escape_like_pattern(clean_search)
+	var like_pattern: String = ""
+	match mode:
+		SearchMode.ENDS_WITH:
+			like_pattern = "%" + escaped_search
+		SearchMode.BEGINS_WITH:
+			like_pattern = escaped_search + "%"
+		SearchMode.CONTAINS:
+			like_pattern = "%" + escaped_search + "%"
+	
+	var p_like: String = ""
+	if with_data:
+		p_like = """
+			SELECT t.id
+			FROM tags AS t
+			WHERE t.name LIKE ? ESCAPE '\\'
+				AND EXISTS (
+					SELECT 1
+					FROM data AS d
+					WHERE d.tag_id = t.id
+				)
+			ORDER BY
+				CASE
+					WHEN t.name = ? THEN 1
+					WHEN t.name LIKE ? ESCAPE '\\' THEN 2
+					WHEN t.name LIKE ? ESCAPE '\\' THEN 3
+					ELSE 4
+				END ASC,
+				LENGTH(t.name) ASC;
+		"""
+	else:
+		p_like = """
+			SELECT id
+			FROM tags
+			WHERE name LIKE ? ESCAPE '\\'
+			ORDER BY
+				CASE
+					WHEN name = ? THEN 1
+					WHEN name LIKE ? ESCAPE '\\' THEN 2
+					WHEN name LIKE ? ESCAPE '\\' THEN 3
+					ELSE 4
+				END ASC,
+				LENGTH(name) ASC;
+		"""
+	
+	tag_database.query_with_bindings(p_like, [
+		like_pattern,
+		clean_search,
+		_escape_like_pattern(clean_search) + "%",
+		"% " + _escape_like_pattern(clean_search) + "%"])
+	
+	for row: Dictionary in tag_database.query_result:
+		ids.append(row["id"])
+	
+	return ids
 
 
 func save_icon(icon_name: String, icon_image: Image) -> int:
@@ -2641,3 +3197,7 @@ func log_silent(message: String, log_level: LogLevel = LogLevel.INFO) -> void:
 		LogLevel.ERROR:
 			log_msg += "[ERROR] " + message
 			push_error(log_msg)
+
+
+static func _escape_like_pattern(text: String) -> String:
+	return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

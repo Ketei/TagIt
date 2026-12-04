@@ -86,7 +86,7 @@ func field_edited() -> void:
 
 
 func on_tag_searched(search_text: String) -> void:
-	var clean_text: String = search_text.strip_edges().to_lower()
+	var clean_text: String = search_text.strip_edges()
 	
 	page_spinbox.value = 1
 	validator_tree.clear_tags()
@@ -95,37 +95,27 @@ func on_tag_searched(search_text: String) -> void:
 	if clean_text.is_empty():
 		return
 	
-	var search_mode: int = 0
+	var search_mode: int = SingletonManager.TagIt.SearchMode.BEGINS_WITH
 	
 	if clean_text == DataManager.SEARCH_WILDCARD:
-		search_mode = 4
+		search_mode = SingletonManager.TagIt.SearchMode.WILDCARD
 	else:
-		if clean_text.begins_with(DataManager.SEARCH_WILDCARD):
-			search_mode += 2
+		var has_prefix_wildcard: bool = clean_text.begins_with(DataManager.SEARCH_WILDCARD)
+		var has_suffix_wildcard: bool = clean_text.ends_with(DataManager.SEARCH_WILDCARD)
+	
+		if has_prefix_wildcard:
 			clean_text = clean_text.trim_prefix(DataManager.SEARCH_WILDCARD)
-		
-		if clean_text.ends_with(DataManager.SEARCH_WILDCARD):
-			search_mode += 1
+		if has_suffix_wildcard:
 			clean_text = clean_text.trim_suffix(DataManager.SEARCH_WILDCARD)
 	
-	match search_mode:
-		2: # Ends with
-			var tags := SingletonManager.TagIt.get_all_tag_names(false)
-			for tag in tags:
-				if tag.ends_with(clean_text):
-					tag_results.append(SingletonManager.TagIt.get_tag_id(tag))
-		3: # Contains
-			var tags := SingletonManager.TagIt.get_all_tag_names(false)
-			for tag in tags:
-				if tag.contains(clean_text):
-					tag_results.append(SingletonManager.TagIt.get_tag_id(tag))
-		4:# Show all
-			tag_results = SingletonManager.TagIt.get_all_ids()
-		_: # Beggins With
-			var tags := SingletonManager.TagIt.get_all_tag_names(false)
-			for tag in tags:
-				if tag.begins_with(clean_text):
-					tag_results.append(SingletonManager.TagIt.get_tag_id(tag))
+		if has_prefix_wildcard and has_suffix_wildcard:
+			search_mode = SingletonManager.TagIt.SearchMode.CONTAINS
+		elif has_prefix_wildcard:
+			search_mode = SingletonManager.TagIt.SearchMode.ENDS_WITH
+		else:
+			search_mode = SingletonManager.TagIt.SearchMode.BEGINS_WITH
+	
+	tag_results = SingletonManager.TagIt.search_tag_ids(clean_text, search_mode, false)
 	
 	var slice: Array[int] = tag_results.slice(0, SingletonManager.TagIt.settings.results_per_search)
 	page_spinbox.max_value = maxi(1, ceili(tag_results.size() / float(SingletonManager.TagIt.settings.results_per_search)))

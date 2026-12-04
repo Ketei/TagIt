@@ -204,7 +204,7 @@ func add_tag_group(group_name: String = "Category Group", sort_mode: int = 0) ->
 
 
 func set_custom_sorting(sorting_data: Array[Dictionary]) -> void:
-	clear()
+	reset_categories()
 	
 	if sorting_data.is_empty():
 		return

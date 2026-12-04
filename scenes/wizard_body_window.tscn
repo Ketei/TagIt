@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://du15k7chi6byq"]
+
+[ext_resource type="Script" uid="uid://bkni0cy4g4ros" path="res://addons/SmoothScroll/SmoothScrollContainer.gd" id="1_fuwrb"]
+[ext_resource type="Script" uid="uid://cb7faqhtqgv5r" path="res://scenes/wizard_body_window.gd" id="1_i8f8u"]
+[ext_resource type="Script" uid="uid://blldin7cp8c8m" path="res://addons/SmoothScroll/scroll_damper/expo_scroll_damper.gd" id="2_i8f8u"]
+
+[sub_resource type="Resource" id="Resource_lmsxd"]
+script = ExtResource("2_i8f8u")
+friction = 10.0
+
+[sub_resource type="Resource" id="Resource_g3a5k"]
+script = ExtResource("2_i8f8u")
+
+[node name="MainWindow" type="VBoxContainer" unique_id=1573871446]
+custom_minimum_size = Vector2(0, 260)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+script = ExtResource("1_i8f8u")
+
+[node name="MainMenuContainer" type="HBoxContainer" parent="." unique_id=671975992]
+layout_mode = 2
+
+[node name="AddFieldMn" type="MenuButton" parent="MainMenuContainer" unique_id=773625397]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Add Field"
+
+[node name="HSeparator" type="HSeparator" parent="." unique_id=769214080]
+layout_mode = 2
+
+[node name="SmoothScrollContainer" type="ScrollContainer" parent="." unique_id=236344552]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("1_fuwrb")
+wheel_scroll_damper = SubResource("Resource_lmsxd")
+dragging_scroll_damper = SubResource("Resource_g3a5k")
+drag_with_mouse = false
+drag_with_touch = false
+allow_overdragging = false
+metadata/_custom_type_script = "uid://bkni0cy4g4ros"
+
+[node name="PropertiesFields" type="VBoxContainer" parent="SmoothScrollContainer" unique_id=1848353738]
+layout_mode = 2
+size_flags_horizontal = 3

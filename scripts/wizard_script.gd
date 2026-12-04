@@ -660,954 +660,24 @@ const BODIES: Dictionary = {
 	"taur": {"title": "Taur", "tag": "taur", "tooltip": "A character whose lower body is that of a legged feral creature,\nand the upper body of an anthro, human, or humanoid."}
 }
 
-const BODY_TYPES: Array[Dictionary] = [
-	{
-		"name": "Height",
-		"tag": "height",
-		"include_standalone": false,
-		"use_colors": false,
-		"properties": [
-			{
-				"id": "height",
-				"name": "Height",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Micro,Short,Average,Tall,Macro",
-				"tags": ["micro", "short", "", "tall", "macro"],
-				"value": 2
-			},
-			{
-				"id": "dwarfism",
-				"name": "Dwarfism",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has dwarfism",
-				"tags": ["", "dwarfism"],
-				"tooltip": ["Very short, but visibly adult characters."]
-			}
-		]
-	},
-	{
-		"name": "Weight",
-		"tag": "body_fat",
-		"include_standalone": false,
-		"use_colors": false,
-		"properties": [
-			{
-				"id": "fat_amount",
-				"name": "Fat Amount",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Skinny,Average,Chubby,Overweight,Obese,Morbidly Obese,Blob",
-				"tags": ["skinny", "", "slightly chubby", "overweight", "obese", "morbidly obese", "blobby"],
-				"value": 1
-			}
-		]
-	},
-	{
-		"name": "Fur",
-		"tag": "fur",
-		"include_standalone": true,
-		"properties": [{
-			"id": "length",
-			"name": "Length",
-			"mode": TreeItem.CELL_MODE_RANGE,
-			"text": "Short fur,Average length,Long fur",
-			"tags": ["short fur", "", "long fur"],
-			"value": 1
-			},
-			{
-				"id": "markings",
-				"name": "Markings",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has markings",
-				"tags": ["", "fur markings"],
-				"tooltip": ["Fur markings"]
-			}
-		]},
-	{
-		"name": "Scales",
-		"tag": "scales",
-		"include_standalone": true,
-		"properties": [
-			{
-				"id": "markings",
-				"name": "Markings",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has markings",
-				"tags": ["", "scale markings"],
-				"tooltip": ["Scale markings"]
-			}
-		]},
-	{
-		"name": "Feathers",
-		"tag": "feathers",
-		"include_standalone": true,
-		"properties": [
-			{
-				"id": "markings",
-				"name": "Markings",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has markings",
-				"tags": ["", "feather markings"],
-				"tooltip": ["Feather markings"]
-			}
-		]},
-	{
-		"name": "Wool",
-		"tag": "wool",
-		"include_standalone": true},
-	{
-		"name": "Skin",
-		"tag": "skin",
-		"include_standalone": false},
-	{
-		"name": "Exoskeleton",
-		"tag": "exoskeleton",
-		"include_standalone": true,
-		"tooltip": "External skeletons that supports and protect the creature.",
-		"properties": [
-			{
-				"id": "markings",
-				"name": "Markings",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has markings",
-				"tags": ["", "exoskeleton markings"],
-				"tooltip": ["Exoskeleton markings"]
-			}
-		]},
-	{
-		"name": "Anus",
-		"tag": "anus",
-		"include_standalone": true,
-		"use_checkboxes": [16],
-		"properties": [
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small anus", "", "big anus", "huge anus", "hyper anus"],
-				"value": 1
-			},{
-				"id": "correct",
-				"name": "Anatomically correct",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is correct",
-				"tags": ["", "anatomically correct anus"]
-			},
-		]},
-	{
-		"name": "Balls",
-		"tag": "balls",
-		"include_standalone": true,
-		"properties": [
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small balls", "", "big balls", "huge balls", "hyper balls"],
-				"value": 1
-			},
-			{
-				"id": "height",
-				"name": "Hang",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Tight,Normal,Saggy",
-				"tags": ["tight balls", "", "saggy balls"],
-				"tooltip": ["How low do the balls hang."],
-				"value": 1
-			},
-			{
-				"id": "seam",
-				"name": "Scrotal Raphe",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has raphe",
-				"tags": ["", "ball markings"],
-				"tooltip": ["Fleshy seam or ridge of tissue running through the middle of the scrotum"]
-			}
-		]},
-	{
-		"name": "Breasts",
-		"tag": "breasts",
-		"include_standalone": true,
-		"exclude_values": [0],
-		"properties":[
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Flat,Small,Average,Big,Huge,Hyper",
-				"tags": ["flat chested", "small breasts", "medium breasts", "big breasts", "huge breasts", "hyper breasts"],
-				"value": 2
-			},
-			{
-				"id": "featureless",
-				"name": "Featureless",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Are featureless",
-				"tags": ["", "featureless breasts"],
-				"tooltip": ["Breasts without nipples/areola"]
-			},
-			{
-				"id": "heavy",
-				"name": "Top Heavy",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is Top Heavy",
-				"tags": ["", "top heavy"],
-				"tooltip": ["A physique where the upper body/breasts has noticeably more mass than their lower body"]
-			}
-		]
-	},
-	{
-		"name": "Beak",
-		"tag": "beak",
-		"include_standalone": true},
-	{
-		"name": "Claws",
-		"tag": "claws",
-		"include_standalone": true,
-		"use_checkboxes": [17],
-		"exclude_values": [0]},
-	{
-		"name": "Ears",
-		"tag": "ears",
-		"include_standalone": false,
-		"exclude_values": [0],
-		"properties": [
-			{
-				"id": "count",
-				"name": "Ear Count",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "earless", "singular": "1 ear", "plural": "{0} ears", "multi_tag": "multi ear", "multi_tag_count": 3},
-				"exceptions": [2],
-				"range": [-1, 20],
-				"value": 2,
-				"tooltip": ["How many ears the character has", "Set to -1 for N/A"]
-			},
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small ears", "", "big ears", "huge ears", "hyper ears"],
-				"value": 1,
-				"tooltip": ["How BIG in general scale the ears are"]
-			},
-			{
-				"id": "length",
-				"name": "Length",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Short,Average,Long",
-				"tags": ["short ears", "", "long ears"],
-				"value": 1,
-				"tooltip": ["How long the ears are"]
-			},
-			{
-				"id": "pierced",
-				"name": "Piercings",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has piercings",
-				"tags": ["", "ear piercing"]
-			},
-			{
-				"id": "colors",
-				"name": "Inner colors",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Monotone,Two Tones,Multicolored,N/A",
-				"tags": ["monotone inner ear", "two tone inner ear", "multicolored inner ear", ""],
-				"value": 0
-			}
-		]
-	},
-	{
-		"name": "Eyes",
-		"tag": "eyes",
-		"include_standalone": false,
-		"exclude_values": [0],
-		"properties": [
-			{
-				"id": "count",
-				"name": "Eye count",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "eyeless", "singular": "1 eye", "plural": "{0} eyes", "multi_tag": "multi eye", "multi_tag_count": 3},
-				"exceptions": [2],
-				"range": [-1, 20],
-				"value": 2,
-				"tooltip": ["How many eyes the character has", "Set to -1 for N/A"]
-			},
-			{
-				"id": "shape",
-				"name": "Eye Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Regular|N/A,Beady,Dot,Heart,Ringed,Spiral,Star,X Shaped",
-				"tags": ["", "beady eyes", "dot eyes", "heart eyes", "ringed eyes", "spiral eyes", "star eyes", "x eyes"],
-				"value": 0,
-				"tooltip": ["When the entire eye or the whole iris shape is different."]
-			},
-			{
-				"id": "pupils",
-				"name": "Pupils",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "No pupils,Regular|N/A,Slit,Horizontal,Heart,Star,Square,Spiral,Symbol-Shaped,X Shaped",
-				"tags": ["no pupils", "", "slit pupils", "horizontal pupils", "heart pupils", "square pupils", "spiral pupils", "symbol-shaped pupils", "x pupils"],
-				"value": 1,
-				"tooltip": ["The, usually black, circle at the center of the iris."]
-			},
-			{
-				"id": "hetero",
-				"name": "Heterochromia",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has Heterochromia",
-				"tags": ["", "heterochromia"],
-				"tooltip": ["When a character's two entirely different colored eyes."]
-			},
-			{
-				"id": "sclera",
-				"name": "Sclera",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Black,Blue,Brown,Cyan,Green,Grey,Orange,Pink,Purple,Red,White,Yellow",
-				"tags": ["black sclera", "blue sclera", "brown sclera", "cyan sclera", "green sclera", "grey sclera", "orange sclera", "pink sclera", "purple sclera", "red sclera", "", "yellow sclera"],
-				"value": 10,
-				"tooltip": ["The outer area of the eye (around the iris)."]
-			}
-		]},
-	{
-		"name": "Feet",
-		"tag": "feet",
-		"include_standalone": true,
-		"properties": [
-			{
-				"id": "toe_count",
-				"name": "Toes (per feet)",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "featureless feet", "singular": "1 toe", "plural": "{0} toes", "multi_tag": "", "multi_tag_count": 100},
-				"range": [-1, 10],
-				"value": 5,
-				"tooltip": ["How many toes are in each hand", "Set to -1 for N/A"]
-			},
-			{
-				"id": "type",
-				"name": "Type",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Plantigrade,Digitigrade,Unguligrade,Hooved Plantigrade,Featureless",
-				"tags": ["plantigrade", "digitigrade", "unguligrade", "hooved plantigrade", "featureless feet"],
-				"value": 1
-			},
-			{
-				"id": "shape",
-				"name": "Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "N/A,Featureless,Hooves,Humanoid,Paws,Talons",
-				"tags": ["", "featureless feet", "hooves", "humanoid feet", "paws", "talons"],
-				"value": 4
-			},
-			{
-				"id": "webbed",
-				"name": "Webbed",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Are webbed",
-				"tags": ["", "webbed feet"]
-			}
-		]},
-	{
-		"name": "Frill",
-		"tag": "frill (anatomy)",
-		"include_standalone": true,
-		"use_checkboxes": [13],
-		"tooltip": "Membranous or bony structure found around the neck or head of some animals"
-	},
-	{
-		"name": "Hair",
-		"tag": "hair",
-		"include_standalone": true,
-		"properties":[
-			{
-				"id": "length",
-				"name": "Length",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Short (Above neck),Long (Below neck),N/A",
-				"tags": ["short hair", "long hair"]
-			}
-		]},
-	{
-		"name": "Hands",
-		"tag": "hands",
-		"include_standalone": false,
-		"properties": [
-			{
-				"id": "finger_count",
-				"name": "Finger count (Per hand)",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "featureless hands", "singular": "1 finger", "plural": "{0} fingers", "multi_tag": "", "multi_tag_count": 100},
-				"range": [-1, 10],
-				"value": 5,
-				"tooltip": ["How many fingers are in each hand", "Set to -1 for N/A"]
-			},
-			{
-				"id": "nail_type",
-				"name": "Finger nails",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Nails,Claws,Hoofs,N/A",
-				"tags": ["fingernails", "finger claws", "hooved fingers", ""],
-				"value": 1
-			},
-			{
-				"id": "type",
-				"name": "Hand Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Regular,Handpaw,Talon",
-				"tags": ["", "handpaw", "talon hands"]
-			},
-			{
-				"id": "webbed",
-				"name": "Webbed Hands",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Are webbed",
-				"tags": ["", "webbed hands"]
-			}
-		]},
-	{
-		"name": "Hips",
-		"tag": "hips",
-		"include_standalone": false,
-		"use_colors": false,
-		"properties": [
-			{
-				"id": "width",
-				"name": "Width",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Narrow,Average,Wide,Huge,Hyper",
-				"tags": ["narrow hips", "", "wide hips", "huge hips", "hyper hips"],
-				"value": 1
-			},
-			{
-				"id": "heavy",
-				"name": "Bottom Heavy",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is Bottom Heavy",
-				"tags": ["", "bottom heavy"],
-				"tooltip": ["If the character's lower half is\nnotably larger than their upper body."]
-			}
-		]
-	},
-	{
-		"name": "Horns",
-		"tag": "horn",
-		"include_standalone": true,
-		"use_checkboxes": [5],
-		"tooltip": "A long and sometimes thick pointed projection of the skin",
-		"properties": [
-			{
-				"id": "count",
-				"name": "Horn count",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "", "singular": "1 horn", "plural": "{0} horns", "multi_tag": "multi horn", "multi_tag_count": 3},
-				"exceptions": [2],
-				"range": [-1, 20],
-				"value": 2,
-				"tooltip": ["How many horns the character has", "Set to -1 or 0 for N/A"]
-			},
-			{
-				"id": "shape",
-				"name": "Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Straight horn,Curved horn,Forked horn,Spiral horn,N/A",
-				"tags": ["straight horn", "curved horn", "forked horn", "spiral horn", ""],
-				"value": 0
-			},
-			{
-				"id": "texture",
-				"name": "Texture",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "N/A,Ridged,Smooth",
-				"tags": ["", "ridged horn", "smooth horn"],
-				"value": 0
-			},
-			{
-				"id": "length",
-				"name": "Length",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Short horn,Long horn,N/A",
-				"tags": ["short horn", "long horn", ""],
-				"value": 1
-			}
-			
-		]},
-	{
-		"name": "Knot",
-		"tag": "knot",
-		"include_standalone": true,
-		"properties": [
-			{
-				"id": "size",
-				"name": "Knot size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Regular,Big,Huge,Hyper",
-				"tags": ["small knot", "", "big knot", "huge knot", "hyper knot"],
-				"value": 1
-			},{
-				"id": "multi",
-				"name": "Multi knot",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has multiple",
-				"tags": ["", "multi knot"]
-			},{
-				"id": "vein",
-				"name": "Veiny",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is veiny",
-				"tags": ["", "veiny knot"]
-			},
-		]
-	},
-	{
-		"name": "Marks",
-		"tag": "markings",
-		"include_standalone": true,
-		"use_checkboxes": [3, 10],
-		"tooltip": "A unique, often non-repeating, shape.",
-		"properties": [
-			{
-				"id": "glowing",
-				"name": "Glowing",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Glows",
-				"tags": ["", "glowing markings"]
-			}
-		]
-	},
-	{
-		"name": "Nipples",
-		"tag": "nipples",
-		"include_standalone": true,
-		"exclude_values": [0],
-		"use_checkboxes": [11, 12],
-		"properties": [
-			{
-				"id": "size",
-				"name": "Nipple Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small nipples", "", "big nipples", "huge nipples", "hyper nipples"],
-				"value": 1
-			},{
-				"id": "areola_size",
-				"name": "Areola Size",
-				"mode":TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small areola", "", "big areola", "huge areola", "hyper areola"],
-				"value": 1
-			},
-			{
-				"id": "areola_shape",
-				"name": "Areola Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Round,Heart,Star",
-				"tags": ["", "heart areola", "star areola"]
-			},
-			{
-				"id": "count",
-				"name": "Nipple count",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "featureless breasts", "singular": "1 nipple", "plural": "{0} nipples", "multi_tag": "multi nipple", "multi_tag_count": 3},
-				"exceptions": [2],
-				"range": [-1, 20],
-				"value": 2,
-				"tooltip": ["How many nipples the character has", "Set to -1 for N/A"]
-			},
-			{
-				"id": "height",
-				"name": "Height",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Inverted,Average,Erect",
-				"tags": ["inverted nipples", "", "erect nipples"],
-				"value": 1,
-				"tooltip": [
-					"How far apart the nipple reaches from the breast",
-					"Inverted: When the nipple is retracted into the breast.\nErect: When the nipple is pointing outwards and is longer than normal for the character."]
-			},
-			{
-				"id": "dip",
-				"name": "Dip",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has dip",
-				"tags": ["", "nipple dip"],
-				"tooltip": ["When the nipples have a gentle indentation or slit in them."]
-			},
-		]
-	},
-	{
-		"name": "Paws",
-		"tag": "paws",
-		"include_standalone": true,
-		"exclude_values": [0]},
-	{
-		"name": "Pawpads",
-		"tag": "pawpads",
-		"include_standalone": true,
-		"exclude_values": [0]},
-	{
-		"name": "Patterns",
-		"tag": "markings",
-		"include_standalone": true,
-		"use_checkboxes": [2, 10],
-		"tooltip": "Marks or shapes on the body, often repeating.",
-		"properties": [
-			{
-				"id": "glowing",
-				"name": "Glowing",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Glows",
-				"tags": ["", "glowing markings"]
-			}
-		]
-	},
-	{
-		"name": "Penis",
-		"tag": "penis",
-		"include_standalone": true,
-		"use_checkboxes": [14, 15],
-		"properties": [
-			{
-				"id": "count",
-				"name": "Count",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"formats": {"not_applicable": "", "zero": "", "singular": "", "plural": "{0} penises", "multi_tag": "multi penis", "multi_tag_count": 2},
-				"exceptions": [0, 1],
-				"range": [0, 20],
-				"value": 1,
-				"tooltip": ["How many penises the character has", "Set to 0 for N/A"]
-			},
-			{
-				"id": "type",
-				"name": "Type",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Animal,Prehensile,Humanoid,Hybrid,Mechanical,Unusual,N/A",
-				"tags": ["animal penis", "prehensile penis", "humanoid penis", "hybrid penis", "mechanical penis", "unusual penis", ""]
-			},
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Micro,Small,Average,Big,Huge,Hyper",
-				"tags": ["micropenis", "small penis", "", "big penis", "huge penis", "hyper penis"],
-				"value": 2,
-				"tooltip": ["General size of the penis"]
-			},
-			{
-				"id": "length",
-				"name": "Length",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Short,Average,Long",
-				"tags": ["short penis", "", "long penis"],
-				"value": 1,
-			},
-			{
-				"id": "girth",
-				"name": "Girth",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Thin,Average,Thick",
-				"tags": ["thin penis", "", "thick penis"],
-				"value": 1,
-				"tooltip": ["When the penis has a big diameter or circumference in relation the length."]
-			},
-			{
-				"id": "is_erect",
-				"name": "Erection",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Flaccid (Visible),Half-erect,Erect",
-				"tags": ["flaccid", "half-erect", "erection"],
-				"value": 2
-			},
-			{
-				"id": "correct",
-				"name": "Anatomically correct",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is correct",
-				"tags": ["", "anatomically correct penis"]
-			},
-			{
-				"id": "pierced",
-				"name": "Pierced",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is pierced",
-				"tags": ["", "penis piercing "]
-			},
-		]
-	},
-	{
-		"name": "Pussy",
-		"tag": "vulva",
-		"include_standalone": true,
-		"exclude_values": [0],
-		"properties": [
-			{
-				"id": "type",
-				"name": "Type",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Animal,Humanoid,Hybrid,Mechanical,Unusual,N/A",
-				"tags": ["animal vulva", "humanoid vulva", "hybrid vulva", "mechanical vulva", "unusual vulva", ""],
-				"value": 1
-			},
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Hyper",
-				"tags": ["small vulva", "", "big vulva", "hyper vulva"],
-				"value": 1
-			},
-			{
-				"id": "innie", # shape -> innie
-				"name": "Innie Pussy",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is innie",
-				"tags": ["", "innie vulva"],
-				"value": 0
-			},
-			{
-				"id": "gaping",
-				"name": "Gaping Pussy",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is gaping",
-				"tags": ["", "gaping vagina"]
-			},
-			{
-				"id": "plump",
-				"name": "Plump Pussy",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is plump",
-				"tags": ["", "plump labia"]
-			},
-			{
-				"id": "correct",
-				"name": "Anatomically correct",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is correct",
-				"tags": ["", "anatomically correct vulva"]
-			}]
-	},
-	{
-		"name": "Ridges",
-		"tag": "ridge",
-		"tooltip": "A row of blunt protrusions on the body",
-		"use_checkboxes": [7],
-		"include_standalone": false,
-		"use_colors": false
-	},
-	{
-		"name": "Sheath",
-		"tag": "sheath",
-		"include_standalone": true,
-		"exclude_values": [0],
-		"properties": [
-			{
-				"id": "size",
-				"name": "Size",
-				"text": "Small,Average,Big,Huge,Hyper",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"tags": ["small sheath", "", "big sheath", "huge sheath", "hyper sheath"],
-				"value": 1
-			}
-		]
-	},
-	{
-		"name": "Slit",
-		"tag": "genital slit",
-		"include_standalone": true,
-		"exclude_values": [0],
-		"properties": [
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small genital slit", "", "big genital slit", "huge genital slit", "hyper genital slit"],
-				"value": 1
-			},
-			{
-				"id": "gaping",
-				"name": "Gaping",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is gaping",
-				"tags": ["", "gaping slit"]
-			},
-			{
-				"id": "puffy",
-				"name": "Puffy",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is puffy",
-				"tags": ["", "puffy genital slit"]
-			}
-		]
-	},
-	{
-		"name": "Spikes",
-		"tag": "spikes (anatomy)",
-		"include_standalone": true,
-		"use_checkboxes": [6],
-		"exclude_values": [0],
-		"tooltip": "A short pointed projection of the skin. Relatively shorter than horns",
-	},
-	{
-		"name": "Tail",
-		"tag": "tail",
-		"include_standalone": true,
-		"properties": [
-			{
-				"id": "type",
-				"name": "Type",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Furry,Scaly,Feathers,Fish,Snake,N/A",
-				"tags": ["furry tail", "scaly tail", "tail feathers", "fish tail", "snake tail", ""],
-				"value": 0
-			},
-			{
-				"id": "size",
-				"name": "Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Small,Average,Big,Huge,Hyper",
-				"tags": ["small tail", "", "big tail", "huge tail", "hyper tail"],
-				"value": 1
-			},
-			{
-				"id": "girth",
-				"name": "Width",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Line,Thin,Average,Thick",
-				"tags": ["line tail", "thin tail", "", "thick tail"],
-				"value": 2
-			},
-			{
-				"id": "length",
-				"name": "Length",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Short,Average,Long",
-				"tags": ["short tail", "", "long tail"],
-				"value": 1
-			},
-			{
-				"id": "shape",
-				"name": "Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "N/A,Scut,Nub,Forked",
-				"tags": ["", "scut tail", "nub tail", "forked tail"],
-				"value": 0
-			},
-			{
-				"id": "form",
-				"name": "Form",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "N/A,Curved,Curled,Crooked,Erect,Wavy",
-				"tags": ["", "curved tail", "curled tail", "crooked tail", "erect tail", "wavy tail"],
-				"value": 0
-			},
-			{
-				"id": "tip",
-				"name": "Tail Tip",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "N/A,Tuft,Mace,Spade,Blade",
-				"tags": ["", "tail tuft", "mace tail", "spade tail", "blade tail"],
-				"value": 0
-			},
-			{
-				"id": "prehensile",
-				"name": "Prehensile",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Is prehensile",
-				"tags": ["", "prehensile tail"],
-				"tooltip": ["Tails that possess the ability to grasp, hold or otherwise control like a hand."]
-			}
-		]
-	},
-	{
-		"name": "Tattoo",
-		"tag": "tattoo",
-		"include_standalone": true,
-		"use_checkboxes": [4],
-		"properties": [
-			{
-				"id": "glowing",
-				"name": "Glowing",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Glows",
-				"tags": ["", "glowing tattoo"]
-			}
-		]
-	},
-	{
-		"name": "Teeth",
-		"tag": "teeth",
-		"include_standalone": false,
-		"exclude_values": [0],
-		"use_checkboxes": [8],
-		"properties": [
-			{
-				"id": "fang_size",
-				"name": "Fangs Size",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "N/A,Small,Average,Big",
-				"tags": ["", "small fangs", "", "big fangs"],
-				"value": 2
-			},
-			{
-				"id": "long_fang",
-				"name": "Long Fangs",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has Long Fangs",
-				"tags": ["", "long fangs"]
-			}
-		]
-	},
-	{
-		"name": "Thighs",
-		"tag": "thighs",
-		"include_standalone": false,
-		"use_checkboxes": [18],
-		"properties": [
-			{
-				"id": "girth",
-				"name": "Thickness",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Stick,Micro,Thin,Average,Thick,Huge,Hyper",
-				"tags": ["stick", "micro thighs", "thin thighs", "", "thick thighs", "huge thighs", "hyper thighs"],
-				"value": 3
-			},
-			{
-				"id": "gap",
-				"name": "Gap",
-				"mode": TreeItem.CELL_MODE_CHECK,
-				"text": "Has gap",
-				"tags": ["", "thigh gap"]
-			}
-		]
-	},
-	{
-		"name": "Tongue",
-		"tag": "tongue",
-		"include_standalone": true,
-		"exclude_values": [0],
-		"use_checkboxes": [9],
-		"properties": [
-			{
-				"id": "shape",
-				"name": "Shape",
-				"mode": TreeItem.CELL_MODE_RANGE,
-				"text": "Regular,Forked,Tapering,Segmented,Ribbed",
-				"tags": ["", "forked tongue", "tapering tongue", "segmented tongue", "ribbed tongue"],
-			},
-		]
-	},
-	{
-		"name": "Tuft",
-		"tag": "tuft",
-		"include_standalone": true,
-		"exclude_values": [0]
-	},
-	{
-		"name": "Wings",
-		"tag": "wings",
-		"include_standalone": true}
-	]
+const BODY_ENTRIES: Dictionary[String, Dictionary] = {
+	"height": {},
+	"weight": {},
+	"fur": {},
+	"scales": {},
+	"feathers": {},
+	"wool": {},
+	"skin": {},
+	"exoskeleton": {},
+	"anus": {},
+	"balls": {},
+	"breasts": {},
+	"beak": {},
+	"claws": {},
+	"ears": {},
+	"eyes": {},
+	"feet": {}
+}
 
 const POSES: Dictionary = {
 	"ass_up": {
@@ -2476,9 +1546,11 @@ var current_character: String = "":
 		lore_age_opt_btn.disabled = not valid_character
 		apply_character_btn.disabled = not valid_character
 		save_char_btn.disabled = not valid_character
-		body_texture_tree.get_root().collapsed = not valid_character
 		clothing_tree.get_root().collapsed = not valid_character
 		body_traits.get_root().collapsed = not valid_character
+		body_properties_window.menu_enabled = valid_character
+		if not valid_character:
+			body_properties_window.clear()
 var color_node: TreeItem = null
 var current_page: int = 0:
 	set(new_current):
@@ -2491,6 +1563,9 @@ var current_page: int = 0:
 		main_panel.get_child(current_page).visible = true
 		current_page_lbl.text = str(current_page + 1)
 		title_label.text = sections[current_page]
+var _applying_character: bool = false
+var body_data: Dictionary[String, Dictionary] = {}
+
 
 var current_project_size: Vector2 = Vector2(310, 34)
 
@@ -2510,7 +1585,6 @@ var current_project_size: Vector2 = Vector2(310, 34)
 @onready var gender_lore_opt_btn: OptionButton = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/AgeGenderContainer/HBoxContainer/GenderLoreContainer/GenderLoreOptBtn
 @onready var age_opt_btn: OptionButton = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/AgeGenderContainer/AgeMainContainer/AgeContainer/AgeOptBtn
 @onready var lore_age_opt_btn: OptionButton = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/AgeGenderContainer/AgeMainContainer/LoreAgeContainer/LoreAgeOptBtn
-@onready var body_texture_tree: Tree = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/BodyTextureTree
 @onready var clothing_tree: Tree = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/ClothingTree
 @onready var body_traits: Tree = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/BodyTraits
 @onready var character_tag_ln_edt: LineEdit = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/NameContainer/CharacterTagLnEdt
@@ -2583,12 +1657,14 @@ var current_project_size: Vector2 = Vector2(310, 34)
 # ---------------
 
 @onready var save_char_btn: Button = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/NameContainer/SaveCharBtn
+@onready var body_properties_window: WizardBodyPropertiesGUI = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/MainWindow
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	body_data = WizardBodyData.get_body_entries()
+	
 	characters_tree.create_item()
-	body_texture_tree.create_item()
 	clothing_tree.create_item()
 	body_traits.create_item()
 	pose_tree.create_item()
@@ -2600,8 +1676,6 @@ func _ready() -> void:
 	
 	clothing_tree.set_column_title(0, "Apparel Item")
 	body_traits.set_column_title(0, "Visible Body Trait")
-	body_texture_tree.set_column_title(0, "Body Property")
-	body_texture_tree.set_column_title(1, "Setting")
 	
 	sex_tree.set_column_expand(0, true)
 	sex_tree.set_column_expand(1, true)
@@ -2609,9 +1683,6 @@ func _ready() -> void:
 	sex_tree.set_column_expand_ratio(0, 3)
 	sex_tree.set_column_expand_ratio(1, 2)
 	
-	body_texture_tree.set_column_expand_ratio(0, 2)
-	body_texture_tree.set_column_expand_ratio(1, 3)
-	add_tree_bodies()
 	add_ages(age_opt_btn)
 	add_ages(lore_age_opt_btn, true, 0)
 	add_genders(gender_opt_btn)
@@ -2634,7 +1705,6 @@ func _ready() -> void:
 	
 	media_type_opt_btn.get_popup().max_size.y = 200
 	
-	body_texture_tree.get_root().collapsed = true
 	clothing_tree.get_root().collapsed = true
 	body_traits.get_root().collapsed = true
 	
@@ -2695,15 +1765,11 @@ func _ready() -> void:
 	reset_zoom_btn.pressed.connect(on_reset_zoom_button_pressed)
 	minimize_image_btn.pressed.connect(on_minimize_button_pressed)
 	close_wizard_btn.pressed.connect(_on_close_wizard_pressed)
-	body_texture_tree.focus_exited.connect(_on_character_item_tree_focus_lost.bind(body_texture_tree))
-	body_texture_tree.item_edited.connect(_on_body_setting_edited)
 	clothing_tree.focus_exited.connect(_on_character_item_tree_focus_lost.bind(clothing_tree))
 	body_traits.focus_exited.connect(_on_character_item_tree_focus_lost.bind(body_traits))
-	character_tag_ln_edt.text_submitted.connect(_on_character_text_submitted)
 	character_tag_ln_edt.timer_finished.connect(_on_autofil_timer_finished)
 	character_tag_ln_edt.text_selected.connect(_on_text_selected)
-	apply_character_btn.pressed.connect(_on_character_name_focus_lost)
-	body_texture_tree.button_clicked.connect(_on_property_button_clicked)
+	apply_character_btn.pressed.connect(_on_apply_character_pressed)
 	
 	wizard_checkboxes.data_selected.connect(_on_data_changed.bind(true))
 	wizard_checkboxes.data_deselected.connect(_on_data_changed.bind(false))
@@ -2805,14 +1871,6 @@ func _on_data_changed(data_type: int, key_selected: String, select: bool) -> voi
 	color_node.set_text(1, str(items.size(), " ", type_text, "" if items.size() == 1 else "s", " selected"))
 
 
-func _on_body_setting_edited() -> void:
-	var edited: TreeItem = body_texture_tree.get_edited()
-	if edited.get_parent() != body_texture_tree.get_root():
-		return
-	edited.disable_folding = not edited.is_checked(0)
-	edited.collapsed = edited.disable_folding
-
-
 func _on_autofil_timer_finished() -> void:
 	var clean_tag: String = character_tag_ln_edt.text.strip_edges().to_lower()
 	if clean_tag.is_empty():
@@ -2831,73 +1889,11 @@ func _on_autofil_timer_finished() -> void:
 
 func _on_text_selected(new_text: String) -> void:
 	on_character_tag_changed(new_text)
-	_on_character_name_focus_lost()
+	_on_apply_character_pressed()
 
 
 func clear_body_settings() -> void:
-	for setting in body_texture_tree.get_root().get_children():
-		setting.set_checked(0, false)
-		for property in setting.get_children():
-			if property.get_metadata(0)["index"] < 0:
-				var type: String = ""
-				match absi(property.get_metadata(0)["index"]):
-					1:
-						type = "colors"
-					2:
-						type = "patterns"
-					3:
-						type = "marks"
-					4:
-						type = "tattoos"
-					5:
-						type = "horns"
-					6:
-						type = "spikes"
-					7:
-						type = "ridges"
-					8:
-						type = "teeth traits"
-					9:
-						type = "tongue traits"
-					10:
-						type = "locations"
-					11:
-						type = "nipple traits"
-					12:
-						type = "areola traits"
-					13:
-						type = "frill locations"
-					14:
-						type = "penis textures"
-					15:
-						type = "penis traits"
-					16:
-						type = "anus traits"
-					17:
-						type = "claw locations"
-					18:
-						type = "thigh traits"
-				property.get_metadata(1)["selected_ids"].clear()
-				property.set_text(1, "0 " + type + " selected")
-			else:
-				match property.get_cell_mode(1):
-					TreeItem.CELL_MODE_CHECK:
-						if BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]].has("value"):
-							property.set_checked(
-							1,
-							BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]]["value"])
-						else:
-							property.set_checked(1, false)
-						
-					TreeItem.CELL_MODE_RANGE:
-						if BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]].has("value"):
-							property.set_range(
-								1,
-								BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]]["value"])
-						else:
-							property.set_range(1, 0)
-		setting.collapsed = true
-		setting.disable_folding = true
+	body_properties_window.clear()
 
 
 func focus_main() -> void:
@@ -2921,17 +1917,25 @@ func _on_cloth_item_edited() -> void:
 		edited.collapsed = false
 
 
-func _on_character_text_submitted(_text: String) -> void:
-	_on_character_name_focus_lost()
+#func _on_character_text_submitted(_text: String) -> void:
+	#_on_character_name_focus_lost()
 
 
-func _on_character_name_focus_lost() -> void:
+#func _on_character_name_focus_lost() -> void:
+	#var character_text: String = character_tag_ln_edt.text.strip_edges().to_lower()
+	#if storage.has_character(character_text):
+		#apply_character(character_text)
+
+func _on_apply_character_pressed() -> void:
 	var character_text: String = character_tag_ln_edt.text.strip_edges().to_lower()
 	if storage.has_character(character_text):
 		apply_character(character_text)
 
 
 func apply_character(tag: String) -> void:
+	if _applying_character:
+		return
+	_applying_character = true
 	var data: TagItStorage.WizardCharacter = storage.get_character(tag)
 	
 	species_ln_edt.text = data.species
@@ -2943,41 +1947,42 @@ func apply_character(tag: String) -> void:
 	select_age_lore(data.age_lore)
 	
 	clear_body_settings()
-	for target in body_texture_tree.get_root().get_children():
-		var prop_tag: String = target.get_metadata(0)["tag"]
-		if not data.properties.has(prop_tag):
-			target.set_checked(0, false)
-			target.disable_folding = true
-			continue
-		
-		var prop_data: Dictionary = data.properties[target.get_metadata(0)["tag"]]
-		var uses_prop: bool = prop_data.get("use", false)
-		target.set_checked(0, uses_prop)
-		target.disable_folding = false
-		
-		for sub_prop in target.get_children():
-			if sub_prop.get_metadata(0)["index"] < 0:
-				for saved_prop in prop_data["properties"]:
-					if saved_prop["index"] != sub_prop.get_metadata(0)["index"]:
-						continue
-					var items: Array[String] = saved_prop["value"]
-					sub_prop.set_text(1, str(items.size(), " item " if items.size() == 1 else " items ", "selected"))
-					sub_prop.get_metadata(1)["selected_ids"].clear()
-					sub_prop.get_metadata(1)["selected_ids"].assign(items)
-					break
-			else:
-				for saved_prop in prop_data["properties"]:
-					if saved_prop["index"] < 0:
-						continue
-					if sub_prop.get_metadata(0)["id"] == saved_prop["id"]:
-						if sub_prop.get_cell_mode(1) == saved_prop["mode"]:
-							match sub_prop.get_cell_mode(1):
-								TreeItem.CELL_MODE_RANGE:
-									sub_prop.set_range(1, saved_prop["value"])
-								TreeItem.CELL_MODE_CHECK:
-									sub_prop.set_checked(1, saved_prop["value"])
-						break
-	
+	body_properties_window.set_state(data.properties)
+	#for target in body_texture_tree.get_root().get_children():
+		#var prop_tag: String = target.get_metadata(0)["tag"]
+		#if not data.properties.has(prop_tag):
+			#target.set_checked(0, false)
+			#target.disable_folding = true
+			#continue
+		#
+		#var prop_data: Dictionary = data.properties[target.get_metadata(0)["tag"]]
+		#var uses_prop: bool = prop_data.get("use", false)
+		#target.set_checked(0, uses_prop)
+		#target.disable_folding = false
+		#
+		#for sub_prop in target.get_children():
+			#if sub_prop.get_metadata(0)["index"] < 0:
+				#for saved_prop in prop_data["properties"]:
+					#if saved_prop["index"] != sub_prop.get_metadata(0)["index"]:
+						#continue
+					#var items: Array[String] = saved_prop["value"]
+					#sub_prop.set_text(1, str(items.size(), " item " if items.size() == 1 else " items ", "selected"))
+					#sub_prop.get_metadata(1)["selected_ids"].clear()
+					#sub_prop.get_metadata(1)["selected_ids"].assign(items)
+					#break
+			#else:
+				#for saved_prop in prop_data["properties"]:
+					#if saved_prop["index"] < 0:
+						#continue
+					#if sub_prop.get_metadata(0)["id"] == saved_prop["id"]:
+						#if sub_prop.get_cell_mode(1) == saved_prop["mode"]:
+							#match sub_prop.get_cell_mode(1):
+								#TreeItem.CELL_MODE_RANGE:
+									#sub_prop.set_range(1, saved_prop["value"])
+								#TreeItem.CELL_MODE_CHECK:
+									#sub_prop.set_checked(1, saved_prop["value"])
+						#break
+	#
 	for trait_enabled in body_traits.get_root().get_children():
 		var enabled: bool = data.traits.get(
 				trait_enabled.get_metadata(0),
@@ -3022,6 +2027,8 @@ func apply_character(tag: String) -> void:
 		apparel_item.disable_folding = not is_active
 		if not apparel_item.collapsed and not is_active:
 			apparel_item.collapsed = true
+	
+	_applying_character = false
 
 
 func select_body(body_id: String) -> void:
@@ -3359,7 +2366,6 @@ func on_character_button_clicked(item: TreeItem, _column: int, id: int, _mouse_b
 				characters_tree.focus_next = next_button.get_path()
 			if current_character == uuid:
 				current_character = ""
-				clear_character()
 			item.free()
 			update_actions_character_tree(CharUpdateType.DELETED, uuid)
 
@@ -3372,9 +2378,8 @@ func clear_character() -> void:
 	gender_lore_opt_btn.select(0)
 	age_opt_btn.select(4)
 	lore_age_opt_btn.select(0)
+	body_properties_window.clear()
 	
-	body_texture_tree.get_root().call_recursive(&"set_checked", 0, false)
-	body_texture_tree.get_root().call_recursive(&"set_range", 1, 0)
 	clothing_tree.get_root().call_recursive(&"set_checked", 0, false)
 	body_traits.get_root().call_recursive(&"set_checked", 0, false)
 
@@ -3426,35 +2431,7 @@ func on_bg_type_selected(bg_type: int) -> void:
 
 
 func save_character() -> void:
-	var body_textures: Array[Dictionary] = []
-	
-	for item in body_texture_tree.get_root().get_children():
-		var setting: Dictionary = {
-			"use": item.is_checked(0),
-			"index": item.get_metadata(0)["index"],
-			"properties": Array([], TYPE_DICTIONARY, &"", null)}
-		
-		for property_item in item.get_children():
-			var idx: int = property_item.get_metadata(0)["index"]
-			var property: Dictionary = {
-				"mode": property_item.get_cell_mode(1),
-				"index": idx}
-			
-			if 0 <= idx:
-				property["id"] = property_item.get_metadata(0)["id"]
-			
-				match property_item.get_cell_mode(1):
-					TreeItem.CELL_MODE_RANGE:
-						property["value"] = property_item.get_range(1)
-					TreeItem.CELL_MODE_CHECK:
-						property["value"] = property_item.is_checked(1)
-			else:
-				property["value"] = property_item.get_metadata(1)["selected_ids"].duplicate()
-				
-				if idx == -1:
-					property["format"] = property_item.get_metadata(1)["format"]
-			setting["properties"].append(property)
-		body_textures.append(setting)
+	var body_textures: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
 	var new_clothing: Array[Dictionary] = []
 	
@@ -3489,7 +2466,8 @@ func save_character() -> void:
 		"lore_age": lore_age_opt_btn.get_item_metadata(lore_age_opt_btn.selected),
 		"bodies": body_textures,
 		"clothing": new_clothing,
-		"traits": selected_traits}
+		"traits": selected_traits,
+		"body_tags": body_properties_window.get_tags()}
 
 
 func save_wizard_character() -> void:
@@ -3503,51 +2481,7 @@ func save_wizard_character() -> void:
 	var canon_age: String = lore_age_opt_btn.get_selected_metadata()
 	var apparel: Dictionary[String, Dictionary] = {}
 	var traits: Dictionary[String, bool] = {}
-	var properties: Dictionary[String, Dictionary] = {}
-	
-	for prop in body_texture_tree.get_root().get_children():
-		var is_checked: bool = prop.is_checked(0)
-		if not is_checked:
-			continue
-		
-		var body_props: Array[Dictionary] = []
-		
-		for property_item in prop.get_children():
-			var idx: int = property_item.get_metadata(0)["index"]
-			var property: Dictionary = {
-				"mode": property_item.get_cell_mode(1),
-				"index": idx}
-			
-			if 0 <= idx:
-				var id: String = property_item.get_metadata(0)["id"]
-				var value: Variant = null
-				match property_item.get_cell_mode(1):
-					TreeItem.CELL_MODE_RANGE:
-						value = property_item.get_range(1)
-					TreeItem.CELL_MODE_CHECK:
-						value = property_item.is_checked(1)
-				property["id"] = id
-				property["value"] = value
-			else:
-				var ids: Array = property_item.get_metadata(1)["selected_ids"].duplicate()
-				if ids.is_empty():
-					continue
-				
-				property["value"] = ids
-				if idx == -1:
-					property["format"] = property_item.get_metadata(1)["format"]
-			
-			body_props.append(property)
-		
-		if not is_checked and properties.is_empty():
-			continue
-		
-		var setting: Dictionary[String, Variant] = {
-			"use": is_checked,
-			"index": prop.get_metadata(0)["index"],
-			"properties": body_props}
-		
-		properties[prop.get_metadata(0)["tag"]] = setting
+	var properties: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
 	for apparel_tree in clothing_tree.get_root().get_children():
 		var active: bool = apparel_tree.is_checked(0)
@@ -3626,42 +2560,8 @@ func _on_character_selected() -> void:
 	select_age(dict["age"])
 	select_age_lore(dict["lore_age"])
 	
-	var body_idx: int = -1
-	var body_root: TreeItem = body_texture_tree.get_root()
+	body_properties_window.set_state(dict["bodies"])
 	
-	clear_body_settings()
-	
-	for body_texture in dict["bodies"]:
-		body_idx += 1
-		var target: TreeItem = body_root.get_child(body_idx)
-		
-		target.set_checked(0, body_texture["use"])
-		
-		if body_texture["use"]:
-			target.disable_folding = false
-		
-		for prop_item in target.get_children():
-			if prop_item.get_metadata(0)["index"] < 0:
-				for prop_dict in body_texture["properties"]:
-					if prop_item.get_metadata(0)["index"] == prop_dict["index"]:
-						var items: Array[String] = prop_dict["value"]
-						prop_item.set_text(1, str(items.size(), " item " if items.size() == 1 else " items ", "selected"))
-						prop_item.get_metadata(1)["selected_ids"].clear()
-						prop_item.get_metadata(1)["selected_ids"].assign(items)
-						break
-			else:
-				var id: String = prop_item.get_metadata(0)["id"]
-				for prop_dict in body_texture["properties"]:
-					if prop_dict["index"] < 0:
-						continue
-					if prop_dict["id"] == id:
-						if prop_dict["mode"] == prop_item.get_cell_mode(1):
-							match clampi(prop_dict["mode"], 0, 4) as TreeItem.TreeCellMode:
-								TreeItem.CELL_MODE_RANGE:
-									prop_item.set_range(1, prop_dict["value"])
-								TreeItem.CELL_MODE_CHECK:
-									prop_item.set_checked(1, prop_dict["value"])
-							break
 	
 	for cloth_section in clothing_tree.get_root().get_children():
 		
@@ -3696,10 +2596,10 @@ func generate_tags() -> Array[String]:
 		save_character()
 	
 	var tags: Array[String] = []
-	tags.append(
+	tags.append( # Artist tag
 		artist_line_edit.text.strip_edges() if not artist_line_edit.text.strip_edges().is_empty() else "unknown artist")
 	
-	tags.append(
+	tags.append( # Year
 		str(int(year_opt_btn.value)) if not unkown_year_btn.button_pressed else "unknown year")
 	
 	tags.append(medium_opt_btn.get_item_text(medium_opt_btn.selected))
@@ -3723,6 +2623,9 @@ func generate_tags() -> Array[String]:
 		tags.append("lineless")
 		if coloring_type_opt_btn.selected == 1 and shading_type_opt_btn.selected == 0:
 			tags.append("flat colors")
+	
+	if coloring_type_opt_btn.selected == 2:
+		tags.append("monochrome")
 	
 	if 0 < shading_type_opt_btn.selected:
 		tags.append("shaded")
@@ -3783,12 +2686,15 @@ func generate_tags() -> Array[String]:
 		var char_gender_id: String = character["gender"]
 		var body_type_id: String = character["body"]
 		
+		var body_tag: String = BODIES[body_type_id]["tag"]
+		var gender_tag: String = GENDERS[char_gender_id]["tag"]
+		
 		if character["name"].is_empty():
 			character_tags.append("character request")
 		else:
 			character_tags.append(character["name"])
 		
-		character_tags.append(BODIES[body_type_id]["tag"])
+		character_tags.append(body_tag)
 		if BODIES[body_type_id].has("extra_tags"):
 			character_tags.append_array(BODIES[body_type_id]["extra_tags"])
 		
@@ -3797,12 +2703,12 @@ func generate_tags() -> Array[String]:
 			var species_tags = Strings.split_and_strip(species_string, ",")
 			character_tags.append_array(species_tags)
 		
-		character_tags.append(GENDERS[char_gender_id]["tag"])
+		character_tags.append(gender_tag)
 		
 		if char_gender_id == "ambiguous_gender":
-			character_tags.append("ambiguous " + BODIES[body_type_id]["tag"])
+			character_tags.append("ambiguous " + body_tag)
 		else:
-			character_tags.append(GENDERS[char_gender_id]["tag"] + " " + BODIES[body_type_id]["tag"])
+			character_tags.append(gender_tag + " " + body_tag)
 		
 		var age_id: String = character["age"]
 		var age_lore: String = character["lore_age"]
@@ -3811,7 +2717,7 @@ func generate_tags() -> Array[String]:
 			character_tags.append(AGES[age_id]["tag"])
 			if age_id not in ["adult", "mature", "elder"]:
 				if char_gender_id != "ambiguous_gender":
-					character_tags.append("young " + GENDERS[char_gender_id]["tag"])
+					character_tags.append("young " + gender_tag)
 		if not age_lore.is_empty() and not AGES[age_lore]["tag"].is_empty():
 			character_tags.append(AGES[age_lore]["tag"] + " (lore)")
 		
@@ -3858,58 +2764,13 @@ func generate_tags() -> Array[String]:
 						continue
 					character_tags.append(subsection["tag"])
 					break
-					
+		
 		if only_wear and not first_clothing_id.is_empty() and CLOTHING_LOOKUP.has(first_clothing_id) and not CLOTHING_LOOKUP[first_clothing_id]["only_tag"].is_empty():
 			character_tags.append(CLOTHING_LOOKUP[first_clothing_id]["only_tag"])
 		
-		for body:Dictionary in character["bodies"]:
-			if not body["use"]:
-				continue
-			
-			var body_tag: String = BODY_TYPES[body["index"]]["tag"]
-			if BODY_TYPES[body["index"]]["include_standalone"]:
-				character_tags.append(body_tag)
-			
-			for property in body["properties"]:
-				if property["index"] < 0:
-					if not property["value"].is_empty():
-						character_tags.append_array(id_to_tags(
-								absi(property["index"]),
-								property["value"],
-								property["format"] if property.has("format") else "",
-								true,
-								BODY_TYPES[body["index"]]["exclude_values"] if BODY_TYPES[body["index"]].has("exclude_values") else []))
-				else:
-					match clampi(property["mode"], 0, 4) as TreeItem.TreeCellMode:
-						TreeItem.CELL_MODE_RANGE:
-							var prop_tag: String = ""
-							if BODY_TYPES[body["index"]]["properties"][property["index"]].has("tags"):
-								prop_tag = BODY_TYPES[body["index"]]["properties"][property["index"]]["tags"][property["value"]]
-							else:
-								if not BODY_TYPES[body["index"]]["properties"][property["index"]].has("exceptions") or not BODY_TYPES[body["index"]]["properties"][property["index"]]["exceptions"].has(int(property["value"])):
-									if property["value"] < 0:
-										prop_tag = BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["not_applicable"].format([int(property["value"])])
-									elif property["value"] == 0:
-										prop_tag = BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["zero"].format([int(property["value"])])
-									elif property["value"] == 1:
-										prop_tag = BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["singular"].format([int(property["value"])])
-									elif 2 <= property["value"]:
-										prop_tag = BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["plural"].format([int(property["value"])])
-									
-									if BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["multi_tag_count"] <= property["value"] and not BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["multi_tag"].is_empty():
-										character_tags.append(BODY_TYPES[body["index"]]["properties"][property["index"]]["formats"]["multi_tag"])
-							
-							if not prop_tag.is_empty():
-								if body_tag == "body_fat":
-									character_tags.append(prop_tag + " " + BODIES[body_type_id]["tag"])
-									if char_gender_id != "ambiguous_gender":
-										character_tags.append(prop_tag + " " + GENDERS[char_gender_id]["tag"])
-								character_tags.append(prop_tag)
-						TreeItem.CELL_MODE_CHECK:
-							var prop_tag: String = BODY_TYPES[body["index"]]["properties"][property["index"]]["tags"][int(property["value"])]
-							if not prop_tag.is_empty():
-								character_tags.append(prop_tag)
-					
+		if not character["body_tags"].is_empty():
+			character_tags.append_array(character["body_tags"])
+		
 		for bod_trait:String in character["traits"].keys():
 			if not character["traits"][bod_trait]:
 				continue
@@ -3918,12 +2779,11 @@ func generate_tags() -> Array[String]:
 			if bod_trait == "biped" and character["body"] == "feral":
 				character_tags.append("biped feral")
 			elif bod_trait == "submissive":
-				character_tags.append("submissive " + GENDERS[char_gender_id]["tag"])
+				character_tags.append("submissive " + gender_tag)
 			elif bod_trait == "dominant":
-				character_tags.append("dominant " + GENDERS[char_gender_id]["tag"])
+				character_tags.append("dominant " + gender_tag)
 			elif bod_trait == "pregnant" and char_gender_id != "ambiguous_gender":
-				character_tags.append("pregnant " + GENDERS[char_gender_id]["tag"])
-					
+				character_tags.append("pregnant " + gender_tag)
 		
 		if 300 <= clothing_score:
 			character_tags.append("fully clothed")
@@ -3996,144 +2856,6 @@ func get_bottom_underwear_items() -> Array[String]:
 		break
 	
 	return underwear
-
-
-func add_tree_bodies() -> void:
-	var idx: int = -1
-	for bod_name:Dictionary in BODY_TYPES:
-		idx += 1
-		var new_bod: TreeItem = body_texture_tree.get_root().create_child()
-		new_bod.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-		
-		new_bod.disable_folding = true
-		
-		new_bod.set_text(0, bod_name["name"])
-		
-		new_bod.set_editable(0, true)
-		new_bod.set_selectable(1, false)
-		
-		if bod_name.has("tooltip") and not bod_name["tooltip"].is_empty():
-			new_bod.set_tooltip_text(0, bod_name["tooltip"])
-		
-		if not bod_name.has("use_colors") or bod_name["use_colors"]:
-			var color_child: TreeItem = new_bod.create_child()
-			color_child.set_cell_mode(0, TreeItem.CELL_MODE_STRING)
-			color_child.set_cell_mode(1, TreeItem.CELL_MODE_STRING)
-			color_child.set_text(0, "Colors")
-			color_child.set_text(1, "0 Colors Selected")
-			color_child.add_button(
-					1,
-					preload("res://icons/color_dropper.png"),
-					1,
-					false,
-					"Pick Colors")
-			color_child.set_metadata(0, {"index": -1})
-			color_child.set_metadata(1, {"selected_ids": Array([], TYPE_STRING, &"", null), "format": bod_name["tag"]})
-		
-		if bod_name.has("use_checkboxes") and not bod_name["use_checkboxes"].is_empty():
-			for checkbox in bod_name["use_checkboxes"]:
-				if checkbox <= 0:
-					continue
-				var check_text: String = ""
-				match checkbox:
-					2:
-						check_text = "patterns"
-					3:
-						check_text = "marks"
-					4:
-						check_text = "tattoos"
-					5:
-						check_text = "horns"
-					6:
-						check_text = "spikes"
-					7:
-						check_text = "ridges"
-					8:
-						check_text = "teeth traits"
-					9:
-						check_text = "tongue traits"
-					10:
-						check_text = "pattern locations"
-					11:
-						check_text = "nipple traits"
-					12:
-						check_text = "areola traits"
-					13:
-						check_text = "frill locations"
-					14:
-						check_text = "penis textures"
-					15:
-						check_text = "penis traits"
-					16:
-						check_text = "anus traits"
-					17:
-						check_text = "claw locations"
-					18:
-						check_text = "thigh traits"
-				var pattern_child: TreeItem = new_bod.create_child()
-				pattern_child.set_cell_mode(0, TreeItem.CELL_MODE_STRING)
-				pattern_child.set_cell_mode(1, TreeItem.CELL_MODE_STRING)
-				pattern_child.set_text(0, Strings.title_case(check_text))
-				pattern_child.set_text(1, "0 " + check_text + " selected")
-				pattern_child.add_button(
-						1,
-						preload("res://icons/item_list.png"),
-						checkbox,
-						false,
-						"Pick " + check_text)
-				pattern_child.set_metadata(0, {"index": checkbox * -1})
-				pattern_child.set_metadata(1, {"selected_ids": Array([], TYPE_STRING, &"", null)})
-		
-		var prop_idx: int = -1
-		if bod_name.has("properties"):
-			for property in bod_name["properties"]:
-				prop_idx += 1
-				var new_prop: TreeItem = new_bod.create_child()
-				new_prop.set_cell_mode(0, TreeItem.CELL_MODE_STRING)
-				new_prop.set_cell_mode(1, property["mode"])
-				
-				new_prop.set_editable(1, true)
-				
-				new_prop.set_text(0, property["name"])
-				new_prop.set_metadata(0, {"index": prop_idx, "id": property["id"]})
-				
-				if property.has("tooltip"):
-					var tips: int = property["tooltip"].size()
-					if 2 <= tips and not property["tooltip"][1].is_empty():
-						new_prop.set_tooltip_text(1, property["tooltip"][1])
-					if 1 <= tips and not property["tooltip"][0].is_empty():
-						new_prop.set_tooltip_text(0, property["tooltip"][0])
-				
-				match clampi(property["mode"], 0, 4) as TreeItem.TreeCellMode:
-					TreeItem.CELL_MODE_RANGE:
-						if property.has("text") and not property["text"].is_empty():
-							new_prop.set_text(1, property["text"])
-							new_prop.set_range(
-									1,
-									property["value"] if property.has("value") else 0)
-						else:
-							new_prop.set_range_config(
-									1,
-									property["range"][0],
-									property["range"][1],
-									1.0)
-							new_prop.set_range(
-									1,
-									property["value"])
-					
-					TreeItem.CELL_MODE_CHECK:
-						new_prop.set_text(1, property["text"])
-						new_prop.set_checked(
-							1,
-							property["value"] if property.has("value") else false)
-		
-		new_bod.set_metadata(
-				0,
-				{
-					"index": idx,
-					"tag": bod_name["tag"],
-					"include_standalone": bod_name["include_standalone"],
-					"exclude_values": bod_name["exclude_values"] if bod_name.has("exclude_values") else []})
 
 
 func add_body_types(to: OptionButton, select: int = 0) -> void:
@@ -4596,7 +3318,7 @@ func id_to_tags(type: int, ids: Array[String], variant: String = "", suffix: boo
 	var tags: Array[String] = []
 	
 	match type:
-		1:
+		1: # Colors?
 			const exceptions: Dictionary = {
 				"yellow hair": "blonde hair"}
 			const coloring_exceptions: Dictionary = {}

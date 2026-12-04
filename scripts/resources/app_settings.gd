@@ -37,8 +37,8 @@ const SETTINGS_PATH: String = "user://tagit_settings.tres"
 @export var suggestion_relevancy: int = 45
 @export var search_tags_on_esix: bool = false
 @export var news_shown: Array[int] = [0,0,0]
-@export var projects_version: int = DataManager.PROJECTS_VERSION
-@export var templates_version: int = DataManager.TEMPLATES_VERSION
+@export var projects_version: int = 1
+@export var templates_version: int = 1
 @export var custom_sorting: Array[Dictionary] = []
 @export var backup_frequency: int = 5: # Time in minutes.
 	set(b):
@@ -55,7 +55,12 @@ static func get_settings() -> AppSettingsRes:
 		var res_preload: Resource = load(SETTINGS_PATH)
 		if res_preload is AppSettingsRes:
 			return res_preload
-	return AppSettingsRes.new()
+	
+	var new_settings := AppSettingsRes.new()
+	new_settings.projects_version = DataManager.PROJECTS_VERSION
+	new_settings.templates_version = DataManager.TEMPLATES_VERSION
+	
+	return new_settings
 
 
 func has_valid_hydrus_login() -> bool:

@@ -80,7 +80,6 @@ func on_alias_searched(search_text: String) -> void:
 				if tag.ends_with(clean_text):
 					id_array.append(SingletonManager.TagIt.loaded_tags[tag])
 			results = SingletonManager.TagIt.search_aliases(id_array)	
-			#results_keys = results.keys()
 		2: # Begins with
 			var id_array: Array[int] = []
 			for tag in SingletonManager.TagIt.loaded_tags:
@@ -97,9 +96,7 @@ func on_alias_searched(search_text: String) -> void:
 	for consequent in results:
 		for antecedent in results[consequent]:
 			alias_results.append({"antecedent": antecedent, "consequent": consequent})
-			
 	
-	#results_keys = Array(results.keys(), TYPE_STRING, &"", null)
 	var slice := alias_results.slice(0, SingletonManager.TagIt.settings.results_per_search)
 	
 	page_spin_box.max_value = maxf(1, ceilf(alias_results.size() / float(SingletonManager.TagIt.settings.results_per_search)))

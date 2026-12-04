@@ -168,7 +168,7 @@ func _on_submenu_index_pressed(index: int) -> void:
 			get_selected_tags())
 	else:
 		move_tags_to_list_pressed.emit(
-				main_tagger_popup.get_item_metadata(index),
+				alt_list_submenu.get_item_metadata(index),
 				get_selected_tags())
 
 

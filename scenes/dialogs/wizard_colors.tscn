@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dkl7n8gcv4yvo"]
+
+[ext_resource type="Script" uid="uid://hcrhqx4jqx8w" path="res://scenes/dialogs/color_checkboxes.gd" id="1_nob8d"]
+[ext_resource type="StyleBox" uid="uid://cyu21ednfrvwc" path="res://style/wizard_color_stylebox.tres" id="2_3lqlo"]
+[ext_resource type="Script" uid="uid://bkni0cy4g4ros" path="res://addons/SmoothScroll/SmoothScrollContainer.gd" id="2_ywvlh"]
+[ext_resource type="Script" uid="uid://blldin7cp8c8m" path="res://addons/SmoothScroll/scroll_damper/expo_scroll_damper.gd" id="3_3lqlo"]
+
+[sub_resource type="Resource" id="Resource_cyfxd"]
+script = ExtResource("3_3lqlo")
+
+[sub_resource type="Resource" id="Resource_xufwx"]
+script = ExtResource("3_3lqlo")
+
+[node name="WizardCheckboxes" type="Control" unique_id=141186906]
+layout_mode = 3
+anchor_right = 0.1484375
+anchor_bottom = 0.2638889
+script = ExtResource("1_nob8d")
+metadata/_edit_use_anchors_ = true
+
+[node name="MainPanel" type="PanelContainer" parent="." unique_id=735070511]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("2_3lqlo")
+metadata/_edit_group_ = true
+
+[node name="SmoothScrollContainer" type="ScrollContainer" parent="MainPanel" unique_id=2124236473]
+layout_mode = 2
+horizontal_scroll_mode = 0
+script = ExtResource("2_ywvlh")
+speed = 400.0
+wheel_scroll_damper = SubResource("Resource_cyfxd")
+dragging_scroll_damper = SubResource("Resource_xufwx")
+drag_with_mouse = false
+drag_with_touch = false
+allow_horizontal_scroll = false
+allow_overdragging = false
+
+[node name="MainContainer" type="VBoxContainer" parent="MainPanel/SmoothScrollContainer" unique_id=901927764]
+layout_mode = 2
+size_flags_horizontal = 3

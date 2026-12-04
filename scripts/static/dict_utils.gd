@@ -119,3 +119,10 @@ static func set_nested_value(on: Dictionary, keys: Array, value: Variant, create
 ## Costructor for a dictionary with default parameters set.
 static func create_typed(key_type: int, value_type: int, base: Dictionary = {}, key_class_name: StringName = &"", key_script: Variant = null, value_class_name: StringName = &"", value_script: Variant = null) -> Dictionary:
 	return Dictionary(base, key_type, key_class_name, key_script, value_type, value_class_name, value_script)
+
+
+static func get_string_value(on: Dictionary, key: Variant, fallback: String = "") -> String:
+	var data: Variant = on.get(key, fallback)
+	if typeof(data) == TYPE_STRING:
+		return data
+	return fallback

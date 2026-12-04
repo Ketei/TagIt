@@ -11,14 +11,25 @@ const FIX_STR: String = "[font_size=20][b][color=SKY_BLUE]Fixes[/color][/b][/fon
 @onready var changes_rt_label: RichTextLabel = $MainCenter/MainPanel/MainContainer/InfoContainer/ChangesRTLabel
 
 
-const adds: Array[String] = []
+const adds: Array[String] = [
+	"Improved how tags are handled internally. Improving startup load speed on large databases 🐻",
+	"Added a new wizard setting option that'll let you customize character properties",
+	"Added a skip button on the new alt creation screen in case you only need one extra list",
+	"Added a small feedback on using shortcuts to control the tagger (Alt+c, Ctrl+i, etc.)"
+]
 const fixes: Array[String] = [
+	"Fixed opening a project while current is unsaved causing an error",
+	"Fixed loading a template not adding suggestions for the tags",
+	"Fixed suggestions of each alt not saving properly",
+	"Fixed custom sorting not reopening after the first time and blocking input.",
+	"Fixed alt lists not being removed from the menu on new list",
 	"Fixed 'Save As' not creating a different save of a project.",
 	"Fixed wiki thumbnail images not working correctly.",
 	"Fixed erasing tags not working correctly.",
 	"Fixed changing lists after deleting a tag causing a crash",
 	"Corrected the page count on the tags window showing a float instead of an integer",
-	"Fixed prefixes not working correctly."]
+	"Fixed prefixes not working correctly.",
+	"Fixed wizard image viewer zoom/drag not working."]
 
 
 func _ready() -> void:

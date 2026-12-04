@@ -7,7 +7,7 @@ var current_selected: TreeItem = null:
 	set(new_current):
 		current_selected = new_current
 		var unblocked: bool = current_selected != null
-		body_texture_tree.get_root().collapsed = not unblocked
+		body_properties_window.menu_enabled = unblocked
 		clothing_tree.get_root().collapsed = not unblocked
 		traits_tree.get_root().collapsed = not unblocked
 		species_ln_edt.editable = unblocked
@@ -30,13 +30,14 @@ var color_node: TreeItem = null
 @onready var lore_age_opt_btn: OptionButton = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/AgeContainer/LoreContainer/LoreAgeOptBtn
 @onready var body_opt_btn: OptionButton = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/BodyMainContainer/BodyContainer/BodyOptBtn
 
-@onready var body_texture_tree: Tree = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/ColorsContainer/BodyTextureTree
 @onready var clothing_tree: Tree = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB/ClothingContainer/ClothingTree
 @onready var traits_tree: Tree = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB/TraitsContainer/TraitsTree
 
 @onready var new_character_button: Button = $MainPanel/MainContainer/CharactersContainer/HeaderContainer/NewCharacterButton
 @onready var wizard_checkboxes: Control = $WizardCheckboxes
 @onready var character_opt_menu: MenuButton = $MainPanel/MainContainer/CharactersContainer/HeaderContainer/CharacterOptMenu
+
+@onready var body_properties_window: WizardBodyPropertiesGUI = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/ColorsContainer/MainWindow
 
 
 func _init() -> void:
@@ -49,12 +50,12 @@ func _ready() -> void:
 	character_tree.create_item()
 	traits_tree.create_item()
 	clothing_tree.create_item()
-	body_texture_tree.create_item()
+	#body_texture_tree.create_item()
 	
 	clothing_tree.set_column_title(0, "Apparel Item")
 	traits_tree.set_column_title(0, "Visible Body Trait")
-	body_texture_tree.set_column_title(0, "Body Part")
-	body_texture_tree.set_column_title(1, "Property")
+	#body_texture_tree.set_column_title(0, "Body Part")
+	#body_texture_tree.set_column_title(1, "Property")
 	
 	data_store = TagItStorage.get_storage()
 	
@@ -94,7 +95,6 @@ func _ready() -> void:
 						lore_idx,
 						TagItWizard.GENDERS[gender]["tooltip"])
 	
-	
 	idx = 0
 	lore_age_opt_btn.add_item("N/A", 0)
 	lore_age_opt_btn.set_item_metadata(0, "")
@@ -130,138 +130,6 @@ func _ready() -> void:
 		if body_trait.has("tooltip") and not body_trait["tooltip"].is_empty():
 			new_trait.set_tooltip_text(0, body_trait["tooltip"])
 	
-	idx = -1
-	for bod_name:Dictionary in TagItWizard.BODY_TYPES:
-		idx += 1
-		var new_bod: TreeItem = body_texture_tree.get_root().create_child()
-		new_bod.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-		
-		new_bod.disable_folding = true
-		
-		new_bod.set_text(0, bod_name["name"])
-		
-		new_bod.set_editable(0, true)
-		new_bod.set_selectable(1, false)
-		
-		if bod_name.has("tooltip") and not bod_name["tooltip"].is_empty():
-			new_bod.set_tooltip_text(0, bod_name["tooltip"])
-		
-		if not bod_name.has("use_colors") or bod_name["use_colors"]:
-			var color_child: TreeItem = new_bod.create_child()
-			color_child.set_cell_mode(0, TreeItem.CELL_MODE_STRING)
-			color_child.set_cell_mode(1, TreeItem.CELL_MODE_STRING)
-			color_child.set_text(0, "Colors")
-			color_child.set_text(1, "0 Colors Selected")
-			color_child.add_button(
-					1,
-					preload("res://icons/color_dropper.png"),
-					1,
-					false,
-					"Pick Colors")
-			color_child.set_metadata(0, {"index": -1})
-			color_child.set_metadata(1, {"selected_ids": Array([], TYPE_STRING, &"", null), "format": bod_name["tag"]})
-		
-		if bod_name.has("use_checkboxes") and not bod_name["use_checkboxes"].is_empty():
-			for check_id in bod_name["use_checkboxes"]:
-				var check_text: String = ""
-				match check_id:
-					2:
-						check_text = "patterns"
-					3:
-						check_text = "marks"
-					4:
-						check_text = "tattoos"
-					5:
-						check_text = "horns"
-					6:
-						check_text = "spikes"
-					7:
-						check_text = "ridges"
-					8:
-						check_text = "teeth traits"
-					9:
-						check_text = "tongue traits"
-					10:
-						check_text = "pattern locations"
-					11:
-						check_text = "nipple traits"
-					12:
-						check_text = "areola traits"
-					13:
-						check_text = "frill locations"
-					14:
-						check_text = "penis textures"
-					15:
-						check_text = "penis traits"
-					16:
-						check_text = "anus traits"
-					17:
-						check_text = "claw locations"
-					18:
-						check_text = "thigh traits"
-				var pattern_child: TreeItem = new_bod.create_child()
-				pattern_child.set_cell_mode(0, TreeItem.CELL_MODE_STRING)
-				pattern_child.set_cell_mode(1, TreeItem.CELL_MODE_STRING)
-				pattern_child.set_text(0, Strings.capitalize(check_text))
-				pattern_child.set_text(1, "0 " + check_text + " Selected")
-				pattern_child.add_button(
-						1,
-						preload("res://icons/item_list.png"),
-						check_id,
-						false,
-						"Pick " + check_text)
-				pattern_child.set_metadata(0, {"index": check_id * -1})
-				pattern_child.set_metadata(1, {"selected_ids": Array([], TYPE_STRING, &"", null)})
-		
-		var prop_idx: int = -1
-		if bod_name.has("properties"):
-			for property in bod_name["properties"]:
-				prop_idx += 1
-				var new_prop: TreeItem = new_bod.create_child()
-				new_prop.set_cell_mode(0, TreeItem.CELL_MODE_STRING)
-				new_prop.set_cell_mode(1, property["mode"])
-				
-				new_prop.set_editable(1, true)
-				
-				new_prop.set_text(0, property["name"])
-				new_prop.set_metadata(0, {"index": prop_idx, "id": property["id"]})
-				
-				if property.has("tooltip"):
-					var tips: int = property["tooltip"].size()
-					if 2 <= tips and not property["tooltip"][1].is_empty():
-						new_prop.set_tooltip_text(1, property["tooltip"][1])
-					if 1 <= tips and not property["tooltip"][0].is_empty():
-						new_prop.set_tooltip_text(0, property["tooltip"][0])
-				
-				match clampi(property["mode"], 0, 4) as TreeItem.TreeCellMode:
-					TreeItem.CELL_MODE_RANGE:
-						if property.has("text") and not property["text"].is_empty():
-							new_prop.set_text(1, property["text"])
-							new_prop.set_range(
-									1,
-									property["value"] if property.has("value") else 0)
-						else:
-							new_prop.set_range_config(
-									1,
-									property["range"][0],
-									property["range"][1],
-									1.0)
-							new_prop.set_range(
-									1,
-									property["value"])
-					
-					TreeItem.CELL_MODE_CHECK:
-						new_prop.set_text(1, property["text"])
-						new_prop.set_checked(
-							1,
-							property["value"] if property.has("value") else false)
-		
-		new_bod.set_metadata(
-				0,
-				{
-					"index": idx,
-					"tag": bod_name["tag"]})
-	
 	for wear_item in TagItWizard.CLOTHING:
 		var clothing_part: TreeItem = clothing_tree.get_root().create_child()
 		clothing_part.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
@@ -287,7 +155,6 @@ func _ready() -> void:
 	age_opt_btn.select(4)
 	lore_age_opt_btn.select(0)
 	
-	body_texture_tree.get_root().collapsed = true
 	clothing_tree.get_root().collapsed = true
 	traits_tree.get_root().collapsed = true
 	
@@ -299,11 +166,11 @@ func _ready() -> void:
 	age_opt_btn.item_selected.connect(_on_something_changed)
 	lore_age_opt_btn.item_selected.connect(_on_something_changed)
 	species_ln_edt.text_changed.connect(_on_something_changed)
-	body_texture_tree.item_edited.connect(_on_something_changed)
-	body_texture_tree.item_edited.connect(_on_body_setting_edited)
+	#body_texture_tree.item_edited.connect(_on_something_changed)
+	#body_texture_tree.item_edited.connect(_on_body_setting_edited)
 	traits_tree.item_edited.connect(_on_something_changed)
 	
-	body_texture_tree.button_clicked.connect(_on_property_button_clicked)
+	#body_texture_tree.button_clicked.connect(_on_property_button_clicked)
 	wizard_checkboxes.data_selected.connect(_on_data_changed.bind(true))
 	wizard_checkboxes.data_deselected.connect(_on_data_changed.bind(false))
 	
@@ -383,14 +250,6 @@ func input(event: InputEvent) -> void:
 				current_selected = null
 			something_changed.emit()
 			get_viewport().set_input_as_handled()
-
-
-func _on_body_setting_edited() -> void:
-	var edited: TreeItem = body_texture_tree.get_edited()
-	if edited.get_parent() != body_texture_tree.get_root():
-		return
-	edited.disable_folding = not edited.is_checked(0)
-	edited.collapsed = edited.disable_folding
 
 
 func _on_something_changed(_arg: Variant = null) -> void:
@@ -633,98 +492,111 @@ func age_to_latest(age: int, lore: bool = false) -> String:
 
 
 func _on_import_characters_finished(path: String, dialog: FileDialog, success: bool) -> void:
+	dialog.queue_free()
+	
 	if not success:
-		dialog.queue_free()
 		return
 	
-	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
-	
-	if file != null:
-		var json_result = JSON.parse_string(file.get_as_text())
-		file.close()
-		if json_result != null:
-			if typeof(json_result) == TYPE_DICTIONARY:
-				const NUM_TYPES: Array = [TYPE_INT, TYPE_FLOAT]
-				for character_id in json_result:
-					if typeof(character_id) != TYPE_STRING or typeof(json_result[character_id]) != TYPE_DICTIONARY or data_store.has_character(character_id):
-						continue
-					var data: Dictionary = json_result[character_id]
-					var character := TagItStorage.WizardCharacter.new()
-					character.character_tag = character_id
-					if data.has("body_type"):
-						if typeof(data["body_type"]) == TYPE_STRING:
-							select_body(data["body"])
-						elif typeof(data["body_type"]) in NUM_TYPES:
-							select_body(body_to_latest(data["body_type"]))
-					if data.has("species") and typeof(data["species"]) == TYPE_STRING:
-						character.species = data["species"]
-					if data.has("gender"):
-						if typeof(data["gender"]) == TYPE_STRING:
-							select_gender(data["gender"])
-						elif typeof(data["gender"]) in NUM_TYPES:
-							select_gender(
-									gender_to_latest(data["gender"], data["_version"]))
-					if data.has("gender_lore"):
-						if typeof(data["gender_lore"]) == TYPE_STRING:
-							select_gender(data["gender"])
-						elif typeof(data["gender_lore"]) in NUM_TYPES:
-							select_gender(
-									gender_to_latest(data["gender_lore"], data["_version"]))
-					if data.has("age"):
-						if typeof(data["age"]) == TYPE_STRING:
-							select_age(data["age"])
-						elif typeof(data["age"]) in NUM_TYPES:
-							select_age(age_to_latest(data["age"]))
-					if data.has("age_lore"):
-						if typeof(data["age_lore"]) == TYPE_STRING:
-							select_age_lore(data["age_lore"])
-						elif typeof(data["age_lore"]) in NUM_TYPES:
-							select_age_lore(age_to_latest(data["age_lore"], true))
-					if data.has("apparel") and typeof(data["apparel"]) == TYPE_DICTIONARY:
-						if data["_version"] == CHAR_CURRENT_VERSION:
-							character.set_apparel(data["apparel"])
-						else:
-							character.set_apparel(
-									clothing_to_latest(
-											data["apparel"],
-											data["_version"]))
-					if data.has("traits") and typeof(data["traits"]) == TYPE_DICTIONARY:
-						if data["_version"] == CHAR_CURRENT_VERSION:
-							character.set_traits(data["traits"])
-						else:
-							character.set_traits(
-									traits_to_latest(
-											data["traits"],
-											data["_version"]))
-					if data.has("properties") and typeof(data["properties"]) == TYPE_DICTIONARY:
-						character.set_properties(data["properties"])
-					
-					var idx: int = data_store.set_character(character)
-					add_character(character_id, idx)
-				
-				var finished_dialog := preload("res://scenes/dialogs/message_accept_dialog.gd").new()
-				finished_dialog.title = "Success!"
-				finished_dialog.message = "Characters Imported"
-				add_child(finished_dialog)
-				finished_dialog.show()
-				await finished_dialog.dialog_finished
-				finished_dialog.queue_free()
-				if not json_result.is_empty():
-					something_changed.emit()
-			else:
-				SingletonManager.TagIt.log_message(
-				"[TOOLS/WzCh] Wrong JSON formatting of file: " + path,
-				DataManager.LogLevel.ERROR)
-		else:
-			SingletonManager.TagIt.log_message(
-				"[TOOLS/WzCh] There was an error while parsing the file at: " + path,
-				DataManager.LogLevel.ERROR)
-	else:
+	var file_string: String = FileAccess.get_file_as_string(path)
+	if file_string.is_empty():
 		SingletonManager.TagIt.log_message(
 				"[TOOLS/WzCh] There was an error while loading the file at: " + path,
 				DataManager.LogLevel.ERROR)
+		return
 	
-	dialog.queue_free()
+	var json_result: Variant = JSON.parse_string(file_string)
+	
+	if json_result == null:
+		SingletonManager.TagIt.log_message(
+			"[TOOLS/WzCh] There was an error while parsing the file at: " + path,
+			DataManager.LogLevel.ERROR)
+		return
+	if typeof(json_result) != TYPE_DICTIONARY:
+		SingletonManager.TagIt.log_message(
+				"[TOOLS/WzCh] Wrong JSON formatting of file: " + path,
+				DataManager.LogLevel.ERROR)
+		return
+	
+	for character_id in json_result:
+		if typeof(character_id) != TYPE_STRING or typeof(json_result[character_id]) != TYPE_DICTIONARY or data_store.has_character(character_id):
+			continue
+		var data: Dictionary = json_result[character_id]
+		var character := TagItStorage.WizardCharacter.new()
+		character.character_tag = character_id
+		
+		if data.has("body_type"):
+			var bod_type: int = typeof(data["body_type"])
+			if bod_type == TYPE_STRING:
+				select_body(data["body"])
+			elif bod_type == TYPE_INT or bod_type == TYPE_FLOAT:
+				select_body(body_to_latest(data["body_type"]))
+		
+		if data.has("species") and typeof(data["species"]) == TYPE_STRING:
+			character.species = data["species"]
+		
+		if data.has("gender"):
+			var g_type: int = typeof(data["gender"])
+			if g_type == TYPE_STRING:
+				select_gender(data["gender"])
+			elif g_type == TYPE_INT or g_type == TYPE_FLOAT:
+				select_gender(
+						gender_to_latest(data["gender"], data["_version"]))
+		
+		if data.has("gender_lore"):
+			var lore_type: int = typeof(data["gender_lore"])
+			if lore_type == TYPE_STRING:
+				select_gender(data["gender"])
+			elif lore_type == TYPE_INT or lore_type == TYPE_FLOAT:
+				select_gender(
+						gender_to_latest(data["gender_lore"], data["_version"]))
+		
+		if data.has("age"):
+			var age_type: int = typeof(data["age"])
+			if age_type == TYPE_STRING:
+				select_age(data["age"])
+			elif age_type == TYPE_INT or age_type == TYPE_FLOAT:
+				select_age(age_to_latest(data["age"]))
+		
+		if data.has("age_lore"):
+			var g_lore: int = typeof(data["age_lore"])
+			if g_lore == TYPE_STRING:
+				select_age_lore(data["age_lore"])
+			elif g_lore == TYPE_INT or g_lore == TYPE_FLOAT:
+				select_age_lore(age_to_latest(data["age_lore"], true))
+		
+		if data.has("apparel") and typeof(data["apparel"]) == TYPE_DICTIONARY:
+			if data["_version"] == CHAR_CURRENT_VERSION:
+				character.set_apparel(data["apparel"])
+			else:
+				character.set_apparel(
+						clothing_to_latest(
+								data["apparel"],
+								data["_version"]))
+		
+		if data.has("traits") and typeof(data["traits"]) == TYPE_DICTIONARY:
+			if data["_version"] == CHAR_CURRENT_VERSION:
+				character.set_traits(data["traits"])
+			else:
+				character.set_traits(
+						traits_to_latest(
+								data["traits"],
+								data["_version"]))
+		
+		if data.has("properties") and typeof(data["properties"]) == TYPE_DICTIONARY:
+			character.set_properties(data["properties"])
+		
+		var idx: int = data_store.set_character(character)
+		add_character(character_id, idx)
+	
+	var finished_dialog := preload("res://scenes/dialogs/message_accept_dialog.gd").new()
+	finished_dialog.title = "Success!"
+	finished_dialog.message = "Characters Imported"
+	add_child(finished_dialog)
+	finished_dialog.show()
+	await finished_dialog.dialog_finished
+	finished_dialog.queue_free()
+	if not json_result.is_empty():
+		something_changed.emit()
 
 
 func clear_clothing() -> void:
@@ -739,69 +611,7 @@ func clear_traits() -> void:
 
 
 func clear_body_settings() -> void:
-	for setting in body_texture_tree.get_root().get_children():
-		setting.set_checked(0, false)
-		for property in setting.get_children():
-			if property.get_metadata(0)["index"] < 0:
-				var type: String = ""
-				match absi(property.get_metadata(0)["index"]):
-					1:
-						type = "colors"
-					2:
-						type = "patterns"
-					3:
-						type = "marks"
-					4:
-						type = "tattoos"
-					5:
-						type = "horns"
-					6:
-						type = "spikes"
-					7:
-						type = "ridges"
-					8:
-						type = "teeth traits"
-					9:
-						type = "tongue traits"
-					10:
-						type = "locations"
-					11:
-						type = "nipple traits"
-					12:
-						type = "areola traits"
-					13:
-						type = "frill locations"
-					14:
-						type = "penis textures"
-					15:
-						type = "penis traits"
-					16:
-						type = "anus traits"
-					17:
-						type = "claw locations"
-					18:
-						type = "thigh traits"
-				property.get_metadata(1)["selected_ids"].clear()
-				property.set_text(1, "0 " + type + " selected")
-			else:
-				match property.get_cell_mode(1):
-					TreeItem.CELL_MODE_CHECK:
-						if TagItWizard.BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]].has("value"):
-							property.set_checked(
-							1,
-							TagItWizard.BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]]["value"])
-						else:
-							property.set_checked(1, false)
-						
-					TreeItem.CELL_MODE_RANGE:
-						if TagItWizard.BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]].has("value"):
-							property.set_range(
-								1,
-								TagItWizard.BODY_TYPES[setting.get_metadata(0)["index"]]["properties"][property.get_metadata(0)["index"]]["value"])
-						else:
-							property.set_range(1, 0)
-		setting.collapsed = true
-		setting.disable_folding = true
+	body_properties_window.clear()
 
 
 func clear_fields() -> void:
@@ -848,42 +658,7 @@ func load_character(character_tag: String) -> void:
 	
 	clear_body_settings()
 	
-	for target in body_texture_tree.get_root().get_children():
-		var id: String = target.get_metadata(0)["tag"]
-		if not data.properties.has(id):
-			target.set_checked(0, false)
-			target.disable_folding = true
-			continue
-		
-		var prop_data: Dictionary = data.properties[id]
-		var use_b: bool = prop_data.get("use", false)
-		target.set_checked(0, use_b)
-		target.disable_folding = not use_b
-		if not use_b:
-			continue
-		
-		for prop_item in target.get_children():
-			if prop_item.get_metadata(0)["index"] < 0:
-				for prop_dict in prop_data["properties"]:
-					if prop_item.get_metadata(0)["index"] == prop_dict["index"]:
-						var items: Array[String] = prop_dict["value"]
-						prop_item.set_text(1, str(items.size(), " item " if items.size() == 1 else " items ", "selected"))
-						prop_item.get_metadata(1)["selected_ids"].clear()
-						prop_item.get_metadata(1)["selected_ids"].assign(items)
-						break
-			else:
-				var prop_id: String = prop_item.get_metadata(0)["id"]
-				for prop_dict in prop_data["properties"]:
-					if prop_dict["index"] < 0:
-						continue
-					if prop_dict["id"] == prop_id:
-						if prop_dict["mode"] == prop_item.get_cell_mode(1):
-							match clampi(prop_dict["mode"], 0, 4) as TreeItem.TreeCellMode:
-								TreeItem.CELL_MODE_RANGE:
-									prop_item.set_range(1, prop_dict["value"])
-								TreeItem.CELL_MODE_CHECK:
-									prop_item.set_checked(1, prop_dict["value"])
-							break
+	body_properties_window.set_state(data.properties)
 	
 	for trait_enabled in traits_tree.get_root().get_children():
 		var use_trait: bool = data.traits.get(trait_enabled.get_metadata(0), false)
@@ -933,40 +708,7 @@ func get_names() -> PackedStringArray:
 
 
 func save_character():
-	var properties: Dictionary[String, Dictionary] = {}
-	
-	for prop in body_texture_tree.get_root().get_children():
-		var checked: bool = prop.is_checked(0)
-		if not checked:
-			continue
-		
-		var setting: Dictionary = {
-			"use": checked,
-			"index": prop.get_metadata(0)["index"],
-			"properties": Array([], TYPE_DICTIONARY, &"", null)}
-		
-		for property_item in prop.get_children():
-			var idx: int = property_item.get_metadata(0)["index"]
-			var property: Dictionary = {
-				"mode": property_item.get_cell_mode(1),
-				"index": idx}
-			
-			if 0 <= idx:
-				property["id"] = property_item.get_metadata(0)["id"]
-			
-				match property_item.get_cell_mode(1):
-					TreeItem.CELL_MODE_RANGE:
-						property["value"] = property_item.get_range(1)
-					TreeItem.CELL_MODE_CHECK:
-						property["value"] = property_item.is_checked(1)
-			else:
-				property["value"] = property_item.get_metadata(1)["selected_ids"].duplicate()
-				
-				if idx == -1:
-					property["format"] = property_item.get_metadata(1)["format"]
-			setting["properties"].append(property)
-		
-		properties[prop.get_metadata(0)["tag"]] = setting
+	var properties: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
 	var used_clothings: Dictionary[String, Dictionary] = {}
 	

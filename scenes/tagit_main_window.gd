@@ -146,7 +146,6 @@ var splash_node: Control
 
 func _ready() -> void:
 	TagIt = SingletonManager.TagIt
-	
 	var window := get_window()
 	window.title = "TagIt - New Project"
 	window.min_size = Vector2i(1280, 720)
@@ -225,6 +224,7 @@ func _ready() -> void:
 	menu_button.get_popup().id_pressed.connect(on_menu_button_id_selected)
 	help_button.get_popup().id_pressed.connect(on_help_id_pressed)
 	tagger_container.list_changed.connect(_list_changed)
+	tagger_container.create_single_alt_pressed.connect(_prompt_alt_list)
 	tagger_container.search_in_wiki_pressed.connect(_on_search_in_wiki_pressed)
 	# --- Edit Tag ---
 	all_tags_search_ln_edt.text_submitted.connect(on_search_text_submitted)
@@ -634,30 +634,34 @@ func _on_create_alt_list_pressed() -> void:
 		await tagger_container.launch_alt_wizard()
 		new_alt_list_btn.disabled = false
 	else:
-		var line_confirm: = preload("res://scenes/dialogs/line_confirmation_dialog.gd").new()
-		line_confirm.line_placeholder_text = "List ID"
-		line_confirm.use_blacklist = true
-		line_confirm.error_line_blacklist_word_msg = "ID already used"
-		line_confirm.exclusive = true
-		line_confirm.allow_empty = false
-		
-		for list_id in tagger_container.lists:
-			line_confirm.text_blacklist.append(list_id)
-		
-		add_child(line_confirm)
-		line_confirm.popup_centered()
-		line_confirm.grab_text_focus()
-		
-		new_alt_list_btn.disabled = true
-		var result: Array = await line_confirm.dialog_finished
-		line_confirm.queue_free()
-		new_alt_list_btn.disabled = false
-		if not result[0]:
-			return
-		
-		var id: String = result[1]
-		if tagger_container.create_tag_list_with_undo(id):
-			tagger_container.load_tag_list(id)
+		_prompt_alt_list()
+
+
+func _prompt_alt_list(switch_on_create: bool = true) -> void:
+	var line_confirm: = preload("res://scenes/dialogs/line_confirmation_dialog.gd").new()
+	line_confirm.line_placeholder_text = "List ID"
+	line_confirm.use_blacklist = true
+	line_confirm.error_line_blacklist_word_msg = "ID already used"
+	line_confirm.exclusive = true
+	line_confirm.allow_empty = false
+	
+	for list_id in tagger_container.lists:
+		line_confirm.text_blacklist.append(list_id)
+	
+	add_child(line_confirm)
+	line_confirm.popup_centered()
+	line_confirm.grab_text_focus()
+	
+	new_alt_list_btn.disabled = true
+	var result: Array = await line_confirm.dialog_finished
+	line_confirm.queue_free()
+	new_alt_list_btn.disabled = false
+	if not result[0]:
+		return
+	
+	var id: String = result[1]
+	if tagger_container.create_tag_list_with_undo(id):
+		tagger_container.load_tag_list(id, switch_on_create)
 
 
 func instantiate_save_selector(as_copy: bool = false) -> void:
@@ -707,6 +711,53 @@ func instantiate_save_selector(as_copy: bool = false) -> void:
 
 
 func instance_project_loader_selector() -> void:
+	if _save_required:
+		backup_timer.paused = true
+		var save_confirmation := preload("res://scenes/dialogs/unsaved_confirmation_dialog.gd").new()
+		add_child(save_confirmation)
+		save_confirmation.show()
+		var save_result: int = await save_confirmation.dialog_finished
+		if save_result == 0: # Save selected. Show Saving and wait for dialog
+			if not loaded_project._uuid.is_empty():
+				save_current_project()
+			else:
+				var texture: Texture2D = tagger_container.get_project_thumbnail_image()
+				var table: ProjectSaveOverlay = PROJECT_SAVE.instantiate()
+				selector = table
+				add_child(table)
+				await table.open(
+					current_title,
+					current_description,
+					texture)
+				
+				var saver_result: Array = await table.project_finished
+				await table.close(saver_result[0], false)
+				
+				table.queue_free()
+				backup_timer.paused = false
+				_saving = false
+				selector = null
+				if not saver_result[0]:
+					return
+				
+				var new_title: String = saver_result[1]
+				var new_description: String = saver_result[2]
+				
+				loaded_project.title = new_title
+				loaded_project.description = new_description
+				
+				if current_project_uuid.is_empty():
+					loaded_project._uuid = UUID.generate_new()
+					project_index.create_from_project(loaded_project)
+					project_index.save()
+				
+				if TagIt.verbose:
+					TagIt.log_silent(
+							"[TagIt] Saving project with UUID: " + current_project_uuid,
+							DataManager.LogLevel.INFO)
+				
+				save_current_project()
+	
 	get_viewport().gui_release_focus()
 	var card_table: CardDeckTable = CARD_DECK.instantiate()
 	selector = card_table
@@ -1057,60 +1108,27 @@ func create_tag(tag_name: String) -> void:
 
 
 func on_search_text_submitted(search: String) -> void:
-	var clean_search: String = search.strip_edges().to_lower()
+	var clean_search: String = search.strip_edges()
 	all_tags_tree.clear_tags()
 	if clean_search.is_empty():
 		tag_search_container.set_search_results(Array([], TYPE_INT, &"", null))
 		return
 	
-	var search_mode: int = 0
+	var search_mode: int = TagIt.SearchMode.EXACT
 	
 	if clean_search == DataManager.SEARCH_WILDCARD:
-		search_mode = -1
+		search_mode = TagIt.SearchMode.WILDCARD
 	else:
 		if clean_search.begins_with(DataManager.SEARCH_WILDCARD):
 			search_mode += 1
 			clean_search = clean_search.trim_prefix(DataManager.SEARCH_WILDCARD)
-		
+	
 		if clean_search.ends_with(DataManager.SEARCH_WILDCARD):
 			search_mode += 2
 			clean_search = clean_search.trim_suffix(DataManager.SEARCH_WILDCARD)
 	
-	match search_mode:
-		-1:# Show all
-			tag_search_container.set_search_results(TagIt.get_all_tag_ids(true))
-		0: # Exact
-			if TagIt.has_tag(clean_search) and TagIt.has_data(TagIt.get_tag_id(clean_search)):
-				tag_search_container.set_search_results(
-						Array(
-								[TagIt.get_tag_id(clean_search)],
-								TYPE_INT,
-								&"",
-								null))
-		1: # Ends with
-			var id_array: Array[int] = []
-			var tags := TagIt.get_tags(
-					TagIt.get_all_tag_ids(true))
-			for tag in tags:
-				if TagIt.get_tag_name(tag).ends_with(clean_search):
-					id_array.append(tag)
-			tag_search_container.set_search_results(id_array)
-		2: # Begins with
-			var id_array: Array[int] = []
-			var tags := TagIt.get_tags(
-					TagIt.get_all_tag_ids(true))
-			for tag in tags:
-				if tags[tag]["name"].begins_with(clean_search):
-					id_array.append(tag)
-			tag_search_container.set_search_results(id_array)
-		3: # Contains
-			var id_array: Array[int] = []
-			var tags := TagIt.get_tags(
-					TagIt.get_all_tag_ids(true))
-			for tag in tags:
-				if tags[tag]["name"].contains(clean_search):
-					id_array.append(tag)
-			tag_search_container.set_search_results(id_array)
+	var results: Array[int] = TagIt.search_tag_ids(clean_search, search_mode, true)
+	tag_search_container.set_search_results(results)
 
 
 func append_search(tag_name: String, tag_id: int = 0) -> void:

@@ -44,6 +44,7 @@
 [ext_resource type="Texture2D" uid="uid://dmjor0d4lqveu" path="res://icons/reset_icon.svg" id="38_smrib"]
 [ext_resource type="Texture2D" uid="uid://b4jcjpflhaxo1" path="res://icons/minimize_icon.svg" id="39_7v64x"]
 [ext_resource type="Texture2D" uid="uid://dlitnslc8nppw" path="res://icons/apply_character.svg" id="39_askru"]
+[ext_resource type="PackedScene" uid="uid://du15k7chi6byq" path="res://scenes/wizard_body_window.tscn" id="39_xuck1"]
 [ext_resource type="Script" uid="uid://cld20x47c5dxs" path="res://addons/tnowe_extra_controls/elements/scroll_zoom_view.gd" id="40_t16j0"]
 [ext_resource type="Texture2D" uid="uid://c5jnim6mqdp43" path="res://icons/save_icon.svg" id="42_bcfe3"]
 [ext_resource type="Script" uid="uid://ber5st7u7dtpo" path="res://scenes/gif_player.gd" id="44_4igfs"]
@@ -1278,7 +1279,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "If the character's age is DIFFERENT
 from the one it appears to be."
-focus_next = NodePath("../../../../BodyTextureTree")
+focus_next = NodePath("../../../../MainWindow")
 focus_previous = NodePath("../../AgeContainer/AgeOptBtn")
 mouse_filter = 1
 disabled = true
@@ -1289,24 +1290,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_constants/separation = 8
 
-[node name="BodyTextureTree" type="Tree" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField" unique_id=256228872]
-custom_minimum_size = Vector2(0, 260)
+[node name="MainWindow" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField" unique_id=1573871446 instance=ExtResource("39_xuck1")]
 layout_mode = 2
-size_flags_vertical = 3
-focus_next = NodePath("../../../Others/ClothingTree")
-focus_previous = NodePath("../AgeGenderContainer/AgeMainContainer/LoreAgeContainer/LoreAgeOptBtn")
-mouse_filter = 1
-mouse_force_pass_scroll_events = false
-theme = ExtResource("7_slw3q")
-theme_override_constants/h_separation = 16
-theme_override_constants/draw_relationship_lines = 1
-theme_override_constants/relationship_line_width = 3
-theme_override_constants/parent_hl_line_width = 3
-theme_override_constants/children_hl_line_width = 3
-theme_override_styles/focus = SubResource("StyleBoxFlat_vtu6n")
-columns = 2
-column_titles_visible = true
-hide_root = true
 
 [node name="HSeparator3" type="HSeparator" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField" unique_id=788651903]
 layout_mode = 2
@@ -1388,7 +1373,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 focus_next = NodePath("../BodyTraits")
-focus_previous = NodePath("../../Wizard/CharacterField/BodyTextureTree")
 mouse_filter = 1
 mouse_force_pass_scroll_events = false
 theme = ExtResource("7_slw3q")
@@ -1623,6 +1607,7 @@ script = ExtResource("40_t16j0")
 
 [node name="Control" type="Control" parent="ProjectTextureContainer/MainPanel/MainContainer/ImagePanel/VBoxContainer/ScrollZoomView" unique_id=1717918841]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="ProjectTexture" type="TextureRect" parent="ProjectTextureContainer/MainPanel/MainContainer/ImagePanel/VBoxContainer/ScrollZoomView/Control" unique_id=1679089465]
 visible = false
@@ -1632,6 +1617,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
@@ -1643,6 +1629,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 script = ExtResource("44_4igfs")

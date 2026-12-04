@@ -107,6 +107,7 @@ text_overrun_behavior = 3
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Delete Alternate List"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 disabled = true
 icon = ExtResource("2_0uc7y")
 flat = true
@@ -233,7 +234,8 @@ visible = false
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_horizontal = 2
-tooltip_text = "Reset Image View"
+tooltip_text = "Reset Image View (Ctrl + R)"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 icon = ExtResource("12_0uc7y")
 flat = true
 icon_alignment = 1
@@ -247,6 +249,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Select Image"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 icon = ExtResource("14_8q3lo")
 flat = true
 icon_alignment = 1
@@ -256,6 +259,7 @@ expand_icon = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 tooltip_text = "Select Image"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 icon = ExtResource("15_ljumd")
 flat = true
 icon_alignment = 1
@@ -268,7 +272,8 @@ layout_mode = 2
 visible = false
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-tooltip_text = "Remove Image"
+tooltip_text = "Remove Image (Ctrl + I)"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 icon = ExtResource("13_rwge8")
 flat = true
 icon_alignment = 1
@@ -277,7 +282,8 @@ expand_icon = true
 [node name="OpenImgBtn" type="Button" parent="MainMargin/Containers/EndContainer/ImageContainer/BtnCtnr" unique_id=1614198224]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-tooltip_text = "Select Image"
+tooltip_text = "Select Image (Ctrl + I)"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 icon = ExtResource("12_k4643")
 flat = true
 icon_alignment = 1
@@ -338,15 +344,18 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Change Tags Priority"
+theme_override_colors/icon_pressed_color = Color(0.45, 0.6791667, 1, 1)
 theme_override_constants/icon_max_width = 32
 icon = ExtResource("14_0s6ri")
 flat = true
+icon_alignment = 1
 
 [node name="ExportBtn" type="Button" parent="MainMargin/Containers/EndContainer/TagsField/TagsPanel/TagsContainer/ButtonsContainer" unique_id=1919592514]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Export List"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 theme_override_constants/icon_max_width = 32
 icon = ExtResource("15_x1w3m")
 flat = true
@@ -356,6 +365,8 @@ custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Copy Tags (Alt+C)"
+theme_override_colors/icon_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
 theme_override_constants/icon_max_width = 32
 icon = ExtResource("16_hywyh")
 flat = true
@@ -379,6 +390,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 3.0
 tooltip_text = "Builds the current tag list. (Ctrl + G)"
+theme_override_colors/font_pressed_color = Color(0.4509804, 0.6784314, 1, 1)
 text = "Generate List"
 
 [node name="MouseBlock" type="Control" parent="." unique_id=379417330]
@@ -399,9 +411,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -263.0
-offset_top = -169.0
+offset_top = -225.0
 offset_right = 263.0
-offset_bottom = 169.0
+offset_bottom = 225.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ljumd")
@@ -428,6 +440,7 @@ text = "Main Version:"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Main Version"
+caret_blink = true
 
 [node name="WarningMain" type="TextureRect" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1658979373]
 custom_minimum_size = Vector2(32, 32)
@@ -449,6 +462,7 @@ text = "Alternate Version:"
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Alternate Version"
+caret_blink = true
 
 [node name="WarningAlt" type="TextureRect" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer3" unique_id=2000923342]
 custom_minimum_size = Vector2(32, 32)
@@ -460,6 +474,26 @@ stretch_mode = 5
 
 [node name="HSeparator" type="HSeparator" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer" unique_id=267494346]
 layout_mode = 2
+
+[node name="SearchContainer" type="HBoxContainer" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer" unique_id=2116671292]
+layout_mode = 2
+
+[node name="SearchWizLn" type="LineEdit" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/SearchContainer" unique_id=2033193524]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
+placeholder_text = "Search Tags..."
+caret_blink = true
+
+[node name="DeselectWizTags" type="Button" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/SearchContainer" unique_id=767979246]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Deselect All"
+
+[node name="SelectWizTags" type="Button" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/SearchContainer" unique_id=307288698]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Select All"
 
 [node name="SharedTagsTree" type="Tree" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer" unique_id=1404822854]
 layout_mode = 2
@@ -479,6 +513,12 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Cancel"
+
+[node name="SkipAltsBtn" type="Button" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/ButtonContainer" unique_id=730246957]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Create single list instead"
+text = "Skip"
 
 [node name="CreateAltsBtn" type="Button" parent="AltWizard/PanelContainer/MarginContainer/VBoxContainer/ButtonContainer" unique_id=2041638595]
 layout_mode = 2

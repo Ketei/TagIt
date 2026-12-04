@@ -56,12 +56,19 @@ var range_to_id: Dictionary[int, int] = {}
 @onready var logs_txt_edt: TextEdit = $SettingsMargin/MainContainer/LogsContainer/PanelContainer/MarginContainer/SettingsLogsTxtEdt
 @onready var clear_logs_btn: Button = $SettingsMargin/MainContainer/LogsContainer/LogsHeader/ClearLogsBtn
 
+@onready var export_bod_json_btn: Button = $SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer/HBoxContainer/ExportBodJsonBtn
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	TagIt = SingletonManager.TagIt
 	
 	_setup_trees()
+	
+	if WizardBodyData.body_json_exists():
+		export_bod_json_btn.text = "Open File"
+	else:
+		export_bod_json_btn.text = "Export"
 	
 	api_container.visible = false
 	
@@ -127,6 +134,8 @@ func _ready() -> void:
 	backup_freq_spn_bx.value_changed.connect(_on_backup_timer_changed)
 	sites_tree.website_activated.connect(_on_website_activated)
 	
+	export_bod_json_btn.pressed.connect(_on_export_bodies_json_pressed)
+	
 	TagIt.icon_deleted.connect(_on_icon_deleted)
 	TagIt.hydrus_connection_changed.connect(_on_hydrys_connection_changed)
 	TagIt.message_logged.connect(log_message)
@@ -175,6 +184,18 @@ func log_message(msg: String) -> void:
 		logs_txt_edt.text += msg.substr(0, 1000) + "\n"
 	else:
 		logs_txt_edt.text += msg + "\n"
+
+
+func _on_export_bodies_json_pressed() -> void:
+	if not WizardBodyData.body_json_exists():
+		WizardBodyData.export_body_entries()
+	
+	export_bod_json_btn.text = "Open File"
+	
+	if not WizardBodyData.open_body_entries():
+		SingletonManager.TagIt.log_message(
+				"Couldn't open JSON.",
+				DataManager.LogLevel.ERROR)
 
 
 func _setup_trees() -> void:

@@ -150,6 +150,56 @@ static func levenshtein_distance(string_1: String, string_2: String) -> float:
 	return similarity
 
 
+## Quantifies the textual similarity between [param string_1] and
+## [param string_2]. The closer the return is to [code]1.0[/code] the more similar
+## they are. The closer it is to [code]0.0[/code] the more different they are.[br]
+## This calculates the Levenshtein distance using an O(N) memory optimization.
+static func levenshtein_similarity(string_1: String, string_2: String, min_threshold: float = 0.0) -> float:
+	var len_1: int = string_1.length()
+	var len_2: int = string_2.length()
+
+	if len_1 == 0 and len_2 == 0:
+		return 1.0
+	if len_1 == 0 or len_2 == 0:
+		return 0.0
+
+	if len_1 < len_2:
+		var temp_str: String = string_1
+		string_1 = string_2
+		string_2 = temp_str
+
+		var temp_len: int = len_1
+		len_1 = len_2
+		len_2 = temp_len
+
+	# Added: Early exit if length difference alone makes reaching min_threshold impossible
+	if min_threshold > 0.0 and (float(len_2) / float(len_1)) < min_threshold:
+		return 0.0
+
+	# Changed: Use PackedInt32Array instead of generic Array[int] for faster indexed writes
+	var v0: PackedInt32Array = PackedInt32Array()
+	var v1: PackedInt32Array = PackedInt32Array()
+	v0.resize(len_2 + 1)
+	v1.resize(len_2 + 1)
+
+	for j: int in range(len_2 + 1):
+		v0[j] = j
+
+	for i: int in range(len_1):
+		v1[0] = i + 1
+		var c1: String = string_1[i]
+		for j: int in range(len_2):
+			var cost: int = 0 if c1 == string_2[j] else 1
+			v1[j + 1] = mini(v1[j] + 1, mini(v0[j + 1] + 1, v0[j] + cost))
+
+		var temp: PackedInt32Array = v0
+		v0 = v1
+		v1 = temp
+
+	var distance: int = v0[len_2]
+	return 1.0 - (float(distance) / float(len_1))
+
+
 static func is_alphanumerical(character: String) -> bool:
 	if character.is_empty():
 		return false
