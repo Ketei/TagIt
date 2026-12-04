@@ -2253,6 +2253,9 @@ func set_tags_valid(tag_ids: Array[int], is_valid: bool) -> void:
 
 
 func resize_image(image: Image) -> void:
+	if image == null:
+		return
+	
 	var image_res: Vector2i = image.get_size()
 	
 	if IMAGE_LIMITS.x < image_res.x or IMAGE_LIMITS.y < image_res.y:

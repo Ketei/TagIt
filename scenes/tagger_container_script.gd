@@ -959,11 +959,18 @@ func get_project_thumbnail_image() -> Texture2D:
 	if not shared_list.image_type.is_empty():
 		var type: String = shared_list.image_type
 		if type == "img":
-			return shared_list.image
+			var img: Image = shared_list.image.get_image()
+			if img != null:
+				TagIt.resize_image(img)
+				return ImageTexture.create_from_image(img)
 		elif type == "gif":
 			var frames: SpriteFrames = shared_list.image
 			if 0 < frames.get_frame_count(&"gif"):
-				return frames.get_frame_texture(&"gif", 0)
+				var img: Image = frames.get_frame_texture(
+						&"gif", 0).get_image()
+				if img != null:
+					TagIt.resize_image(img)
+					return ImageTexture.create_from_image(img)
 	
 	if lists.size() == 0:
 		return null
@@ -978,12 +985,17 @@ func get_project_thumbnail_image() -> Texture2D:
 			continue
 		
 		if type == "img":
-			return list.image
+			var img: Image = list.image.get_image()
+			if img != null:
+				TagIt.resize_image(img)
+				return ImageTexture.create_from_image(img)
 		elif type == "gif":
 			var frames: SpriteFrames = shared_list.image
-			if frames.get_frame_count(&"gif"):
-				return frames.get_frame_texture(&"gif", 0)
-	
+			if 0 < frames.get_frame_count(&"gif"):
+				var img: Image = frames.get_frame_texture(
+						&"gif", 0).get_image()
+				TagIt.resize_image(img)
+				return ImageTexture.create_from_image(img)
 	return null
 
 
