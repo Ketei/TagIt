@@ -2505,7 +2505,7 @@ static func convert_properties(characters: Dictionary) -> Dictionary:
 		origin_structured[bod_dict["tag"]] = properties
 	
 	var neg_id_to_val: Dictionary = get_id_to_values()
-	var neg_id_to_property: Dictionary[int, String] = {
+	const neg_id_to_property: Dictionary[int, String] = {
 		-1 : "colors",
 		-2: "patterns/pattern",
 		-3: "markings/shape",
@@ -2524,7 +2524,7 @@ static func convert_properties(characters: Dictionary) -> Dictionary:
 		-17: "claws/location",
 		-18: "thighs/attributes"}
 	
-	var id_changes: Dictionary[String, String] = {
+	const id_changes: Dictionary[String, String] = {
 		"body_fat": "weight",
 		"vulva": "pussy",
 		"genital slit": "genital_slit"}
