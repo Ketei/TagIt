@@ -1692,7 +1692,6 @@ func _ready() -> void:
 	populate_sex_poses()
 	populate_actions()
 	
-	
 	current_page_lbl.text = "1"
 	all_pages.text = str(main_panel.get_child_count())
 	current_page = 0
@@ -2323,21 +2322,7 @@ func create_character(default_name: String = "") -> void:
 	new_character.set_text(0, "Unknown Character" if default_name.is_empty() else default_name)
 	new_character.add_button(0, BIN_ICON, 0, false, "Delete Character")
 	new_character.set_metadata(0, {"uuid": uuid})
-	var clothing_array: Array[Dictionary] = []
 	
-	for clothing_section in clothing_tree.get_root().get_children():
-		var clothing_part: Dictionary = {
-			"id": clothing_section.get_metadata(0),
-			"active": false,
-			"subtypes": Array([], TYPE_DICTIONARY, &"", null)}
-		
-		for subtype in clothing_section.get_children():
-			clothing_part["subtypes"].append(
-				{
-					"id": subtype.get_metadata(0),
-					"active": false})
-		
-		clothing_array.append(clothing_part)
 	update_actions_character_tree(CharUpdateType.CREATED, uuid)
 	characters[uuid] = {
 		"_node": new_character,
@@ -2349,7 +2334,7 @@ func create_character(default_name: String = "") -> void:
 		"age": "adult",
 		"lore_age": "",
 		"bodies": {},
-		"clothing": clothing_array,
+		"clothing": {},
 		"traits": {}}
 	character_nodes[uuid] = new_character
 	
@@ -2433,23 +2418,17 @@ func on_bg_type_selected(bg_type: int) -> void:
 func save_character() -> void:
 	var body_textures: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
-	var new_clothing: Array[Dictionary] = []
+	var used_clothing: Dictionary[String, Dictionary] = {}
 	
 	for check in clothing_tree.get_root().get_children():
-		var cloth_status: Dictionary = {
-			"id": check.get_metadata(0), # ID is stored on metadata column 0
-			"active": check.is_checked(0)}
+		if not check.is_checked(0):
+			continue
 		
-		# Before an array of bools, now converted to a dictionary for ID:enabled
-		# slight memory increase, but we stop on relying for index for ID, and
-		# now we use actual IDs
-		var subtypes: Array[Dictionary] = []
+		var subtypes: Dictionary[String, bool] = {}
 		for subtype in check.get_children():
-			subtypes.append({
-				"active": subtype.is_checked(0),
-				"id": subtype.get_metadata(0)}) # ID is stored on metadata column 0
-		cloth_status["subtypes"] = subtypes
-		new_clothing.append(cloth_status)
+			if subtype.is_checked(0):
+				subtypes[subtype.get_metadata(0)] = true
+		used_clothing[check.get_metadata(0)] = subtypes
 	
 	var selected_traits: Dictionary = {}
 	
@@ -2465,7 +2444,7 @@ func save_character() -> void:
 		"age": age_opt_btn.get_item_metadata(age_opt_btn.selected),
 		"lore_age": lore_age_opt_btn.get_item_metadata(lore_age_opt_btn.selected),
 		"bodies": body_textures,
-		"clothing": new_clothing,
+		"clothing": used_clothing,
 		"traits": selected_traits,
 		"body_tags": body_properties_window.get_tags()}
 
@@ -2495,16 +2474,12 @@ func save_wizard_character() -> void:
 				continue
 			
 			var cloth_id: String = subapparel.get_metadata(0) # ID stored here
-			target[cloth_id] = subapparel.is_checked(0)
+			target[cloth_id] = true
 		
 		if target.is_empty():
 			continue
 		
-		var entry: Dictionary[String, Variant] = {
-			"active": active,
-			"subtypes": target}
-		
-		apparel_tree[section_id] = entry
+		apparel[section_id] = target
 	
 	for trait_tree in body_traits.get_root().get_children():
 		var id: String = trait_tree.get_metadata(0)
@@ -2559,37 +2534,37 @@ func _on_character_selected() -> void:
 	select_gender_lore(dict["lore_gender"])
 	select_age(dict["age"])
 	select_age_lore(dict["lore_age"])
-	
 	body_properties_window.set_state(dict["bodies"])
 	
+	var clothing: Dictionary = dict["clothing"]
 	
 	for cloth_section in clothing_tree.get_root().get_children():
-		
 		var section_id: String = cloth_section.get_metadata(0) # ID is stored as metadata on column 0
+		var is_disabled: bool = not clothing.has(section_id)
 		
-		for section:Dictionary in dict["clothing"]:
-			if section["id"] != section_id:
-				continue
-			
-			cloth_section.set_checked(0, section["active"])
-			cloth_section.disable_folding = not section["active"]
-			if not section["active"] and not cloth_section.collapsed:
-				cloth_section.collapsed = true
-			
-			for cloth_item in cloth_section.get_children():
-				var cloth_id: String = cloth_item.get_metadata(0) # ID stored here
-				for cloth in section["subtypes"]:
-					if cloth["id"] != cloth_id:
-						continue
-					cloth_item.set_checked(0, cloth["active"])
-					break # Item found, next loop
-			break # Section found it, no need to keep checking. Next loop
+		cloth_section.set_checked(
+				0,
+				not is_disabled)
+		cloth_section.collapsed = is_disabled
+		cloth_section.disable_folding = is_disabled
+		
+		if is_disabled:
+			for sub_type in cloth_section.get_children():
+				sub_type.set_checked(0, false)
+			continue
+		
+		var subtypes: Dictionary = clothing.get(section_id, DictUtils.EMPTY)
+		for sub_type in cloth_section.get_children():
+			var sub_id: String = sub_type.get_metadata(0)
+			sub_type.set_checked(
+					0,
+					subtypes.get(sub_id, false))
 	
+	var traits_dict: Dictionary = dict["traits"]
 	for bod_trait in body_traits.get_root().get_children():
 		var id: String = bod_trait.get_metadata(0)
-		if dict["traits"].has(id):
-			bod_trait.set_checked(0, dict["traits"][id])
-	
+		bod_trait.set_checked(0, traits_dict.get(id, false))
+
 
 func generate_tags() -> Array[String]:
 	if current_character != "":
@@ -2734,11 +2709,8 @@ func generate_tags() -> Array[String]:
 		for item: Dictionary in CLOTHING:
 			CLOTHING_LOOKUP[item["tag"]] = item
 		
-		for clothing_dict:Dictionary in character["clothing"]:
-			var section_id: String = clothing_dict["id"]
-			
-			if not clothing_dict["active"]: # Clothing NOT worn
-				continue # Invert check and continue to reduce indentation levels
+		for section_id:String in character["clothing"]:
+			var clothing_dict: Dictionary = character["clothing"][section_id]
 			
 			if first_clothing_id.is_empty(): # We do empty checks instead of constant assigning
 				first_clothing_id = section_id
@@ -2755,12 +2727,12 @@ func generate_tags() -> Array[String]:
 			# Since it's ID now, we need to iterate
 			character_tags.append(CLOTHING_LOOKUP[section_id]["tag"])
 			
-			for subitem:Dictionary in clothing_dict["subtypes"]: # Now a dictionary
-				if not subitem["active"]:
+			for sub_id in clothing_dict: # Now a dictionary
+				if not clothing_dict[sub_id]:
 					continue
 				
 				for subsection:Dictionary in CLOTHING_LOOKUP[section_id]["options"]:
-					if subsection["tag"] != subitem["id"]:
+					if subsection["tag"] != sub_id:
 						continue
 					character_tags.append(subsection["tag"])
 					break

@@ -195,7 +195,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 			"size": {
 				"display": "Ball Size",
 				"mode": PropertyMode.DROPDOWN,
-				"default": 1,
+				"default": 2,
 				"options": [
 					{"display": "Micro", "tag": "micro balls", "tooltip": "Disproportionately small balls"},
 					{"display": "Small", "tag": "small balls", "tooltip": "Below average ball size"},
@@ -291,6 +291,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 				"display": "Size",
 				"mode": PropertyMode.DROPDOWN,
 				"tooltip": "How big are the claws",
+				"default": 1,
 				"options": [
 					{"display": "Small", "tag": "small claws"},
 					{"display": "Average"},
@@ -311,6 +312,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 					"-1": "",
 					"0": "earless",
 					"1": "1 ear",
+					"2": "",
 					"_": "{n} ears"}},
 			"color": {
 				"display": "Ear Colors",
@@ -407,7 +409,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 		"tag": "feet",
 		"include_standalone": StandaloneMode.ONLY_UNIQUE,
 		"exclude_standalone_when": [
-			"colors",
+			"color",
 			"type",
 			"webbed"],
 		"properties": {
@@ -522,6 +524,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 				"display": "Finger Count",
 				"mode": PropertyMode.RANGE,
 				"range": {"min": -1, "max": 10},
+				"default": 5,
 				"format": {
 					"-1": "",
 					"0": "featureless hands",
@@ -806,7 +809,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 		"tag": "paws",
 		"include_standalone": StandaloneMode.ONLY_UNIQUE,
 		"properties": {
-			"colors": {
+			"color": {
 				"display": "Paw Colors",
 				"mode": PropertyMode.COLORS,
 				"tag": "{c} paws"}}},
@@ -816,7 +819,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 		"tag": "pawpads",
 		"include_standalone": StandaloneMode.ONLY_UNIQUE,
 		"properties": {
-			"colors": {
+			"color": {
 				"display": "Pawpad Colors",
 				"mode": PropertyMode.COLORS,
 				"tag": "{c} pawpads"}}},
@@ -1128,7 +1131,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 		"include_standalone": StandaloneMode.ONLY_UNIQUE,
 		"tooltip": "Sharp pointy protrusions, as part of a characters anatomy",
 		"properties": {
-			"colors": {
+			"color": {
 				"display": "Colors",
 				"mode": PropertyMode.COLORS,
 				"tag": "{c} spikes"},
@@ -2506,7 +2509,7 @@ static func convert_properties(characters: Dictionary) -> Dictionary:
 	
 	var neg_id_to_val: Dictionary = get_id_to_values()
 	const neg_id_to_property: Dictionary[int, String] = {
-		-1 : "colors",
+		-1 : "color",
 		-2: "patterns/pattern",
 		-3: "markings/shape",
 		-4: "tattoo/design",
@@ -2566,8 +2569,10 @@ static func convert_properties(characters: Dictionary) -> Dictionary:
 	
 	for character_id in characters:
 		var character_data: Dictionary = characters[character_id]
-		var origin_properties: Dictionary = character_data["colors"]
+		var origin_properties: Dictionary = character_data.get("colors", DictUtils.EMPTY)
 		var new_char_properties: Dictionary[String, Dictionary] = {}
+		if characters[character_id].has("body_properties"):
+			new_char_properties.assign(characters[character_id]["body_properties"])
 		
 		for field_id in origin_properties:
 			var use_field: bool = origin_properties[field_id].get("use", false)

@@ -175,9 +175,14 @@ layout_mode = 2
 tooltip_text = "Help (Alt+H)"
 text = "Help"
 switch_on_hover = true
-item_count = 1
-popup/item_0/text = "About"
-popup/item_0/id = 0
+item_count = 3
+popup/item_0/text = "Recreate Project Index"
+popup/item_0/id = 1
+popup/item_1/id = 100
+popup/item_1/disabled = true
+popup/item_1/separator = true
+popup/item_2/text = "About"
+popup/item_2/id = 0
 
 [node name="VSeparator2" type="VSeparator" parent="MainContainer/MenuMargin/MenuContainer" unique_id=2045549396]
 layout_mode = 2
@@ -417,6 +422,7 @@ tooltip_text = "Search Wiki (Ctrl+F)"
 focus_neighbor_right = NodePath("../SearchBtn")
 focus_next = NodePath("../SearchBtn")
 placeholder_text = "Search Wiki"
+keep_editing_on_text_submit = true
 caret_blink = true
 list_direction = 1
 replace_on_item_select = true

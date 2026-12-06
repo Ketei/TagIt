@@ -525,7 +525,7 @@ func sort_tags_alphabetical(ascending: bool = true) -> void:
 
 func sort_tags_category(ascending: bool = true) -> void:
 	var root: TreeItem = get_root()
-	var tags: Array[TreeItem] = []
+	var tags: Array = _tag_trees.values()
 	
 	tags.sort_custom(
 			func(a:TreeItem,b:TreeItem) -> bool:

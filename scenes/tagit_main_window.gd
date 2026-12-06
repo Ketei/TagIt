@@ -184,7 +184,18 @@ func _ready() -> void:
 	menu_popup.set_item_shortcut(11, load("res://shortcuts/import_from_text_shortcut.tres"))
 	menu_popup.set_item_shortcut(14, load("res://shortcuts/quit_shortcut.tres"))
 	
-	help_button.get_popup().set_item_shortcut(0, load("res://shortcuts/about_shortcut.tres"))
+	var help_p: PopupMenu = help_button.get_popup()
+	var help_idx: int = help_p.get_item_index(0)
+	var recreate_idx: int = help_p.get_item_index(1)
+	
+	help_p.set_item_tooltip(
+			recreate_idx,
+			"If your projects disappear, you can try
+			rebuilding the index to see if the files
+			still exist.")
+	help_p.set_item_shortcut(
+			help_idx,
+			load("res://shortcuts/about_shortcut.tres"))
 	
 	# --- Loading and applying TagIt saved settings ---
 	$MainContainer/TaggerContainer/MainMargin/Containers/TagsContainer.size.x = TagIt.settings.tag_container_width
@@ -337,8 +348,7 @@ func save_current_project() -> void:
 	var shared: ProjectList = loaded_project.shared_list
 
 	shared.clear_tags()
-	var shared_tags: Dictionary = tagger_container.shared_list.get_list_tags()
-	for tag in shared_tags:
+	for tag in tagger_container.shared_list.get_tags_order():
 		shared.add_tag_to_list(tag)
 	
 	for suggestion in tagger_container.shared_list.get_list_suggestions():
@@ -378,8 +388,7 @@ func save_current_project() -> void:
 		else:
 			target = loaded_project.new_list(list_id)
 		
-		var tags: Dictionary = source.get_list_tags()
-		for tag in tags:
+		for tag in source.get_tags_order():
 			target.add_tag_to_list(tag)
 		
 		for s in source.get_list_suggestions():
@@ -712,15 +721,23 @@ func instantiate_save_selector(as_copy: bool = false) -> void:
 
 func instance_project_loader_selector() -> void:
 	if _save_required:
+		_block_events = true
 		backup_timer.paused = true
 		var save_confirmation := preload("res://scenes/dialogs/unsaved_confirmation_dialog.gd").new()
 		add_child(save_confirmation)
 		save_confirmation.show()
 		var save_result: int = await save_confirmation.dialog_finished
-		if save_result == 0: # Save selected. Show Saving and wait for dialog
+		save_confirmation.queue_free()
+		backup_timer.paused = false
+		_block_events = false
+		
+		if save_result == 2:# Cancel
+			return
+		elif save_result == 0: # Save selected. Show Saving and wait for dialog
 			if not loaded_project._uuid.is_empty():
 				save_current_project()
 			else:
+				_saving = true
 				var texture: Texture2D = tagger_container.get_project_thumbnail_image()
 				var table: ProjectSaveOverlay = PROJECT_SAVE.instantiate()
 				selector = table
@@ -1021,6 +1038,23 @@ func on_help_id_pressed(id: int) -> void:
 			_help_pressed = false
 			_block_events = false
 			get_tree().paused = false
+		1:
+			if _block_events:
+				return
+			
+			get_tree().paused = true
+			_block_events = true
+			project_index.rebuild_index()
+			var finished_dialog := preload("res://scenes/dialogs/message_accept_dialog.gd").new()
+			finished_dialog.title = "Success!"
+			finished_dialog.message = "Project Index Rebuilt"
+			add_child(finished_dialog)
+			finished_dialog.show()
+			await finished_dialog.dialog_finished
+			finished_dialog.queue_free()
+			_block_events = false
+			get_tree().paused = false
+			
 
 
 func new_list() -> void:

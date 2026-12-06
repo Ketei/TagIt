@@ -74,7 +74,6 @@ func _on_preview_toggled(toggled: bool) -> void:
 func on_save_tag_pressed() -> void:
 	var wiki_text: String = wiki_txt_edt.text.strip_edges()
 	var text_tooltip: String = tooltip_ln_edt.text.strip_edges()
-	@warning_ignore("incompatible_ternary")
 	
 	SingletonManager.TagIt.update_tag(
 			current_id,
@@ -99,11 +98,13 @@ func on_save_tag_pressed() -> void:
 	var remove_aliases = initial_aliases.duplicate()
 	var add_aliases: Array[String] = aliases_tree.get_new_tags()
 	
-	var add_groups: Array[int] = []
-	add_groups.assign(Arrays.symmetric_difference(initial_groups, gr_sugg_tree.get_checked_groups()))
-	var remove_groups: Array[int] = initial_groups.duplicate()
+	var checked_groups: Array[int] = gr_sugg_tree.get_checked_groups()
+	var add_groups: Array[int] = checked_groups.duplicate()
+	Arrays.subtract_array(add_groups, initial_groups)
 	
-	Arrays.subtract_array(remove_groups, gr_sugg_tree.get_checked_groups())
+	var remove_groups: Array[int] = initial_groups.duplicate()
+	Arrays.subtract_array(remove_groups, checked_groups)
+	
 	Arrays.subtract_array(remove_parents, parents.get_existing_ids())
 	Arrays.subtract_array(remove_aliases, aliases_tree.get_existing_ids())
 	Arrays.subtract_array(remove_suggestions, suggestions_tree.get_existing_ids())
@@ -131,6 +132,12 @@ func on_save_tag_pressed() -> void:
 	
 	if not add_groups.is_empty():
 		SingletonManager.TagIt.add_group_suggestions(current_id, add_groups)
+	
+	var refreshed_data: Dictionary = SingletonManager.TagIt.get_tag_data(current_id)
+	initial_parents = refreshed_data["parents"]
+	initial_aliases = refreshed_data["aliases"]
+	initial_suggestions = refreshed_data["suggestions"]
+	initial_groups = refreshed_data["suggested_groups"]
 	
 	saved_notification.visible = true
 	save_tag_btn.disabled = true

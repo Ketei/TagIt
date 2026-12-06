@@ -555,20 +555,20 @@ func _on_wiki_searched(search_text: String) -> void:
 		var tag_data: Dictionary = TagIt.get_tag_data(tag_id)
 		title_lbl.text = Strings.title_case(tag_data["tag"])
 		rtl.text = tag_data["description"]
-		cat_lbl.text = SingletonManager.TagIt.get_category_column(tag_data["category"], "name")
+		cat_lbl.text = TagIt.get_category_column(tag_data["category"], "name")
 		prio_lbl.text = str(tag_data["priority"])
 		
 		if tag_data["parents"].is_empty():
 			parents_container.visible = false
 		else:
-			var parents: Dictionary = SingletonManager.TagIt.get_tags_name(tag_data["parents"])
+			var parents: Dictionary = TagIt.get_tags_name(tag_data["parents"])
 			parents_label.text = ", ".join(parents.values())
 			parents_container.visible = true
 		
 		if tag_data["aliases"].is_empty():
 			aliases_container.visible = false
 		else:
-			var aliases: Dictionary = SingletonManager.TagIt.get_tags_name(tag_data["aliases"])
+			var aliases: Dictionary = TagIt.get_tags_name(tag_data["aliases"])
 			aliases_label.text = ", ".join(aliases.values())
 			aliases_container.visible = true
 		

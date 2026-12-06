@@ -53,6 +53,7 @@ var edit_mode: bool = false:
 			_description_editor.visible = false
 			_title_container.visible = not _title_label.text.is_empty()
 			_description_container.visible = not _title_editor.text.is_empty()
+var focus_next_description: Control
 
 
 func _init(card_edit: bool = false, texture: ImageTexture = null, title: String = "", description: String = "") -> void:
@@ -171,10 +172,37 @@ func _init(card_edit: bool = false, texture: ImageTexture = null, title: String 
 
 
 func _ready() -> void:
+	set_process_input(_description_editor.has_focus())
+	_title_editor.text_submitted.connect(_on_title_text_submitted)
 	_title_editor.focus_next = _description_editor.get_path()
 	_description_editor.focus_previous = _title_editor.get_path()
-	
+	_description_editor.focus_entered.connect(_on_description_focused)
+	_description_editor.focus_exited.connect(_on_description_focus_exited)
 	_card_select_btn.pressed.connect(_on_card_selected)
+
+
+func _on_description_focused() -> void:
+	set_process_input(true)
+
+
+func _on_description_focus_exited() -> void:
+	set_process_input(false)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		if not event.pressed or event.echo or not event.ctrl_pressed or event.alt_pressed or event.shift_pressed:
+			return
+		
+		var valid_key: bool = event.keycode == KEY_ENTER or\
+				event.keycode == KEY_KP_ENTER
+		
+		if valid_key:
+			if focus_next_description == null:
+				_description_container.release_focus()
+			else:
+				focus_next_description.grab_focus()
+			get_viewport().set_input_as_handled()
 
 
 func focus_title(caret_to_end: bool = true, select_all: bool = true) -> void:
@@ -235,6 +263,10 @@ func set_card_texture(texture: Texture2D) -> void:
 func set_card_border_color(color: Color) -> void:
 	var panel: StyleBoxFlat = get_theme_stylebox(&"panel")
 	panel.border_color = color
+
+
+func _on_title_text_submitted(_text: String) -> void:
+	_description_editor.grab_focus(true)
 
 
 func _on_card_selected() -> void:

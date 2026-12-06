@@ -581,10 +581,9 @@ func load_tag_list(list_id: String, update_dropdown: bool = false) -> bool:
 	delete_list_btn.disabled = new_list == shared_list
 	
 	tags_tree.clear_tags()
-	var tags: Dictionary = new_list.get_list_tags()
-	for tag in tags:
+	for tag in new_list.get_tags_order():
 		var tag_data: Dictionary = {}
-		var tag_id: int = tags[tag]
+		var tag_id: int = TagIt.get_tag_id(tag)
 		if 0 < tag_id:
 			tag_data = SingletonManager.TagIt.get_tag_data_columns(tag_id, ["category_id", "tooltip"])
 		
@@ -665,7 +664,6 @@ func _animate_button_text(btn: Button) -> void:
 	btn.add_theme_color_override(&"font_color", Color(0.451, 0.678, 1.0))
 	await get_tree().create_timer(0.2).timeout
 	btn.remove_theme_color_override(&"font_color")
-	
 
 
 func _animate_button_icon(btn: Button, toggle_disable: bool = true) -> void:
@@ -1025,15 +1023,30 @@ func show_custom_sorting_window() -> void:
 
 
 func sort_tags_custom() -> void:
+	var list: TagList = lists.get(current_list, shared_list)
 	tags_tree.sort_tags_custom()
+	list._clear_tag_index()
+	for tag_tree in tags_tree.get_root().get_children():
+		list._add_tag_to_index(tag_tree.get_text(0))
+	list._validate_tag_index()
 
 
 func sort_tags_alphabetical(ascending: bool = true) -> void:
+	var list: TagList = lists.get(current_list, shared_list)
 	tags_tree.sort_tags_alphabetical(ascending)
+	list._clear_tag_index()
+	for tag_tree in tags_tree.get_root().get_children():
+		list._add_tag_to_index(tag_tree.get_text(0))
+	list._validate_tag_index()
 
 
 func sort_tags_category(ascending: bool = true) -> void:
+	var list: TagList = lists.get(current_list, shared_list)
 	tags_tree.sort_tags_category(ascending)
+	list._clear_tag_index()
+	for tag_tree in tags_tree.get_root().get_children():
+		list._add_tag_to_index(tag_tree.get_text(0))
+	list._validate_tag_index()
 
 
 func set_image_from_path(path: String) -> void:
@@ -1256,6 +1269,10 @@ func _do_create_wizard_lists(main: String, alt: String, tags_moved: Array[String
 	create_tag_list(alt)
 	
 	var main_list: TagList = lists.get(main)
+	main_list.image = shared_list.image
+	main_list.image_path = shared_list.image_path
+	main_list.image_type = shared_list.image_type
+	
 	var on_shared: bool = current_list.is_empty()
 	for tag in tags_moved:
 		var id: int = SingletonManager.TagIt.get_tag_id(tag)
@@ -1607,6 +1624,10 @@ func _on_tag_submited(text: String) -> void:
 	_undo.add_undo_method(_undo_add_tags.bind(current_list, tags_array.duplicate()))
 	_undo.commit_action()
 	list_changed.emit()
+	
+	var last_item: TreeItem = tags_tree.get_root().get_child(-1)
+	if last_item != null:
+		tags_tree.scroll_to_item(last_item)
 	
 	for tag in tags_array:
 		if list.remove_suggestion(tag):
@@ -2164,6 +2185,7 @@ func _on_export_tags_pressed() -> void:
 	
 	var result: Array = await file_selector.dialog_finished
 	file_selector.queue_free()
+	mouse_block = false
 	
 	if not result[0]:
 		return
@@ -2238,11 +2260,42 @@ func _do_remove_tags(on_list: String, tags: Array[String]) -> void:
 class TagList extends RefCounted:
 	var _tag_ids: Dictionary[int, String] = {}
 	var _tags: Dictionary[String, TagItem] = {}
+	var _tag_index: Array[TagItem] = []
 	var _suggestions: Dictionary[String, Variant] = {}
 	var origin_path: String = ""
 	var image: Resource = null
 	var image_type: String = ""
 	var image_path: String = ""
+	
+	
+	func _clear_tag_index() -> void:
+		_tag_index.clear()
+	
+	
+	func _validate_tag_index() -> void:
+		var missing_records: Array[TagItem] = []
+		var record_map: Dictionary[String, TagItem] = {}
+		for item: TagItem in _tag_index:
+			record_map[item.tag_text] = item
+		for tag in _tags:
+			if record_map.has(tag):
+				continue
+			missing_records.append(_tags[tag])
+		if not missing_records.is_empty():
+			for record: TagItem in missing_records:
+				_tag_index.append(record)
+	
+	
+	func _add_tag_to_index(tag: String) -> void:
+		if _tags.has(tag):
+			_tag_index.append(_tags[tag])
+	
+	
+	func get_tags_order() -> Array[String]:
+		var tags: Array[String]
+		for tag in _tag_index:
+			tags.append(tag.tag_text)
+		return tags
 	
 	
 	func tag_count() -> int:
@@ -2262,6 +2315,7 @@ class TagList extends RefCounted:
 		
 		var item: TagItem = TagItem.new_tag(tag_id, tag_name)
 		_tags[tag_name] = item
+		_tag_index.append(item)
 		var id: int = item.tag_id
 		if 0 < id:
 			_tag_ids[id] = tag_name
@@ -2294,6 +2348,7 @@ class TagList extends RefCounted:
 			var id: int = item.tag_id
 			_tags.erase(tag)
 			_tag_ids.erase(id)
+			_tag_index.erase(item)
 			return true
 		return false
 	
@@ -2321,6 +2376,7 @@ class TagList extends RefCounted:
 		_tag_ids.clear()
 		_tags.clear()
 		_suggestions.clear()
+		_tag_index.clear()
 		origin_path = ""
 		image = null
 		image_type = ""
@@ -2330,8 +2386,8 @@ class TagList extends RefCounted:
 	func clear_tags() -> void:
 		_tag_ids.clear()
 		_tags.clear()
+		_tag_index.clear()
 	
 	
 	func clear_suggestions() -> void:
 		_suggestions.clear()
-	

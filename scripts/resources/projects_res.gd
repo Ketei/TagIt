@@ -10,6 +10,33 @@ const RESOURCES_LOCATION: String = "user://projects/resources/"
 @export var projects_data: Dictionary[String, Dictionary] = {}
 
 
+func rebuild_index() -> void:
+	var projects_dir: String = ProjectSettings.globalize_path(RESOURCES_LOCATION)
+	if not DirAccess.dir_exists_absolute(projects_dir):
+		return
+	var found_projects: Dictionary[String, Dictionary] = {}
+	
+	for folder in DirAccess.get_directories_at(projects_dir):
+		# v = projects/resources/76
+		var hash_path: String = projects_dir.path_join(folder)
+		for hash_code in DirAccess.get_directories_at(hash_path):
+			# v = projects/resources/76/76577e37ba73476db52aace76ac3e1d1
+			var project_directory: String = hash_path.path_join(hash_code)
+			var project_file: String = project_directory.path_join("project.tres")
+			if FileAccess.file_exists(project_file):
+				var project: Resource = load(project_file)
+				if project is TagItProject:
+					var project_data: Dictionary = {
+						"uid_hash": hash_path,
+						"last_update": FileAccess.get_modified_time(project_file)}
+					if not project.title.is_empty():
+						projects_data["name"] = project.title
+					if not project.description.is_empty():
+						projects_data["description"] = project.description
+					found_projects[project._uuid] = project_data
+	projects_data = found_projects
+
+
 static func build_resource_path(project_hash: String, resource_file: String) -> String:
 	var path: String = ProjectSettings.globalize_path(RESOURCES_LOCATION)
 	var hash_prefix: String = project_hash.substr(0, 2)

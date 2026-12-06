@@ -56,9 +56,9 @@ func get_character(character_tag: String) -> WizardCharacter:
 	new_character.age = data["age"]
 	new_character.age_lore = data["age_lore"]
 	
-	new_character.properties.assign(data["body_properties"].duplicate())
-	new_character.apparel.assign(data["apparel"].duplicate())
-	new_character.traits.assign(data["traits"])
+	new_character.properties.assign(data["body_properties"].duplicate(true))
+	new_character.apparel.assign(data["apparel"].duplicate(true))
+	new_character.traits.assign(data["traits"].duplicate(true))
 	
 	return new_character
 

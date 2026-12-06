@@ -1095,6 +1095,20 @@ func update_storage() -> void:
 	if current_version == 8:
 		var new_characters: Dictionary[String, Dictionary] = WizardBodyData.convert_properties(
 				storage_data.character_map)
+		
+		var new_apparel: Dictionary[String, Dictionary] = {}
+		for character_id in new_characters:
+			var apparel_dict: Dictionary = new_characters[character_id].get("apparel", DictUtils.EMPTY)
+			for apparel_item in apparel_dict:
+				if apparel_dict.has("active"):
+					if not apparel_dict["active"]:
+						continue
+				var sub_types: Dictionary[String, bool]
+				if apparel_dict.has("subtypes"):
+					sub_types.assign(apparel_dict["subtypes"])
+				new_apparel[apparel_item] = sub_types
+			new_characters[character_id]["apparel"] = apparel_dict
+		
 		storage_data.character_map = new_characters
 		current_version += 1
 		log_message(
@@ -1627,37 +1641,46 @@ func set_data_columns(columns: Dictionary) -> void:
 
 
 func create_empty_tag(tag_name: String) -> void:
+	var clean_tag: String = tag_name.strip_edges().to_lower()
+	if clean_tag.is_empty() or has_tag(clean_tag):
+		return
+	
 	var new_tag: Dictionary = {
-		"name": tag_name,
+		"name": clean_tag,
 		"is_valid": 1}
 	
 	tag_database.insert_row("tags", new_tag)
+	var new_id: int = tag_database.last_insert_rowid
+	register_tag_to_memory(new_id, clean_tag, true)
 	
-	register_tag_to_memory(tag_database.last_insert_rowid, tag_name, true)
-	
-	tag_created.emit(tag_name, get_tag_id(tag_name))
-	log_message("Tag created: " + "\"" + tag_name + "\"", LogLevel.INFO)
+	tag_created.emit(clean_tag, new_id)
+	log_message("Tag created: \"" + clean_tag + "\"", LogLevel.INFO)
 
 
 func create_empty_tags(tags: Array[String], create_valid: bool = true) -> void:
 	var new_rows: Array[Dictionary] = []
+	var seen: Dictionary = {}
 	
-	for tag in tags:
-		new_rows.append({"name": tag, "is_valid": int(create_valid)})
+	for tag: String in tags:
+		var clean_tag: String = tag.strip_edges().to_lower()
+		if clean_tag.is_empty() or seen.has(clean_tag) or has_tag(clean_tag):
+			continue
+		seen[clean_tag] = true
+		new_rows.append({"name": clean_tag, "is_valid": int(create_valid)})
+	
+	if new_rows.is_empty():
+		return
 	
 	tag_database.insert_rows("tags", new_rows)
 	
-	tag_database.query(
-			"SELECT id, name  
-			FROM tags 
-			ORDER BY id 
-			DESC LIMIT " + str(new_rows.size()) + ";")
+	tag_database.query_with_bindings(
+			"SELECT id, name FROM tags ORDER BY id DESC LIMIT ?;",
+			[new_rows.size()])
 	
-	for new_tags in tag_database.query_result:
-		register_tag_to_memory(new_tags["id"], new_tags["name"], create_valid)
+	for new_tag: Dictionary in tag_database.query_result:
+		register_tag_to_memory(new_tag["id"], new_tag["name"], create_valid)
 	
 	tags_created.emit(tags.duplicate())
-	
 	log_message("Tags created: " + ", ".join(tags), LogLevel.INFO)
 
 
@@ -1685,29 +1708,38 @@ func get_tag_data_columns(tag_id: int, columns:Array[String]) -> Dictionary[Stri
 
 
 func get_tag_data(tag_id: int) -> Dictionary[String, Variant]:
-	tag_database.query(
-			"SELECT tags.name, tags.is_valid, 
-			data.priority, data.category_id, data.description, data.tooltip, data.group_id
-			FROM tags 
-			LEFT JOIN data ON data.tag_id = tags.id WHERE tags.id = " + str(tag_id) + ";")
-
+	tag_database.query_with_bindings(
+			"""
+			SELECT tags.name, tags.is_valid,
+				data.priority, data.category_id, data.description, data.tooltip, data.group_id
+			FROM tags
+			LEFT JOIN data ON data.tag_id = tags.id
+			WHERE tags.id = ?
+			LIMIT 1;
+			""", [tag_id])
+	
+	if tag_database.query_result.is_empty():
+		return {}
+	
 	var result: Dictionary = tag_database.query_result[0].duplicate()
 	
-	var desc: Variant = result.get("description", "")
-	var tooltip: Variant = result.get("tooltip", "")
-	var group: Variant = result.get("group_id", 0)
-	
+	var priority_val: Variant = result.get("priority")
+	var category_val: Variant = result.get("category_id")
+	var desc: Variant = result.get("description")
+	var tooltip: Variant = result.get("tooltip")
+	var group: Variant = result.get("group_id")
+
 	var tag_data: Dictionary[String, Variant] = {
 		"tag": result.get("name", ""),
 		"aliases": get_aliases_to(tag_id),
 		"suggestions": get_suggestions(tag_id),
 		"parents": get_parents(tag_id),
 		"is_valid": bool(result.get("is_valid", true)),
-		"priority": result.get("priority", 0),
-		"category": result.get("category_id", 1),
-		"description": desc if desc != null else "",
-		"tooltip": tooltip if tooltip != null else "",
-		"group": group if group != null else 0,
+		"priority": int(priority_val) if priority_val != null else 0,
+		"category": int(category_val) if category_val != null else 1,
+		"description": str(desc) if desc != null else "",
+		"tooltip": str(tooltip) if tooltip != null else "",
+		"group": int(group) if group != null else 0,
 		"suggested_groups": get_suggested_groups(tag_id)}
 	
 	return tag_data
@@ -2032,7 +2064,20 @@ func update_tag(tag_id: int, update_data: Dictionary) -> void:
 
 # This one contains further data linked to the tag. Wiki, desc, tooltip, etc.
 func update_tag_data(tag_id: int, update_data: Dictionary) -> void:
-	tag_database.update_rows("data", "tag_id = " + str(tag_id), update_data)
+	tag_database.query_with_bindings("SELECT 1 FROM data WHERE tag_id = ? LIMIT 1;", [tag_id])
+	if tag_database.query_result.is_empty():
+		var insert_data: Dictionary = update_data.duplicate()
+		insert_data["tag_id"] = tag_id
+		tag_database.insert_row("data", insert_data)
+	else:
+		tag_database.update_rows("data", "tag_id = " + str(tag_id), update_data)
+	
+	tag_database.query_with_bindings("SELECT name FROM tags WHERE id = ? LIMIT 1;", [tag_id])
+	if not tag_database.query_result.is_empty():
+		var clean_name: String = str(tag_database.query_result[0]["name"]).strip_edges().to_lower()
+		loaded_tags[clean_name] = tag_id
+		tags_with_data[clean_name] = true
+	
 	tag_updated.emit(tag_id)
 
 
@@ -2070,12 +2115,20 @@ func get_tag_id(tag_name: String) -> int:
 	if loaded_tags.has(clean_name):
 		return loaded_tags[clean_name]
 	
-	var query: String = "SELECT id FROM tags WHERE name = ? COLLATE NOCASE LIMIT 1;"
+	var query: String = """
+		SELECT t.id
+		FROM tags AS t
+		LEFT JOIN data AS d ON d.tag_id = t.id
+		WHERE t.name = ? COLLATE NOCASE
+		ORDER BY (d.id IS NOT NULL) DESC, t.id ASC
+		LIMIT 1;
+	"""
 	tag_database.query_with_bindings(query, [clean_name])
+	
 	var result: Array = tag_database.query_result
 	if result.is_empty():
 		return -1
-	
+
 	var tag_id: int = result[0]["id"]
 	loaded_tags[clean_name] = tag_id
 	return tag_id
@@ -2086,9 +2139,35 @@ func get_tags_ids(tag_array: Array[String]) -> Dictionary[String, int]:
 	if tag_array.is_empty():
 		return return_dict
 	
-	for tag in tag_array:
-		if has_tag(tag):
-			return_dict[tag] = get_tag_id(tag)
+	var uncached: Array[String] = []
+	var seen_uncached: Dictionary = {}
+	
+	for tag: String in tag_array:
+		var clean_tag: String = tag.strip_edges().to_lower()
+		if loaded_tags.has(clean_tag):
+			return_dict[tag] = loaded_tags[clean_tag]
+		elif not clean_tag.is_empty() and not seen_uncached.has(clean_tag):
+			seen_uncached[clean_tag] = true
+			uncached.append(clean_tag)
+	
+	if not uncached.is_empty():
+		var placeholders: Array[String] = []
+		placeholders.resize(uncached.size())
+		placeholders.fill("?")
+		var query: String = "SELECT id, name, is_valid FROM tags WHERE name IN (%s);" % ", ".join(placeholders)
+		tag_database.query_with_bindings(query, uncached)
+	
+		for row: Dictionary in tag_database.query_result:
+			var row_id: int = row["id"]
+			var row_name: String = str(row["name"]).strip_edges().to_lower()
+			loaded_tags[row_name] = row_id
+			tag_validity_registry[row_id] = bool(row["is_valid"])
+	
+		for tag: String in tag_array:
+			var clean_tag: String = tag.strip_edges().to_lower()
+			if loaded_tags.has(clean_tag):
+				return_dict[tag] = loaded_tags[clean_tag]
+	
 	return return_dict
 
 
@@ -2156,8 +2235,10 @@ func has_data(tag_id: int) -> bool:
 
 
 func has_tag_data(tag: String) -> bool:
-	if tags_with_data.has(tag):
-		return tags_with_data[tag]
+	var clean_tag: String = tag.strip_edges().to_lower()
+	
+	if tags_with_data.has(clean_tag):
+		return tags_with_data[clean_tag]
 	
 	var query: String = """
 		SELECT 1
@@ -2170,23 +2251,28 @@ func has_tag_data(tag: String) -> bool:
 			)
 		LIMIT 1;
 	"""
-	tag_database.query_with_bindings(query, [tag])
+	tag_database.query_with_bindings(query, [clean_tag])
 	var result: Array = tag_database.query_result
 	
 	if result.is_empty():
-		tags_with_data[tag] = false
+		tags_with_data[clean_tag] = false
 		return false
 	else:
-		tags_with_data[tag] = true
+		tags_with_data[clean_tag] = true
 		return true
 
 
-func has_tag(tag_name: String) -> bool: 
+func has_tag(tag_name: String) -> bool:
 	var clean_tag: String = tag_name.strip_edges().to_lower()
+	if clean_tag.is_empty():
+		return false
 	if loaded_tags.has(clean_tag):
 		return true
-		
-	var columns: Array = tag_database.select_rows("tags", "name = '%s'" % clean_tag, ["*"])
+	
+	tag_database.query_with_bindings(
+			"SELECT id, is_valid FROM tags WHERE name = ? LIMIT 1;",
+			[clean_tag])
+	var columns: Array = tag_database.query_result
 	if columns.is_empty():
 		return false
 	

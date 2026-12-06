@@ -60,6 +60,7 @@ func _spawn_edit_card() -> void:
 	_card.edit_mode = true
 	_card.button_visible = false
 	_card.pivot_offset = CARD_SIZE * 0.5
+	_card.focus_next_description = save_button
 	add_child(_card)
 	move_child(_card, buttons_container.get_index())
 
@@ -142,7 +143,6 @@ func close(invert: bool = false, rotate: bool = true) -> void:
 	buttons_container.visible = false
 	_is_animating = false
 	visible = false
-
 
 
 func _on_cancel_pressed() -> void:

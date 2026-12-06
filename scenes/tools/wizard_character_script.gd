@@ -676,28 +676,17 @@ func load_character(character_tag: String) -> void:
 				item.set_checked(0, false)
 			continue
 		
+		# {"headgear": {"crown": true}} -> {"crown": true}
 		var app_data: Dictionary = data.apparel[id]
-		var uses: bool = app_data.get("active", false)
+		apparel_item.set_checked(0, true)
+		apparel_item.collapsed = false
+		apparel_item.disable_folding = false
 		
-		apparel_item.set_checked(
-				0,
-				uses)
-		apparel_item.collapsed = not uses
-		apparel_item.disable_folding = not uses
-		
-		if not uses:
-			for item in apparel_item.get_children():
-				item.set_checked(0, false)
-			continue
-		
-		var subtypes: Dictionary = app_data.get("subtypes", DictUtils.EMPTY)
 		for specific in apparel_item.get_children():
-			var sub_id: String = apparel_item.get_metadata(0)
-			var use_sub: bool = subtypes.get(sub_id, false)
-			
+			var sub_id: String = specific.get_metadata(0)
 			specific.set_checked(
 					0,
-					use_sub)
+					app_data.get(sub_id, false))
 
 
 func get_names() -> PackedStringArray:
@@ -724,9 +713,7 @@ func save_character():
 				used_subtypes[subtype.get_metadata(0)] = true
 		
 		if not used_subtypes.is_empty():
-			used_clothings[id] = {
-				"active": using,
-				"subtypes": used_subtypes}
+			used_clothings[id] = used_subtypes
 	
 	var body_traits: Dictionary[String, bool] = {}
 	
