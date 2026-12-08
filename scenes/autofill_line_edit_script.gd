@@ -11,6 +11,11 @@ signal text_selected(string: String)
 @export var use_timer: bool = false
 @export var list_timeout: float = 0.2
 @export var close_on_focus_lost: bool = false
+@export var popup_on_top: bool = false:
+	set(t):
+		popup_on_top = t
+		if autofill_list != null:
+			autofill_list.top_level = t
 
 var close_event: StringName = &""
 var open_event: StringName = &""
@@ -39,6 +44,7 @@ func _ready() -> void:
 		autofill_list.grow_horizontal = Control.GROW_DIRECTION_END
 		autofill_list.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	
+	autofill_list.top_level = popup_on_top
 	text_changed.connect(on_text_changed)
 	
 	list_timer.wait_time = list_timeout
@@ -49,19 +55,24 @@ func _ready() -> void:
 	text_submitted.connect(on_text_submitted)
 	if close_on_focus_lost:
 		focus_exited.connect(_on_focus_lost, ConnectFlags.CONNECT_DEFERRED)
+	
+	if popup_on_top:
+		get_window().size_changed.connect(_on_size_changed)
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and not event.is_echo():
 		if autofill_list.has_focus():
 			if Input.is_action_just_pressed(close_event) and autofill_list.is_selected((autofill_list.item_count - 1) * list_direction):
-				grab_focus()
+				grab_focus.call_deferred(true)
+				edit.call_deferred(true)
 				autofill_list.visible = false
 				get_viewport().set_input_as_handled()
 			elif Input.is_action_just_pressed(&"ui_focus_next"):
 				text = autofill_list.get_item_metadata(autofill_list.get_selected_items()[0])
 				autofill_list.deselect_all()
-				grab_focus()
+				grab_focus.call_deferred(true)
+				edit.call_deferred(true)
 				autofill_list.visible = false
 				caret_column = text.length()
 				text_selected.emit(text)
@@ -72,13 +83,15 @@ func _input(event: InputEvent) -> void:
 					text_selected.emit(text)
 				text_submitted.emit(autofill_list.get_item_metadata(autofill_list.get_selected_items()[0]))
 				autofill_list.deselect_all()
-				grab_focus()
+				grab_focus.call_deferred(true)
+				edit.call_deferred(true)
 				caret_column = text.length()
 				autofill_list.visible = false
 				get_viewport().set_input_as_handled()
 			elif Input.is_action_just_pressed(&"ui_cancel"):
 				autofill_list.visible = false
-				grab_focus()
+				grab_focus.call_deferred(true)
+				edit.call_deferred(true)
 				caret_column = text.length()
 				get_viewport().set_input_as_handled()
 			elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"ui_right"):
@@ -92,7 +105,8 @@ func _input(event: InputEvent) -> void:
 					autofill_list.select(0)
 					get_viewport().set_input_as_handled()
 			elif event.is_pressed() and event.unicode != 0:
-				grab_focus()
+				grab_focus(true)
+				edit(true)
 		elif has_focus():
 			if Input.is_action_just_pressed(open_event) and 0 < autofill_list.item_count:
 				autofill_list.visible = true
@@ -111,6 +125,18 @@ func _input(event: InputEvent) -> void:
 func _on_focus_lost() -> void:
 	if autofill_list.visible and not autofill_list.has_focus():
 		autofill_list.visible = false
+
+
+func _on_size_changed() -> void:
+	if autofill_list.visible:
+		_recalculate_popup_dimensions()
+
+
+func _recalculate_popup_dimensions() -> void:
+	var line_pos: Vector2 = global_position
+	line_pos.y += size.y
+	autofill_list.global_position = line_pos
+	autofill_list.size.x = size.x
 
 
 func _on_timer_timeout() -> void:
@@ -152,6 +178,7 @@ func on_list_item_selected(index: int, _at_position: Vector2, mouse_button_index
 func add_items(items: Array[String], clear_items: bool = true) -> void:
 	if clear_items:
 		autofill_list.clear()
+		autofill_list.set_indexed.call_deferred("size:y", 0)
 	
 	var count: int = 0
 
@@ -171,7 +198,40 @@ func add_items(items: Array[String], clear_items: bool = true) -> void:
 				break
 
 
-func add_item(item: String, alias: String = "") -> void:
+func add_items_with_alias(items: Array[Dictionary], clear_items: bool = true) -> void:
+	if clear_items:
+		autofill_list.clear()
+		autofill_list.set_indexed.call_deferred("size:y", 0)
+	
+	var count: int = 0
+	
+	if list_direction == 0:
+		for item in items:
+			if not item.has("tag"):
+				continue
+			
+			count += 1
+			var tag: String = item["tag"]
+			var alias: String = item.get("alias", "")
+			
+			add_item(tag, alias)
+			if item_limit <= count:
+				break
+	else:
+		for item_idx in range(items.size() - 1, -1, -1):
+			var item: Dictionary = items[item_idx]
+			if not item.has("tag"):
+				continue
+			
+			count += 1
+			var tag: String = item["tag"]
+			var alias: String = item.get("alias", "")
+			add_item(tag, alias)
+			if item_limit <= count:
+				break
+
+
+func add_item(item: String, alias: String = "") -> int:
 	var idx: int = 0
 	var new_text: String = item if alias.is_empty() else item + " → " + alias
 	
@@ -181,7 +241,9 @@ func add_item(item: String, alias: String = "") -> void:
 		idx = autofill_list.add_item(new_text)
 		autofill_list.move_item(idx, 0)
 		idx = 0
+	
 	autofill_list.set_item_metadata(idx, item if alias.is_empty() else alias)
+	return idx
 
 
 func clear_list() -> void:
@@ -189,6 +251,8 @@ func clear_list() -> void:
 
 
 func show_items() -> void:
+	if popup_on_top:
+		_recalculate_popup_dimensions()
 	autofill_list.visible = true
 
 

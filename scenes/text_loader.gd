@@ -44,11 +44,21 @@ func focus_main() -> void:
 
 
 func on_accept_pressed() -> void:
-	tags_split.emit(
-			Strings.split_tags(
-					tags_text.text.strip_edges(),
-					white_space_ln_edt.text,
-					separator_ln_edt.text))
+	var split_tags: PackedStringArray = Strings.split_tags(
+		tags_text.text.strip_edges(),
+		white_space_ln_edt.text,
+		separator_ln_edt.text)
+	
+	var tags_dict: Dictionary[String, bool] = {}
+	for tag in split_tags:
+		var low: String = tag.to_lower().strip_edges()
+		tags_dict[low] = false
+	
+	var pck: PackedStringArray = []
+	for item in tags_dict:
+		pck.append(item)
+	
+	tags_split.emit(pck)
 
 
 func on_cancel_pressed() -> void:

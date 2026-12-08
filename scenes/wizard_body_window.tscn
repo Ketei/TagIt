@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bkni0cy4g4ros" path="res://addons/SmoothScroll/SmoothScrollContainer.gd" id="1_fuwrb"]
 [ext_resource type="Script" uid="uid://cb7faqhtqgv5r" path="res://scenes/wizard_body_window.gd" id="1_i8f8u"]
 [ext_resource type="Script" uid="uid://blldin7cp8c8m" path="res://addons/SmoothScroll/scroll_damper/expo_scroll_damper.gd" id="2_i8f8u"]
+[ext_resource type="PackedScene" uid="uid://djrqboi0xp74" path="res://scenes/autofill_line_edit.tscn" id="2_lmsxd"]
 
 [sub_resource type="Resource" id="Resource_lmsxd"]
 script = ExtResource("2_i8f8u")
@@ -28,6 +29,15 @@ layout_mode = 2
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 text = "Add Field"
+
+[node name="FieldAutoFill" parent="MainMenuContainer" unique_id=531316445 instance=ExtResource("2_lmsxd")]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search Field..."
+keep_editing_on_text_submit = true
+use_timer = true
+close_on_focus_lost = true
+popup_on_top = true
 
 [node name="HSeparator" type="HSeparator" parent="." unique_id=769214080]
 layout_mode = 2

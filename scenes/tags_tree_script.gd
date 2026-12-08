@@ -418,6 +418,7 @@ func sort_tags_custom() -> void:
 	
 	for item in tags:
 		var cat: int = item.get_metadata(0)["category"]
+		
 		if not group_tags.has(cat):
 			var new_group: Array[TreeItem] = []
 			group_tags[cat] = new_group

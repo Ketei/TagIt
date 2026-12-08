@@ -239,8 +239,7 @@ func get_custom_sorting() -> Array[Dictionary]:
 		var new_group: Dictionary = {
 			"group_name": group.get_text(0),
 			"group_ids": Array([], TYPE_INT, &"", null),
-			"sorting": DataManager.SortingType.ALPHABETICAL if group.get_range(1) == 0 else DataManager.SortingType.PRIORITY
-			}
+			"sorting": DataManager.SortingType.ALPHABETICAL if group.get_range(1) == 0 else DataManager.SortingType.PRIORITY}
 		for category in group.get_children():
 			new_group["group_ids"].append(category.get_metadata(0)["id"])
 		new_sorting.append(new_group)

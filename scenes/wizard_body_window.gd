@@ -2,24 +2,29 @@ class_name WizardBodyPropertiesGUI
 extends VBoxContainer
 
 
-@onready var properties_fields: VBoxContainer = $SmoothScrollContainer/PropertiesFields
-
 var _field_pool: Dictionary[String, WizardPropertyEntry] = {}
+
+@export var min_similarity: float = 0.55
 
 var menu_enabled: bool = false:
 	set(e):
 		menu_enabled = e
 		if add_field_mn != null:
 			add_field_mn.disabled = not e
+		if field_auto_fill != null:
+			field_auto_fill.editable = e
 var added_fields: Dictionary[String, Control] = {}
 var submenus: Dictionary[String, PopupMenu] = {}
-var body_entries: Dictionary[String, Dictionary]
+var body_entries: Dictionary[String, Dictionary] = {}
 
+@onready var properties_fields: VBoxContainer = $SmoothScrollContainer/PropertiesFields
 @onready var add_field_mn: MenuButton = $MainMenuContainer/AddFieldMn
+@onready var field_auto_fill: AutoFillLineEdit = $MainMenuContainer/FieldAutoFill
 
 
 func _ready() -> void:
 	add_field_mn.disabled = not menu_enabled
+	field_auto_fill.editable = menu_enabled
 	
 	var menu_popup: PopupMenu = add_field_mn.get_popup()
 	var submenu_items: Dictionary[String, Array] = {}
@@ -58,6 +63,77 @@ func _ready() -> void:
 		
 		menu_popup.add_submenu_node_item(submenu_str, pop)
 		pop.index_pressed.connect(_on_add_field_pressed.bind(pop))
+	
+	field_auto_fill.text_submitted.connect(_on_field_submitted)
+	field_auto_fill.timer_finished.connect(_on_debounce_timer_finished)
+
+
+func _on_field_submitted(text: String) -> void:
+	field_auto_fill.text = ""
+	if not body_entries.has(text) or added_fields.has(text):
+		return
+	
+	var sub: PopupMenu = submenus[text]
+	for idx in sub.item_count:
+		if sub.get_item_metadata(idx) == text:
+			sub.set_item_disabled(idx, true)
+			break
+	_add_field_internal(text, DictUtils.EMPTY, false)
+
+
+func _on_debounce_timer_finished() -> void:
+	var current_text: String = field_auto_fill.text.strip_edges().to_lower()
+	if current_text.is_empty():
+		return
+	var text_len: int = current_text.length()
+	var available_fields: Array = body_entries.keys()
+	Arrays.subtract_array(available_fields, added_fields.keys())
+	
+	var potential_options: Array[Dictionary] = []
+	var matches: Array[Dictionary] = [] # {"key": "fur", "score": 0.7584}
+	
+	for field_id:String in available_fields:
+		var display: String = body_entries[field_id].get("display", "")
+		
+		var field_slice: String = field_id.substr(0, text_len).to_lower()
+		var display_slice: String = display.substr(0, text_len).to_lower()
+		
+		var score: float = Strings.levenshtein_similarity(current_text, field_slice, min_similarity)
+		var display_score: float = 0.0 if display_slice.is_empty() else Strings.levenshtein_similarity(
+				current_text,
+				display_slice,
+				min_similarity)
+		
+		if min_similarity <= score or min_similarity <= display_score:
+			matches.append({"key": field_id, "score": maxf(score, display_score), "alias": display, "use_alias": score < display_score})
+	
+	if not matches.is_empty():
+		matches.sort_custom(
+			func (a:Dictionary, b:Dictionary) -> bool:
+				return b["score"] < a["score"])
+		
+		potential_options.assign(
+				matches.map(
+						func(i:Dictionary) -> Variant:
+							var display: String = i["alias"] if i["use_alias"] else i["key"]
+							var item: Dictionary = {
+								"key": i["key"],
+								"display": display}
+							return item))
+	
+	if not potential_options.is_empty():
+		var alias_array: Array[Dictionary] = []
+		for item in potential_options:
+			var tag: String = item["key"]
+			var display: String = item["display"]
+			
+			if tag == display:
+				alias_array.append({"tag": tag})
+			else:
+				alias_array.append({"tag": display, "alias": tag})
+		
+		field_auto_fill.add_items_with_alias(alias_array)
+		field_auto_fill.show_items()
 
 
 func get_tags() -> Array[String]:
@@ -130,15 +206,27 @@ func get_tags() -> Array[String]:
 			
 			if data.has(combine_with):
 				for cond in combine_if:
-					if cond == data[combine_with]:
-						var comb_string: String = combine_if[cond]
-						for color in color_properties[property_id]:
-							var tag: String = comb_string.format({"c": color})
-							if not tag.is_empty():
-								properties_added[property_id] = null
-								tags.append(tag)
-						combined = true
-						break
+					var type: int = typeof(data[combine_with])
+					var condition_found: bool = false
+					
+					if type == TYPE_ARRAY:
+						if data[combine_with].has(cond):
+							condition_found = true
+					elif type == TYPE_STRING:
+						if cond == data[combine_with]:
+							condition_found = true
+					
+					if not condition_found:
+						continue
+					
+					var comb_string: String = combine_if[cond]
+					for color in color_properties[property_id]:
+						var tag: String = comb_string.format({"c": color})
+						if not tag.is_empty():
+							properties_added[property_id] = null
+							tags.append(tag)
+					combined = true
+					break
 			
 			if not combined:
 				var color_str: String = properties.get(property_id, DictUtils.EMPTY).get("tag", "")

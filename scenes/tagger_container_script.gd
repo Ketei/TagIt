@@ -687,7 +687,7 @@ func generate_tag_list() -> void:
 	var id_tags: Dictionary[String, int] = {}
 	var clear_tags: Array[String] = []
 	for tag in common_tags:
-		var id: int = common_tags[tag]
+		var id: int = TagIt.get_tag_id(tag)
 		if 0 < id:
 			id_tags[tag] = id
 		else:
@@ -1135,10 +1135,18 @@ func add_tags_from_action(action: String, tags: Array[String]) -> void:
 	if tags.is_empty():
 		return
 	
+	var validated_list: Array[String] = []
+	var aliases: Dictionary[String, String] = TagIt.get_aliases_for_tags(
+			tags)
+	
+	for item in tags:
+		var alias: String = aliases.get(item, item)
+		validated_list.append(alias)
+	
 	var list: TagList = lists.get(current_list, shared_list)
 	var valid_tags: Array[String] = []
 	
-	for tag in tags:
+	for tag in validated_list:
 		if list.has_text(tag):
 			continue
 		valid_tags.append(tag)
@@ -1689,7 +1697,7 @@ func _undo_add_tag(tag: String, list: String) -> void:
 func _add_tag_to_tree(tag_id: int, tag_text: String) -> void:
 	var tag_data: Dictionary = SingletonManager.TagIt.get_tag_data_columns(tag_id, ["category_id", "tooltip"])
 	
-	var data_category: int = tag_data.get("category_id", 0)
+	var data_category: int = tag_data.get("category_id", 1)
 	var tooltip_data: Variant = tag_data.get("tooltip", "")
 	var icon: Texture2D = null
 	var color: Color = Color.WHITE

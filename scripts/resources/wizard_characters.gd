@@ -108,29 +108,24 @@ class WizardCharacter extends RefCounted:
 	var apparel: Dictionary[String, Dictionary] = {}
 	var traits: Dictionary[String, bool] = {}
 	
+	
 	func set_apparel(data: Dictionary) -> void:
 		apparel.clear()
-		for property in data: # data should have the same structure we're trying to set to apparel
-			if typeof(property) != TYPE_STRING or typeof(data[property]) != TYPE_DICTIONARY or not data[property].has_all(["active", "subtypes"]):
+		# New structure is:
+		# {"category": {"subcategory": true} }
+		for property in data:
+			if typeof(property) != TYPE_STRING or typeof(data[property]) != TYPE_DICTIONARY:
 				continue
 			
-			if typeof(data[property]["active"]) != TYPE_BOOL:
-				continue
-		
-			if typeof(data[property]["subtypes"]) != TYPE_DICTIONARY:
-				continue
-			
+			var subcat: Dictionary = data[property]
 			var subtypes: Dictionary[String, bool] = {}
+			for subtype in subcat:
+				if typeof(subcat[subtype]) == TYPE_BOOL:
+					subtypes[subtype] = subcat[subtype]
+				else:
+					subtypes[subtype] = true
 			
-			for subtype in data[property]["subtypes"]:
-				if typeof(data[property]["subtypes"][subtype]) != TYPE_BOOL:
-					continue
-				
-				subtypes[subtype] = data[property]["subtypes"][subtype]
-			
-			apparel[property] = {
-				"active": data[property]["active"],
-				"subtypes": subtypes.duplicate()}
+			apparel[property] = subtypes
 	
 	
 	func set_traits(data: Dictionary) -> void:

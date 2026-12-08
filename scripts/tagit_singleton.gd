@@ -1096,18 +1096,29 @@ func update_storage() -> void:
 		var new_characters: Dictionary[String, Dictionary] = WizardBodyData.convert_properties(
 				storage_data.character_map)
 		
-		var new_apparel: Dictionary[String, Dictionary] = {}
 		for character_id in new_characters:
+			# Old data:
+			# { "item": "active": true, "subtypes": {"sub": true} }
 			var apparel_dict: Dictionary = new_characters[character_id].get("apparel", DictUtils.EMPTY)
+			# New data:
+			# { "item": {"sub": true} }
+			var new_apparel: Dictionary[String, Dictionary] = {}
 			for apparel_item in apparel_dict:
-				if apparel_dict.has("active"):
+				if apparel_dict.has("active"): # Old data contains non-enabled too
 					if not apparel_dict["active"]:
 						continue
-				var sub_types: Dictionary[String, bool]
+				
+				var sub_types: Dictionary[String, bool] = {}
+				# Subtypes has the desired format but we only add the enabled
+				# ones
 				if apparel_dict.has("subtypes"):
-					sub_types.assign(apparel_dict["subtypes"])
+					# {"a": true, "b": false, "c": false, "d": true, ... }
+					var ap: Dictionary = apparel_dict["subtypes"]
+					for ap_subtype in ap:
+						if ap[ap_subtype]: # Only add the enabled ones
+							sub_types[ap_subtype] = true
 				new_apparel[apparel_item] = sub_types
-			new_characters[character_id]["apparel"] = apparel_dict
+			new_characters[character_id]["apparel"] = new_apparel
 		
 		storage_data.character_map = new_characters
 		current_version += 1
@@ -1514,6 +1525,49 @@ func get_aliases_consequent_names_from(tag_ids: Array[int]) -> Dictionary[int, S
 		exisiting_aliases[result["antecedent_id"]] = result["consequent_name"]
 	
 	return exisiting_aliases
+
+
+func get_aliases_for_tags(tag_names: Array[String]) -> Dictionary[String, String]:
+	var result_map: Dictionary[String, String] = {}
+	if tag_names.is_empty():
+		return result_map
+	
+	var clean_names: Array[String] = []
+	var seen: Dictionary[String, bool] = {}
+	var input_lookup: Dictionary[String, String] = {}
+	
+	for raw_name: String in tag_names:
+		var clean_name: String = raw_name.strip_edges().to_lower()
+		if clean_name.is_empty() or seen.has(clean_name):
+			continue
+		seen[clean_name] = true
+		clean_names.append(clean_name)
+		input_lookup[clean_name] = raw_name
+	
+	if clean_names.is_empty():
+		return result_map
+	
+	var placeholders: Array[String] = []
+	placeholders.resize(clean_names.size())
+	placeholders.fill("?")
+	
+	var query: String = """
+		SELECT antecedent_tag.name AS antecedent_name, consequent_tag.name AS consequent_name
+		FROM tags AS antecedent_tag
+		INNER JOIN aliases AS a ON a.antecedent = antecedent_tag.id
+		INNER JOIN tags AS consequent_tag ON consequent_tag.id = a.consequent
+		WHERE antecedent_tag.name IN (%s);
+	""" % ", ".join(placeholders)
+	
+	tag_database.query_with_bindings(query, clean_names)
+	
+	for row: Dictionary in tag_database.query_result:
+		var db_antecedent: String = str(row["antecedent_name"]).strip_edges().to_lower()
+		var consequent_name: String = str(row["consequent_name"])
+		if input_lookup.has(db_antecedent):
+			result_map[input_lookup[db_antecedent]] = consequent_name
+	
+	return result_map
 
 
 func is_name_aliased(from: String, to: String) -> bool:
