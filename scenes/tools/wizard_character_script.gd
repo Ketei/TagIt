@@ -8,7 +8,7 @@ var current_selected: TreeItem = null:
 		current_selected = new_current
 		var unblocked: bool = current_selected != null
 		body_properties_window.menu_enabled = unblocked
-		clothing_tree.get_root().collapsed = not unblocked
+		character_clothing.root_visible = unblocked
 		traits_tree.get_root().collapsed = not unblocked
 		species_ln_edt.editable = unblocked
 		body_opt_btn.disabled = not unblocked
@@ -18,6 +18,8 @@ var current_selected: TreeItem = null:
 		lore_age_opt_btn.disabled = not unblocked
 var data_store: TagItStorage = null
 var color_node: TreeItem = null
+
+var character_clothing: WizardClothingTree
 
 @onready var character_tree: Tree = $MainPanel/MainContainer/CharactersContainer/CharacterTree
 @onready var char_label: Label = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/CharacterContainer/CharLabel
@@ -30,7 +32,6 @@ var color_node: TreeItem = null
 @onready var lore_age_opt_btn: OptionButton = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/AgeContainer/LoreContainer/LoreAgeOptBtn
 @onready var body_opt_btn: OptionButton = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerA/BodyMainContainer/BodyContainer/BodyOptBtn
 
-@onready var clothing_tree: Tree = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB/ClothingContainer/ClothingTree
 @onready var traits_tree: Tree = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB/TraitsContainer/TraitsTree
 
 @onready var new_character_button: Button = $MainPanel/MainContainer/CharactersContainer/HeaderContainer/NewCharacterButton
@@ -47,15 +48,15 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var clothing_container: VBoxContainer = $MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB/ClothingContainer
+	character_clothing = WizardClothingTree.new()
+	character_clothing.root_visible = false
+	clothing_container.add_child(character_clothing)
+	
 	character_tree.create_item()
 	traits_tree.create_item()
-	clothing_tree.create_item()
-	#body_texture_tree.create_item()
 	
-	clothing_tree.set_column_title(0, "Apparel Item")
 	traits_tree.set_column_title(0, "Visible Body Trait")
-	#body_texture_tree.set_column_title(0, "Body Part")
-	#body_texture_tree.set_column_title(1, "Property")
 	
 	data_store = TagItStorage.get_storage()
 	
@@ -130,35 +131,14 @@ func _ready() -> void:
 		if body_trait.has("tooltip") and not body_trait["tooltip"].is_empty():
 			new_trait.set_tooltip_text(0, body_trait["tooltip"])
 	
-	for wear_item in TagItWizard.CLOTHING:
-		var clothing_part: TreeItem = clothing_tree.get_root().create_child()
-		clothing_part.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-		clothing_part.set_text(0, wear_item["section"])
-		clothing_part.set_editable(0, true)
-		if wear_item.has("tooltip") and not wear_item["tooltip"].is_empty():
-			clothing_part.set_tooltip_text(0, wear_item["tooltip"])
-		clothing_part.set_metadata(0, wear_item["tag"])
-		for subitem:Dictionary in wear_item["options"]:
-			var new_sub: TreeItem = clothing_part.create_child()
-			new_sub.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-			new_sub.set_editable(0, true)
-			new_sub.set_text(0, subitem["title"])
-			new_sub.set_metadata(0, subitem["tag"])
-			if subitem.has("tooltip") and not subitem["tooltip"].is_empty():
-				new_sub.set_tooltip_text(0, subitem["tooltip"])
-				
-		clothing_part.collapsed = true
-		clothing_part.disable_folding = true
-	
 	gender_opt_btn.select(0)
 	lore_gender_opt.select(0)
 	age_opt_btn.select(4)
 	lore_age_opt_btn.select(0)
 	
-	clothing_tree.get_root().collapsed = true
 	traits_tree.get_root().collapsed = true
 	
-	clothing_tree.item_edited.connect(_on_clothing_item_edited)
+	character_clothing.item_edited.connect(_on_clothing_item_edited)
 	character_tree.item_selected.connect(_on_item_selected)
 	new_character_button.pressed.connect(_on_new_character_pressed)
 	gender_opt_btn.item_selected.connect(_on_something_changed)
@@ -272,10 +252,6 @@ func _on_new_character_pressed() -> void:
 
 
 func _on_clothing_item_edited() -> void:
-	var item: TreeItem = clothing_tree.get_edited()
-	item.disable_folding = not item.is_checked(0)
-	if item.disable_folding != item.collapsed:
-		item.collapsed = item.disable_folding
 	_on_something_changed()
 
 
@@ -600,9 +576,7 @@ func _on_import_characters_finished(path: String, dialog: FileDialog, success: b
 
 
 func clear_clothing() -> void:
-	for top_clothing in clothing_tree.get_root().get_children():
-		top_clothing.call_recursive(&"set_checked", 0, false)
-		top_clothing.set_collapsed_recursive(true)
+	character_clothing.reset_state()
 
 
 func clear_traits() -> void:
@@ -666,27 +640,7 @@ func load_character(character_tag: String) -> void:
 				0,
 				use_trait)
 	
-	for apparel_item in clothing_tree.get_root().get_children():
-		var id: String = apparel_item.get_metadata(0)
-		if not data.apparel.has(id):
-			apparel_item.set_checked(0, false)
-			apparel_item.collapsed = true
-			apparel_item.disable_folding = true
-			for item in apparel_item.get_children():
-				item.set_checked(0, false)
-			continue
-		
-		# {"headgear": {"crown": true}} -> {"crown": true}
-		var app_data: Dictionary = data.apparel[id]
-		apparel_item.set_checked(0, true)
-		apparel_item.collapsed = false
-		apparel_item.disable_folding = false
-		
-		for specific in apparel_item.get_children():
-			var sub_id: String = specific.get_metadata(0)
-			specific.set_checked(
-					0,
-					app_data.get(sub_id, false))
+	character_clothing.set_state(data.apparel)
 
 
 func get_names() -> PackedStringArray:
@@ -699,21 +653,7 @@ func get_names() -> PackedStringArray:
 func save_character():
 	var properties: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
-	var used_clothings: Dictionary[String, Dictionary] = {}
-	
-	for clothing in clothing_tree.get_root().get_children():
-		var using: bool = clothing.is_checked(0)
-		if not using:
-			continue
-		
-		var id: String = clothing.get_metadata(0)
-		var used_subtypes: Dictionary[String, bool] = {}
-		for subtype in clothing.get_children():
-			if subtype.is_checked(0):
-				used_subtypes[subtype.get_metadata(0)] = true
-		
-		if not used_subtypes.is_empty():
-			used_clothings[id] = used_subtypes
+	var used_clothings: Dictionary[String, Dictionary] = character_clothing.get_state()
 	
 	var body_traits: Dictionary[String, bool] = {}
 	

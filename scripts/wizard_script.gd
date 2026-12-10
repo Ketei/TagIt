@@ -1546,7 +1546,7 @@ var current_character: String = "":
 		lore_age_opt_btn.disabled = not valid_character
 		apply_character_btn.disabled = not valid_character
 		save_char_btn.disabled = not valid_character
-		clothing_tree.get_root().collapsed = not valid_character
+		character_clothing.root_visible = valid_character
 		body_traits.get_root().collapsed = not valid_character
 		body_properties_window.menu_enabled = valid_character
 		if not valid_character:
@@ -1555,7 +1555,6 @@ var color_node: TreeItem = null
 var current_page: int = 0:
 	set(new_current):
 		if current_page < 5 and new_current == 5:
-			#populate_characters_penetration()
 			update_penetrationg_tree()
 		current_page = new_current
 		previous_button.text = "Return" if current_page == 0 else "Previous"
@@ -1566,7 +1565,7 @@ var current_page: int = 0:
 var _applying_character: bool = false
 var body_data: Dictionary[String, Dictionary] = {}
 
-
+var character_clothing: WizardClothingTree
 var current_project_size: Vector2 = Vector2(310, 34)
 
 @onready var title_label: Label = $MainPanel/MainContainer/TitleLabel
@@ -1585,7 +1584,6 @@ var current_project_size: Vector2 = Vector2(310, 34)
 @onready var gender_lore_opt_btn: OptionButton = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/AgeGenderContainer/HBoxContainer/GenderLoreContainer/GenderLoreOptBtn
 @onready var age_opt_btn: OptionButton = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/AgeGenderContainer/AgeMainContainer/AgeContainer/AgeOptBtn
 @onready var lore_age_opt_btn: OptionButton = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/AgeGenderContainer/AgeMainContainer/LoreAgeContainer/LoreAgeOptBtn
-@onready var clothing_tree: Tree = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/ClothingTree
 @onready var body_traits: Tree = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/BodyTraits
 @onready var character_tag_ln_edt: LineEdit = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/NameContainer/CharacterTagLnEdt
 
@@ -1664,8 +1662,14 @@ var current_project_size: Vector2 = Vector2(310, 34)
 func _ready() -> void:
 	body_data = WizardBodyData.get_body_entries()
 	
+	var clothing_parent: VBoxContainer = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others
+	character_clothing = WizardClothingTree.new()
+	character_clothing.root_visible = false
+	
+	clothing_parent.add_child(character_clothing)
+	clothing_parent.move_child(character_clothing, 0)
+	
 	characters_tree.create_item()
-	clothing_tree.create_item()
 	body_traits.create_item()
 	pose_tree.create_item()
 	penetration_tree.create_item()
@@ -1674,7 +1678,6 @@ func _ready() -> void:
 	
 	year_opt_btn.value = Time.get_datetime_dict_from_system().year
 	
-	clothing_tree.set_column_title(0, "Apparel Item")
 	body_traits.set_column_title(0, "Visible Body Trait")
 	
 	sex_tree.set_column_expand(0, true)
@@ -1704,30 +1707,7 @@ func _ready() -> void:
 	
 	media_type_opt_btn.get_popup().max_size.y = 200
 	
-	clothing_tree.get_root().collapsed = true
 	body_traits.get_root().collapsed = true
-	
-	for wear_item:Dictionary in CLOTHING:
-		var clothing_part: TreeItem = clothing_tree.get_root().create_child()
-		clothing_part.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-		clothing_part.set_text(0, wear_item["section"])
-		clothing_part.set_editable(0, true)
-		if wear_item.has("tooltip") and not wear_item["tooltip"].is_empty():
-			clothing_part.set_tooltip_text(0, wear_item["tooltip"])
-		# TODO Check what this change involves on other parts of the code.
-		clothing_part.set_metadata(0, wear_item["tag"]) # Changed idx to tag for id
-		
-		for subitem:Dictionary in wear_item["options"]:
-			var new_sub: TreeItem = clothing_part.create_child()
-			new_sub.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
-			new_sub.set_editable(0, true)
-			new_sub.set_text(0, subitem["title"])
-			# TODO check what this change involves.
-			new_sub.set_metadata(0, subitem["tag"]) # Using tag as ID now
-			if subitem.has("tooltip") and not subitem["tooltip"].is_empty():
-				new_sub.set_tooltip_text(0, subitem["tooltip"])
-		clothing_part.collapsed = true
-		clothing_part.disable_folding = true
 	
 	for body_trait in BODY_TRAITS:
 		var new_trait: TreeItem = body_traits.get_root().create_child()
@@ -1760,11 +1740,9 @@ func _ready() -> void:
 	coloring_type_opt_btn.item_selected.connect(_on_colored_option_selected)
 	shading_type_opt_btn.item_selected.connect(_on_shading_option_selected)
 	bg_type_opt_btn.item_selected.connect(on_bg_type_selected)
-	clothing_tree.item_edited.connect(_on_cloth_item_edited)
 	reset_zoom_btn.pressed.connect(on_reset_zoom_button_pressed)
 	minimize_image_btn.pressed.connect(on_minimize_button_pressed)
 	close_wizard_btn.pressed.connect(_on_close_wizard_pressed)
-	clothing_tree.focus_exited.connect(_on_character_item_tree_focus_lost.bind(clothing_tree))
 	body_traits.focus_exited.connect(_on_character_item_tree_focus_lost.bind(body_traits))
 	character_tag_ln_edt.timer_finished.connect(_on_autofil_timer_finished)
 	character_tag_ln_edt.text_selected.connect(_on_text_selected)
@@ -1903,28 +1881,6 @@ func _on_close_wizard_pressed() -> void:
 	wizard_finished.emit(false, [])
 
 
-func _on_cloth_item_edited() -> void:
-	var edited: TreeItem = clothing_tree.get_edited()
-	
-	if edited.get_parent() != clothing_tree.get_root():
-		return
-	
-	edited.disable_folding = not edited.is_checked(0)
-	if edited.disable_folding and not edited.collapsed:
-		edited.collapsed = true
-	elif not edited.disable_folding and edited.collapsed:
-		edited.collapsed = false
-
-
-#func _on_character_text_submitted(_text: String) -> void:
-	#_on_character_name_focus_lost()
-
-
-#func _on_character_name_focus_lost() -> void:
-	#var character_text: String = character_tag_ln_edt.text.strip_edges().to_lower()
-	#if storage.has_character(character_text):
-		#apply_character(character_text)
-
 func _on_apply_character_pressed() -> void:
 	var character_text: String = character_tag_ln_edt.text.strip_edges().to_lower()
 	if storage.has_character(character_text):
@@ -1947,41 +1903,8 @@ func apply_character(tag: String) -> void:
 	
 	clear_body_settings()
 	body_properties_window.set_state(data.properties)
-	#for target in body_texture_tree.get_root().get_children():
-		#var prop_tag: String = target.get_metadata(0)["tag"]
-		#if not data.properties.has(prop_tag):
-			#target.set_checked(0, false)
-			#target.disable_folding = true
-			#continue
-		#
-		#var prop_data: Dictionary = data.properties[target.get_metadata(0)["tag"]]
-		#var uses_prop: bool = prop_data.get("use", false)
-		#target.set_checked(0, uses_prop)
-		#target.disable_folding = false
-		#
-		#for sub_prop in target.get_children():
-			#if sub_prop.get_metadata(0)["index"] < 0:
-				#for saved_prop in prop_data["properties"]:
-					#if saved_prop["index"] != sub_prop.get_metadata(0)["index"]:
-						#continue
-					#var items: Array[String] = saved_prop["value"]
-					#sub_prop.set_text(1, str(items.size(), " item " if items.size() == 1 else " items ", "selected"))
-					#sub_prop.get_metadata(1)["selected_ids"].clear()
-					#sub_prop.get_metadata(1)["selected_ids"].assign(items)
-					#break
-			#else:
-				#for saved_prop in prop_data["properties"]:
-					#if saved_prop["index"] < 0:
-						#continue
-					#if sub_prop.get_metadata(0)["id"] == saved_prop["id"]:
-						#if sub_prop.get_cell_mode(1) == saved_prop["mode"]:
-							#match sub_prop.get_cell_mode(1):
-								#TreeItem.CELL_MODE_RANGE:
-									#sub_prop.set_range(1, saved_prop["value"])
-								#TreeItem.CELL_MODE_CHECK:
-									#sub_prop.set_checked(1, saved_prop["value"])
-						#break
-	#
+	character_clothing.set_state(data.apparel)
+	
 	for trait_enabled in body_traits.get_root().get_children():
 		var enabled: bool = data.traits.get(
 				trait_enabled.get_metadata(0),
@@ -1989,43 +1912,6 @@ func apply_character(tag: String) -> void:
 		trait_enabled.set_checked(
 				0,
 				enabled)
-	
-	for apparel_item in clothing_tree.get_root().get_children():
-		var id: String = apparel_item.get_metadata(0)
-		
-		if not data.apparel.has(id):
-			apparel_item.set_checked(0, false)
-			apparel_item.collapsed = true
-			apparel_item.disable_folding = true
-			
-			for sub_item in apparel_item.get_children():
-				sub_item.set_checked(0, false)
-			continue
-		
-		var ap_data: Dictionary = data.apparel[id]
-		var use: bool = ap_data.get("active", false)
-		apparel_item.disable_folding = not use
-		apparel_item.set_checked(
-				0,
-				use)
-		
-		if not use:
-			for sub_item in apparel_item.get_children():
-				sub_item.set_checked(0, false)
-			continue
-		
-		var subtypes: Dictionary = ap_data.get("subtypes", DictUtils.EMPTY)
-		for specific in apparel_item.get_children():
-			var sub_id: String = specific.get_metadata(0)
-			var uses_sub: bool = subtypes.get(sub_id)
-			specific.set_checked(
-					0,
-					uses_sub)
-		
-		var is_active: bool = data.apparel[apparel_item.get_metadata(0)].get("active", false)#["active"]
-		apparel_item.disable_folding = not is_active
-		if not apparel_item.collapsed and not is_active:
-			apparel_item.collapsed = true
 	
 	_applying_character = false
 
@@ -2364,8 +2250,8 @@ func clear_character() -> void:
 	age_opt_btn.select(4)
 	lore_age_opt_btn.select(0)
 	body_properties_window.clear()
+	character_clothing.reset_state()
 	
-	clothing_tree.get_root().call_recursive(&"set_checked", 0, false)
 	body_traits.get_root().call_recursive(&"set_checked", 0, false)
 
 
@@ -2418,17 +2304,7 @@ func on_bg_type_selected(bg_type: int) -> void:
 func save_character() -> void:
 	var body_textures: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
-	var used_clothing: Dictionary[String, Dictionary] = {}
-	
-	for check in clothing_tree.get_root().get_children():
-		if not check.is_checked(0):
-			continue
-		
-		var subtypes: Dictionary[String, bool] = {}
-		for subtype in check.get_children():
-			if subtype.is_checked(0):
-				subtypes[subtype.get_metadata(0)] = true
-		used_clothing[check.get_metadata(0)] = subtypes
+	var used_clothing: Dictionary[String, Dictionary] = character_clothing.get_state()
 	
 	var selected_traits: Dictionary = {}
 	
@@ -2458,28 +2334,10 @@ func save_wizard_character() -> void:
 	
 	var canon_gender: String = gender_lore_opt_btn.get_selected_metadata()
 	var canon_age: String = lore_age_opt_btn.get_selected_metadata()
-	var apparel: Dictionary[String, Dictionary] = {}
+	var apparel: Dictionary[String, Dictionary] = character_clothing.get_state()
 	var traits: Dictionary[String, bool] = {}
 	var properties: Dictionary[String, Dictionary] = body_properties_window.get_state()
 	
-	for apparel_tree in clothing_tree.get_root().get_children():
-		var active: bool = apparel_tree.is_checked(0)
-		if not active:
-			continue
-		
-		var section_id: String = apparel_tree.get_metadata(0) # ID is stored as metadata on column 0
-		var target: Dictionary[String, bool] = {}
-		for subapparel in apparel_tree.get_children():
-			if not subapparel.is_checked(0):
-				continue
-			
-			var cloth_id: String = subapparel.get_metadata(0) # ID stored here
-			target[cloth_id] = true
-		
-		if target.is_empty():
-			continue
-		
-		apparel[section_id] = target
 	
 	for trait_tree in body_traits.get_root().get_children():
 		var id: String = trait_tree.get_metadata(0)
@@ -2537,28 +2395,7 @@ func _on_character_selected() -> void:
 	body_properties_window.set_state(dict["bodies"])
 	
 	var clothing: Dictionary = dict["clothing"]
-	
-	for cloth_section in clothing_tree.get_root().get_children():
-		var section_id: String = cloth_section.get_metadata(0) # ID is stored as metadata on column 0
-		var is_disabled: bool = not clothing.has(section_id)
-		
-		cloth_section.set_checked(
-				0,
-				not is_disabled)
-		cloth_section.collapsed = is_disabled
-		cloth_section.disable_folding = is_disabled
-		
-		if is_disabled:
-			for sub_type in cloth_section.get_children():
-				sub_type.set_checked(0, false)
-			continue
-		
-		var subtypes: Dictionary = clothing.get(section_id, DictUtils.EMPTY)
-		for sub_type in cloth_section.get_children():
-			var sub_id: String = sub_type.get_metadata(0)
-			sub_type.set_checked(
-					0,
-					subtypes.get(sub_id, false))
+	character_clothing.set_state(clothing)
 	
 	var traits_dict: Dictionary = dict["traits"]
 	for bod_trait in body_traits.get_root().get_children():

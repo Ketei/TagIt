@@ -3,6 +3,7 @@ extends RefCounted
 
 
 const EXPORT_PATH: String = "user://wizard_entries.json"
+const CLOTH_EXPORT_PATH: String = "user://clothing_entries.json"
 
 enum PropertyMode {
 	DROPDOWN = 0,
@@ -1419,6 +1420,528 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 	}}
 
 
+const CLOTHING_ENTRIES: Dictionary[String, Dictionary] = {
+	"armwear": {
+		"display": "Armwear",
+		"tag": "armwear",
+		"only_tag": "armwear only",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"tooltip": "Articles of clothing designed to cover a considerable part of the arm and sometimes the hands",
+		"entries": {
+			"arm_warmer": {
+				"display": "Arm Warmers",
+				"tag": "arm warmers",
+				"only_tag": "arm warmers only"},
+			"bridal_gauntlets": {
+				"display": "Bridal Gauntlets",
+				"tag": "bridal gauntlets",
+				"only_tag": "bridal gauntlets only",
+				"tooltip": "Long, tight-fitting gloves,\nsecured around the middle finger"},
+			"detached_sleeves": {
+				"display": "Detached Sleeves",
+				"tag": "detached sleeves"},
+			"elbow_gloves": {
+				"display": "Elbow Gloves",
+				"tag": "Elbow Gloves"},
+			"fishnet": {
+				"display": "Fishnet Armwear",
+				"tag": "fishnet armwear"},
+			"wrist_warmer": {
+				"display": "Wrist Warmers",
+				"tag": "wrist warmers"}}},
+	"bottomwear": {
+		"display": "Bottomwear",
+		"tag": "bottomwear",
+		"only_tag": "bottomwear only",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"tooltip": "Clothing worn on the lower and outermost part of the body around the pelvic region",
+		"entries": {
+			"loincloth": {
+				"display": "Loincloth",
+				"tag": "loincloth",
+				"only_tag": "loincloth only"},
+			"pants": {
+				"display": "Pants",
+				"tag": "pants",
+				"only_tag": "pants only"},
+			"shorts": {
+				"display": "Shorts",
+				"tag": "shorts",
+				"only_tag": "shorts only"},
+			"skirt": {
+				"display": "Skirt",
+				"tag": "skirt",
+				"only_tag": "skirt only"}}},
+	"chastity": {
+		"display": "Chastity",
+		"tag": "chastity device",
+		"only_tag": "chastity device only",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"tooltip": "A lockable BDSM device that limits access to the genitals",
+		"entries": {
+			"cage": {
+				"display": "Chastity Cage",
+				"tag": "chastity cage",
+				"only_tag": "chastity cage only"},
+			"belt": {
+				"display": "Chastity Belt",
+				"tag": "chastity belt",
+				"only_tag": "chastity belt only"},
+			"bra": {
+				"display": "Chastity Bra",
+				"tag": "chastity bra"}}},
+	"collar": {
+		"display": "Collar",
+		"tag": "collar",
+		"only_tag": "collar only",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"tooltip": "A device that snaps, buckles, and/or otherwise secures/locks around one's neck.",
+		"entries": {
+			"chain": {
+				"display": "Chain Collar",
+				"tag": "chain collar"},
+			"frilly": {
+				"display": "Frilly Collar",
+				"tag": "frilly collar",
+				"tooltip": "A collar decorated with frills or similar ornamentation"},
+			"leather": {
+				"display": "Leather Collar",
+				"tag": "leather collar"},
+			"metal": {
+				"display": "Metal Collar",
+				"tag": "metal collar"},
+			"shock": {
+				"display": "Shock Collar",
+				"tag": "shock collar"},
+			"spiked": {
+				"display": "Spiked Collar",
+				"tag": "spiked collar"},
+			"studded": {
+				"display": "Studded Collar",
+				"tag": "studded collar"}}},
+	"diaper": {
+		"display": "Diaper",
+		"tag": "diaper",
+		"include_standalone": StandaloneMode.ALWAYS,
+		"only_tag": "diaper only",
+		"tooltip": "A type of underwear, recognized by its puffed out appearance, that allows one to release waste without the use of a toilet.",
+		"entries": {
+			"abu": {
+				"display": "ABUniverse",
+				"tag": "abuniverse"},
+			"cloth": {
+				"display": "Cloth Diaper",
+				"tag": "cloth diaper"},
+			"frilly": {
+				"display": "Frilly Diaper",
+				"tag": "frilly diaper"},
+			"pullup": {
+				"display": "Pull-Ups",
+				"tag": "pull-ups (diaper)"}}},
+	"eyewear": {
+		"display": "Eyewear",
+		"tag": "eyewear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "eyewear only",
+		"tooltip": "Items designed to be worn over\nyour eyes, usually to protect them",
+		"entries": {
+			"blinders": {
+				"display": "Blinders",
+				"tag": "blinders"},
+				"blindfold": {
+					"display": "Blindfold",
+					"tag": "blindfold",
+					"only_tag": "blindfold only"},
+				"patch": {
+					"display": "Eye patch",
+					"tag": "eye patch",
+					"only_tag": "eye patch only"},
+				"glasses": {
+					"display": "Glasses",
+					"tag": "glasses",
+					"only_tag": "glasses only"},
+				"goggles": {
+					"display": "Goggles",
+					"tag": "goggles",
+					"only_tag": "googles only"},
+				"monocle": {
+					"display": "Monocle",
+					"tag": "monocle",
+					"only_tag": "monocle only"},
+				"shutter_shades": {
+					"display": "Shutter shades",
+					"tag": "shutter shades"},
+				"sunglasses": {
+					"display": "Sunglasses",
+					"tag": "sunglasses",
+					"only_tag": "sunglasses only"},
+				"visor": {
+					"display": "Visor",
+					"tag": "visor",
+					"only_tag": "visor only"}}},
+	"footwear": {
+		"display": "Footwear",
+		"tag": "footwear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "footwear only",
+		"tooltip": "A clothing item typically worn on the feet",
+		"entries": {
+			"boots": {
+				"display": "Boots",
+				"tag": "boots",
+				"only_tag": "boots only"},
+			"crocs": {
+				"display": "Crocs",
+				"tag": "crocs"},
+			"fishnet_footwear": {
+				"display": "Fishnet footwear",
+				"tag": "fishnet footwear"},
+			"foot_wraps": {
+				"display": "Foot wraps",
+				"tag": "foot wraps"},
+			"high_heels": {
+				"display": "High heels",
+				"tag": "high heels",
+				"only_tag": "high heels only"},
+			"mary_janes": {
+				"display": "Mary janes",
+				"tag": "mary janes"},
+			"sandals": {
+				"display": "Sandals",
+				"tag": "sandals",
+				"only_tag": "sandals only"},
+			"slippers": {
+				"display": "Slippers",
+				"tag": "slippers",
+				"only_tag": "slippers only"},
+			"sneakers": {
+				"display": "Sneakers",
+				"tag": "sneakers",
+				"only_tag": "sneakers only"},
+			"socks": {
+				"display": "Socks",
+				"tag": "socks",
+				"only_tag": "socks only"}}},
+	"handwear": {
+		"display": "Handwear",
+		"tag": "handwear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "handwear only",
+		"tooltip": "Clothing that is designed to be worn on hands",
+		"entries": {
+			"boxing_gloves": {
+				"display": "Boxing gloves",
+				"tag": "boxing gloves",
+				"only_tag": "boxing gloves only"},
+			"fishnet_handwear": {
+				"display": "Fishnet handwear",
+				"tag": "fishnet handwear"},
+			"gloves": {
+				"display": "Gloves",
+				"tag": "gloves",
+				"only_tag": "gloves only"},
+			"mittens": {
+				"display": "Mittens",
+				"tag": "mittens",
+				"only_tag": "mittens only"},
+			"oven_mitts": {
+				"display": "Oven mitts",
+				"tag": "oven mitts",
+				"only_tag": "oven mitts only"}}},
+	"headwear": {
+		"display": "Headwear",
+		"tag": "headwear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "headwear only",
+		"tooltip": "Articles of clothing worn on the head.",
+		"entries": {
+			"hat": {
+				"display": "Hat",
+				"tag": "hat",
+				"only_tag": "hat only"},
+			"hat_with_feather": {
+				"display": "Hat feather",
+				"tag": "hat feather"},
+			"headkerchief": {
+				"display": "Headkerchief",
+				"tag": "headkerchief",
+				"only_tag": "headkerchief only"},
+			"headscarf": {
+				"display": "Headscarf",
+				"tag": "headscarf",
+				"only_tag": "headscarf only"},
+			"hood": {
+				"display": "Hood",
+				"tag": "hood",
+				"only_tag": "hood only"}}},
+	"headgear": {
+		"display": "Headgear",
+		"tag": "headgear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "headgear only",
+		"tooltip": "An article of non-clothing headpiece designed to be worn on the head",
+		"entries": {
+			"crown": {
+				"display": "Crown",
+				"tag": "crown",
+				"only_tag": "crown only"},
+			"headset": {
+				"display": "Headset",
+				"tag": "headset",
+				"only_tag": "headset only",
+				"tooltip": "HGeadphones with an attached microphone, a visual device, or a both"},
+			"headphones": {
+				"display": "Headphones",
+				"tag": "headphones",
+				"only_tag": "headphones only",
+				"tooltip": "A pair of small loudspeakers held close to someone's ears"},
+			"helmet": {
+				"display": "Helmet",
+				"tag": "helmet",
+				"only_tag": "helmet only"}}},
+	"jewelry": {
+		"display": "Jewelry",
+		"tag": "jewelry",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "jewelry only",
+		"tooltip": "Accessories usually worn as vanity objects.",
+		"entries": {
+			"armlet": {
+				"display": "Armlet",
+				"tag": "armlet",
+				"only_tag": "armlet only"},
+			"anklet": {
+				"display": "Anklet",
+				"tag": "anklet",
+				"only_tag": "anklet only"},
+			"bangle": {
+				"display": "Bangle",
+				"tag": "bangle",
+				"tooltip": "A rigid bracelet or anklet.",
+				"only_tag": "bangle only"},
+			"bracelet": {
+				"display": "Bracelet",
+				"tag": "bracelet",
+				"only_tag": "bracelet only"},
+			"brooch": {
+				"display": "Brooch",
+				"tag": "brooch",
+				"only_tag": "brooch only"},
+			"circlet": {
+				"display": "Circlet",
+				"tag": "circlet",
+				"only_tag": "circlet only"},
+			"medallion": {
+				"display": "Medallion",
+				"tag": "medallion",
+				"only_tag": "medallion only"},
+			"necklace": {
+				"display": "Necklace",
+				"tag": "necklace",
+				"only_tag": "necklace only"},
+			"pendant": {
+				"display": "Pendant",
+				"tag": "pendant",
+				"only_tag": "pendant only"},
+			"ring": {
+				"display": "Ring",
+				"tag": "ring (jewelry)",
+				"only_tag": "ring only"},
+			"torc": {
+				"display": "Torc",
+				"tag": "torc",
+				"tooltip": "A large, single-piece, rigid or stiff neck ring in metal\nThe great majority are open at the front"},
+			"usekh": {
+				"display": "Usekh",
+				"tag": "usekh",
+				"tooltip": "A type of broad collar or necklace often depicted worn by egyptian gods."},
+			"pectoral": {
+				"display": "Egyptian Pectoral",
+				"tag": "pectoral (jewelry)",
+				"tooltip": "Egyptian jewelry worn upon the neck or chest.\nUnlike the usekh it doesn't cover fully the shoulders."},
+			"tribal_jewelry": {
+				"display": "Tribal",
+				"tag": "tribal jewelry"}}},
+	"legwear": {
+		"display": "Legwear",
+		"tag": "legwear",
+		"only_tag": "legwear only",
+		"tooltip": "Garments worn on legs",
+		"entries": {
+			"fishnet_legwear": {
+				"display": "Fishnet",
+				"tag": "fishnet legwear"},
+			"knee_highs": {
+				"display": "Knee Highs",
+				"tag": "knee highs"},
+			"leggings": {
+				"display": "Leggings",
+				"tag": "leggings",
+				"only_tag": "leggings only"},
+			"leg_warmers": {
+				"display": "Leg Warmers",
+				"tag": "leg warmers",
+				"only_tag": "leg warmers only"},
+			"leg_wraps": {
+				"display": "Leg Wraps",
+				"tag": "leg wraps"},
+			"pantyhose": {
+				"display": "Pantyhose",
+				"tag": "pantyhose",
+				"only_tag": "pantyhose only"},
+			"stockings": {
+				"display": "Stockings",
+				"tag": "stockings",
+				"only_tag": "stockings only"},
+			"tights": {
+				"display": "Tights",
+				"tag": "tights",
+				"only_tag": "tights only"},
+			"thigh_highs": {
+				"display": "Thigh Highs",
+				"tag": "thigh highs",
+				"only_tag": "thigh highs only"}}},
+	"tail_acc": {
+		"display": "Tail Accessory",
+		"tag": "tail accessory",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "accessories only",
+		"tooltip": "Decorative accessories placed on the tail",
+		"entries": {
+			"bag": {
+				"display": "Tail bag",
+				"tag": "tail bag"},
+			"band": {
+				"display": "Tailband",
+				"tag": "tailband"},
+			"bell": {
+				"display": "Tail bell",
+				"tag": "tail bell"},
+			"belt": {
+				"display": "Tail belt",
+				"tag": "tail belt"},
+			"collar": {
+				"display": "Tail collar",
+				"tag": "tail collar"},
+			"garter": {
+				"display": "Tail garter",
+				"tag": "tail garter"},
+			"ornament": {
+				"display": "Tail ornament",
+				"tag": "tail ornament"},
+			"ribbon": {
+				"display": "Tail ribbon",
+				"tag": "tail ribbon"}}},
+	"tail_jewelry": {
+		"display": "Tail Jewelry",
+		"tag": "tail jewelry",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "jewelry only",
+		"tooltip": "Jewelry that is placed on the tail",
+		"entries": {
+			"bangle": {
+				"display": "Tail Bangle",
+				"tag": "tail bangle",
+				"tooltip": "A rigid ring worn on the tail."},
+			"bracelet": {
+				"display": "Tail Bracelet",
+				"tag": "tail bracelet"},
+			"ring": {
+				"display": "Tail Ring",
+				"tag": "tail ring"},
+			"ring_piercing": {
+				"display": "Tail Ring Piercing",
+				"tag": "tail ring (piercing)"}}},
+	"tail_wear": {
+		"display": "Tail Clothing",
+		"tag": "tail clothing",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"tooltip": "Clothing designed to be worn on the tail",
+		"entries": {
+			"fishnet": {
+				"display": "Fishnet Tailwear",
+				"tag": "fishnet tailwear"},
+			"sleeve": {
+				"display": "Tail sleeve",
+				"tag": "tail sleeve"},
+			"stocking": {
+				"display": "Tail stocking",
+				"tag": "tail stocking"},
+			"warmer": {
+				"display": "Tail warmer",
+				"tag": "tail warmer"}}},
+	"topwear": {
+		"display": "Topwear",
+		"tag": "topwear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "topwear only",
+		"tooltip": "A garment that covers the upper body",
+		"entries": {
+			"coat": {
+				"display": "Coat",
+				"tag": "coat",
+				"only_tag": "coat only"},
+			"jacket": {
+				"display": "Jacket",
+				"tag": "jacket",
+				"only_tag": "jacket only"},
+			"shirt": {
+				"display": "Shirt",
+				"tag": "shirt",
+				"only_tag": "shirt only"},
+			"sweater": {
+				"display": "Sweater",
+				"tag": "sweater",
+				"only tag": "sweater only"},
+			"vest": {
+				"display": "Vest",
+				"tag": "vest",
+				"only_tag": "vest only"}}},
+	"underwear": {
+		"display": "Underwear",
+		"tag": "underwear",
+		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"only_tag": "underwear only",
+		"tooltip": "Clothing designed to be worn underneath other clothing",
+		"entries": {
+			"boxer_briefs": {
+				"display": "Boxer briefs",
+				"tag": "boxer briefs",
+				"only_tag": "boxer briefs only"},
+			"boxers": {
+				"display": "Boxers",
+				"tag": "boxers (clothing)",
+				"only_tag": "boxers only"},
+			"boy_shorts": {
+				"display": "Boy shorts",
+				"tag": "boy shorts"},
+			"bra": {
+				"display": "Bra",
+				"tag": "bra",
+				"only_tag": "bra only"},
+			"briefs": {
+				"display": "Briefs",
+				"tag": "briefs",
+				"only_tag": "briefs only"},
+			"jockstrap": {
+				"display": "Jockstrap",
+				"tag": "jockstrap",
+				"only_tag": "jockstrap only"},
+			"lingerie": {
+				"display": "Lingerie",
+				"tag": "lingerie",
+				"only_tag": "lingerie only"},
+			"panties": {
+				"display": "Panties",
+				"tag": "panties",
+				"only_tag": "panties only"},
+			"thong": {
+				"display": "Thong",
+				"tag": "thong",
+				"only_tag": "thong_only"}}}
+}
+
+
 static func _property_mode_to_str(mode: PropertyMode) -> String:
 	match mode:
 		PropertyMode.DROPDOWN:
@@ -1477,6 +2000,30 @@ static func _str_to_standalone(stand_str: String) -> int:
 			return StandaloneMode.NEVER
 
 
+static func get_clothing_entries() -> Dictionary[String, Dictionary]:
+	var path: String = ProjectSettings.globalize_path(CLOTH_EXPORT_PATH)
+	if FileAccess.file_exists(path):
+		var file: String = FileAccess.get_file_as_string(path)
+		if not file.is_empty():
+			var data: Variant = JSON.parse_string(file)
+			if typeof(data) == TYPE_DICTIONARY:
+				for entry_id in data:
+					var entry_data: Dictionary = data[entry_id]
+					if entry_data.has("include_standalone"):
+						var std_int: int = _str_to_standalone(entry_data["include_standalone"])
+						entry_data["include_standalone"] = std_int
+				var dict: Dictionary[String, Dictionary] = {}
+				dict.assign(data)
+				return dict
+	
+	return CLOTHING_ENTRIES
+
+
+static func clothing_json_exists() -> bool:
+	var path: String = ProjectSettings.globalize_path(CLOTH_EXPORT_PATH)
+	return FileAccess.file_exists(path)
+
+
 static func body_json_exists() -> bool:
 	var path: String = ProjectSettings.globalize_path(EXPORT_PATH)
 	return FileAccess.file_exists(path)
@@ -1508,6 +2055,25 @@ static func get_body_entries() -> Dictionary[String, Dictionary]:
 	return BODY_ENTRIES
 
 
+static func export_clothing_entries() -> void:
+	var convert_dict: Dictionary = CLOTHING_ENTRIES.duplicate(true)
+	for entry_id in convert_dict:
+		var dict: Dictionary = convert_dict[entry_id]
+		
+		if dict.has("include_standalone"):
+			var std_str: String = _standalone_to_str(dict["include_standalone"])
+			dict["include_standalone"] = std_str
+		
+	var path: String = ProjectSettings.globalize_path(CLOTH_EXPORT_PATH)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify(convert_dict, "\t"))
+		file.close()
+	else:
+		var err_str: String = error_string(FileAccess.get_open_error())
+		push_error("Couldn't export to '%s'. Error: %s" % [path, err_str])
+
+
 static func export_body_entries() -> void:
 	var convert_dict: Dictionary = BODY_ENTRIES.duplicate(true)
 	for entry_id in convert_dict:
@@ -1532,6 +2098,17 @@ static func export_body_entries() -> void:
 	else:
 		var err_str: String = error_string(FileAccess.get_open_error())
 		push_error("Couldn't export to '%s'. Error: %s" % [path, err_str])
+
+
+static func open_clothing_entries() -> bool:
+	if not clothing_json_exists():
+		return false
+	
+	var path: String = ProjectSettings.globalize_path(CLOTH_EXPORT_PATH)
+	var err: int = OS.shell_open(path)
+	if err != OK:
+		push_error("Failed to open file: '%s'. Error: %s" % [path, error_string(err)])
+	return err == OK
 
 
 static func open_body_entries() -> bool:

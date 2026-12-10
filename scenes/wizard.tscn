@@ -1352,7 +1352,6 @@ layout_mode = 2
 tooltip_text = "Save Character"
 focus_neighbor_left = NodePath("../ApplyCharacterBtn")
 focus_neighbor_top = NodePath(".")
-focus_neighbor_right = NodePath("../../../Others/ClothingTree")
 focus_neighbor_bottom = NodePath("../../CharacterField/BodyContainer/SpeciesBox/SpeciesLnEdt")
 focus_next = NodePath("../../CharacterField/BodyContainer/BodyContainer/BodyOptBtn")
 focus_previous = NodePath("../ApplyCharacterBtn")
@@ -1367,31 +1366,12 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="ClothingTree" type="Tree" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others" unique_id=1579377549]
-custom_minimum_size = Vector2(0, 260)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-focus_next = NodePath("../BodyTraits")
-mouse_filter = 1
-mouse_force_pass_scroll_events = false
-theme = ExtResource("7_slw3q")
-theme_override_constants/h_separation = 16
-theme_override_constants/draw_relationship_lines = 1
-theme_override_constants/relationship_line_width = 3
-theme_override_constants/parent_hl_line_width = 3
-theme_override_constants/children_hl_line_width = 3
-theme_override_styles/focus = SubResource("StyleBoxFlat_vtu6n")
-column_titles_visible = true
-hide_root = true
-
 [node name="BodyTraits" type="Tree" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others" unique_id=1478616529]
 custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 focus_next = NodePath("../../../../../../../../MarginContainer/NavigationContainer/NextButton")
-focus_previous = NodePath("../ClothingTree")
 mouse_filter = 1
 mouse_force_pass_scroll_events = false
 theme = ExtResource("7_slw3q")

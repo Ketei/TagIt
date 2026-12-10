@@ -276,15 +276,6 @@ layout_mode = 2
 text = "Clothing"
 vertical_alignment = 2
 
-[node name="ClothingTree" type="Tree" parent="MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB/ClothingContainer" unique_id=1074876680]
-custom_minimum_size = Vector2(0, 260)
-layout_mode = 2
-size_flags_vertical = 3
-theme = ExtResource("2_bb6yr")
-theme_override_constants/h_separation = 16
-column_titles_visible = true
-hide_root = true
-
 [node name="TraitsContainer" type="VBoxContainer" parent="MainPanel/MainContainer/DataPanel/MainDataContainer/DataContainerB" unique_id=160404216]
 layout_mode = 2
 size_flags_horizontal = 3

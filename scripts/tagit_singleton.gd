@@ -1104,16 +1104,17 @@ func update_storage() -> void:
 			# { "item": {"sub": true} }
 			var new_apparel: Dictionary[String, Dictionary] = {}
 			for apparel_item in apparel_dict:
-				if apparel_dict.has("active"): # Old data contains non-enabled too
-					if not apparel_dict["active"]:
+				var target_dict: Dictionary = apparel_dict[apparel_item]
+				if target_dict.has("active"): # Old data contains non-enabled too
+					if not target_dict["active"]:
 						continue
 				
 				var sub_types: Dictionary[String, bool] = {}
 				# Subtypes has the desired format but we only add the enabled
 				# ones
-				if apparel_dict.has("subtypes"):
+				if target_dict.has("subtypes"):
 					# {"a": true, "b": false, "c": false, "d": true, ... }
-					var ap: Dictionary = apparel_dict["subtypes"]
+					var ap: Dictionary = target_dict["subtypes"]
 					for ap_subtype in ap:
 						if ap[ap_subtype]: # Only add the enabled ones
 							sub_types[ap_subtype] = true

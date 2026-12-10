@@ -226,7 +226,7 @@ size_flags_horizontal = 3
 [node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer/HBoxContainer" unique_id=1245812383]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Backup frequency"
+text = " Backup frequency"
 
 [node name="BackupFreqSpnBx" type="SpinBox" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/AutosavePanel/MainContainer/HBoxContainer" unique_id=2016798751]
 layout_mode = 2
@@ -384,7 +384,7 @@ size_flags_horizontal = 3
 [node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer/HBoxContainer" unique_id=1061664797]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-text = "Splash Screen"
+text = " Splash Screen"
 
 [node name="SplashOptBtn" type="OptionButton" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer/HBoxContainer" unique_id=950409361]
 custom_minimum_size = Vector2(0, 32)
@@ -419,7 +419,7 @@ size_flags_horizontal = 3
 [node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer/HBoxContainer" unique_id=2120359444]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-text = "Wizard Bodies"
+text = " Wizard Bodies"
 
 [node name="ExportBodJsonBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer/HBoxContainer" unique_id=286464675]
 custom_minimum_size = Vector2(0, 32)
@@ -432,6 +432,35 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 text = "Export JSON so the wizard uses it instead of internal body properties."
+label_settings = ExtResource("4_uc520")
+
+[node name="WizardClothing" type="PanelContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=220002682]
+layout_mode = 2
+
+[node name="MainContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardClothing" unique_id=422041400]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardClothing/MainContainer" unique_id=1677957733]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardClothing/MainContainer/HBoxContainer" unique_id=1343164629]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = " Wizard Clothes"
+
+[node name="ExportClothJsonBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardClothing/MainContainer/HBoxContainer" unique_id=461331298]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Export"
+
+[node name="AutofilLabel" type="Label" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardClothing/MainContainer" unique_id=1657525282]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+text = "Export JSON so the wizard uses it instead of internal clothing definitions."
 label_settings = ExtResource("4_uc520")
 
 [node name="CategoryContainer2" type="HBoxContainer" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer" unique_id=284527185]

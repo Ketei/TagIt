@@ -57,6 +57,7 @@ var range_to_id: Dictionary[int, int] = {}
 @onready var clear_logs_btn: Button = $SettingsMargin/MainContainer/LogsContainer/LogsHeader/ClearLogsBtn
 
 @onready var export_bod_json_btn: Button = $SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardBodies/MainContainer/HBoxContainer/ExportBodJsonBtn
+@onready var export_cloth_json_btn: Button = $SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/WizardClothing/MainContainer/HBoxContainer/ExportClothJsonBtn
 
 
 # Called when the node enters the scene tree for the first time.
@@ -69,6 +70,11 @@ func _ready() -> void:
 		export_bod_json_btn.text = "Open File"
 	else:
 		export_bod_json_btn.text = "Export"
+	
+	if WizardBodyData.clothing_json_exists():
+		export_cloth_json_btn.text = "Open File"
+	else:
+		export_cloth_json_btn.text = "Export"
 	
 	api_container.visible = false
 	
@@ -135,6 +141,7 @@ func _ready() -> void:
 	sites_tree.website_activated.connect(_on_website_activated)
 	
 	export_bod_json_btn.pressed.connect(_on_export_bodies_json_pressed)
+	export_cloth_json_btn.pressed.connect(_on_export_clothing_json_pressed)
 	
 	TagIt.icon_deleted.connect(_on_icon_deleted)
 	TagIt.hydrus_connection_changed.connect(_on_hydrys_connection_changed)
@@ -193,6 +200,18 @@ func _on_export_bodies_json_pressed() -> void:
 	export_bod_json_btn.text = "Open File"
 	
 	if not WizardBodyData.open_body_entries():
+		SingletonManager.TagIt.log_message(
+				"Couldn't open JSON.",
+				DataManager.LogLevel.ERROR)
+
+
+func _on_export_clothing_json_pressed() -> void:
+	if not WizardBodyData.clothing_json_exists():
+		WizardBodyData.export_clothing_entries()
+	
+	export_cloth_json_btn.text = "Open File"
+	
+	if not WizardBodyData.open_clothing_entries():
 		SingletonManager.TagIt.log_message(
 				"Couldn't open JSON.",
 				DataManager.LogLevel.ERROR)

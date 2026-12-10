@@ -5,6 +5,8 @@ signal search_in_wiki_pressed(tag: String)
 signal list_changed
 signal create_single_alt_pressed
 
+const MAIN_DUPLICATE_COLOR: Color = Color.DIM_GRAY
+
 enum MediaStatus {
 	PLAYING,
 	PAUSED,
@@ -582,31 +584,8 @@ func load_tag_list(list_id: String, update_dropdown: bool = false) -> bool:
 	
 	tags_tree.clear_tags()
 	for tag in new_list.get_tags_order():
-		var tag_data: Dictionary = {}
 		var tag_id: int = TagIt.get_tag_id(tag)
-		if 0 < tag_id:
-			tag_data = SingletonManager.TagIt.get_tag_data_columns(tag_id, ["category_id", "tooltip"])
-		
-		var tooltip_data: Variant = tag_data.get("tooltip", "")
-		var data_category: int = tag_data.get("category_id", 0)
-		var icon: Texture2D = null
-		var color: Color = Color.WHITE
-		if 0 < data_category:
-			icon = SingletonManager.TagIt.get_icon_of_category(data_category)
-			color = SingletonManager.TagIt.get_category_icon_color(data_category)
-		else:
-			icon = SingletonManager.TagIt.get_icon_of_category(1)
-			color = SingletonManager.TagIt.get_category_icon_color(1)
-		
-		tags_tree.add_tag(
-				tag_id,
-				tag,
-				"" if tooltip_data == null else tooltip_data,
-				icon,
-				data_category,
-				color)
-		if not current_list.is_empty() and shared_list.has_text(tag): # We're not at the base
-			tags_tree.set_tag_text_color(tag, Color.DARK_GRAY)
+		_add_tag_to_tree(tag_id, tag)
 	
 	suggestion_tags.clear_suggestions()
 	for suggestion in new_list._suggestions:
@@ -1716,8 +1695,8 @@ func _add_tag_to_tree(tag_id: int, tag_text: String) -> void:
 			data_category,
 			color)
 	
-	if not current_list.is_empty() and shared_list.has_id(tag_id): # We're not at the base
-		tags_tree.set_tag_id_text_color(tag_id, Color.DARK_GRAY)
+	if not current_list.is_empty() and shared_list.has_text(tag_text): # We're not at the base
+		tags_tree.set_tag_text_color(tag_text, MAIN_DUPLICATE_COLOR)
 
 
 func _add_suggestion_to_tree(suggestion: String) -> void:
