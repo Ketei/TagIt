@@ -3874,9 +3874,11 @@ func show_splash() -> void:
 	
 	var new_splash := GifTextureRect.new()
 	var new_bg_col := ColorRect.new()
+	var cfg: ConfigFile = DataManager.get_app_config()
+	var cover: bool = cfg.get_value("Splash", "stretch_cover", true)
 	
 	new_splash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	new_splash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	new_splash.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if cover else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	new_splash.size = get_window().size
 	new_splash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	
@@ -3884,22 +3886,18 @@ func show_splash() -> void:
 	new_bg_col.show_behind_parent = true
 	new_bg_col.size = new_splash.size
 	new_bg_col.mouse_filter = Control.MOUSE_FILTER_PASS
-	
+	new_bg_col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	
 	var splash_path: String = ""
-	var config_path: String = ProjectSettings.globalize_path(APP_CONFIG_PATH)
 	
-	if FileAccess.file_exists(config_path):
-		var app_settings: ConfigFile = ConfigFile.new()
-		var err: int = app_settings.load(config_path)
-		if err == OK:
-			var splash_file: String = app_settings.get_value("App", "splash", "")
-			var full_path: String = ProjectSettings.globalize_path("user://".path_join(splash_file))
-			if not splash_file.is_empty():
-				var ext: String = splash_file.get_extension().to_lower()
-				if ext == "webp" or ext == "gif":
-					if FileAccess.file_exists(full_path):
-						splash_path = full_path
+	var splash_file: String = cfg.get_value("Splash", "file", "")
+	if not splash_file.is_empty():
+		var ext: String = splash_file.get_extension().to_lower()
+		if ext == "webp" or ext == "gif":
+			var full_path: String = ProjectSettings.globalize_path(
+					"user://".path_join(splash_file))
+			if FileAccess.file_exists(full_path):
+				splash_path = full_path
 	
 	if splash_path.is_empty():
 		splash_path = "res://textures/splash.png"
@@ -3919,16 +3917,6 @@ func show_splash() -> void:
 			else:
 				new_splash.texture = load(splash_path)
 	
-	
-	if FileAccess.file_exists("user://custom_splash.webp"):
-		var img := Image.load_from_file("user://custom_splash.webp")
-		if img != null:
-			new_splash.texture = ImageTexture.create_from_image(img)
-		else:
-			new_splash.texture = preload("res://textures/splash.png")
-	else:
-		new_splash.texture = preload("res://textures/splash.png")
-	
 	new_splash.add_child(new_bg_col)
 	splash_node.add_child(new_splash)
 	add_child(splash_node)
@@ -3940,7 +3928,7 @@ func show_splash() -> void:
 
 static func using_custom_splash() -> bool:
 	var cfg: ConfigFile = get_app_config()
-	var file: String = cfg.get_value("App", "splash", "custom_splash.webp")
+	var file: String = cfg.get_value("Splash", "file", "custom_splash.webp")
 	if file.is_empty():
 		return false
 	
@@ -3954,8 +3942,9 @@ static func set_splash_file(file: String) -> void:
 	if FileAccess.file_exists(path):
 		cfg.load(path)
 	else:
-		cfg.set_value("App", "splash_duration", 2.0)
-	cfg.set_value("App", "splash", file)
+		cfg.set_value("Splash", "duration", 2.0)
+		cfg.set_value("Splash", "stretch_cover", true)
+	cfg.set_value("Splash", "file", file)
 	cfg.save(path)
 
 

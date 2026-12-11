@@ -258,7 +258,7 @@ func _ready() -> void:
 		TagIt.show_splash()
 	
 	var cfg: ConfigFile = DataManager.get_app_config()
-	var configured_splash_time: float = maxf(0.0, cfg.get_value("App", "splash_duration", 2.0))
+	var configured_splash_time: float = maxf(0.0, cfg.get_value("Splash", "duration", 2.0))
 	
 	if 0.1 < configured_splash_time:
 		await get_tree().create_timer(configured_splash_time).timeout

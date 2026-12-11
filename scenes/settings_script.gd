@@ -316,11 +316,12 @@ func _on_splash_idx_selected(idx: int) -> void:
 		0:
 			var cfg: ConfigFile = DataManager.get_app_config()
 			var fallback: String = ProjectSettings.globalize_path("user://custom_splash.webp")
-			var file_path: String = cfg.get_value("App", "splash", fallback)
+			var file_path: String = cfg.get_value("Splash", "file", fallback)
 			if FileAccess.file_exists(file_path):
 				OS.move_to_trash(file_path)
 			DataManager.set_splash_file("")
 		1:
+			splash_opt_btn.disabled = true
 			var valid_images: Dictionary = {
 				"Valid Images": ["png", "jpg", "jpeg", "webp", "gif"],
 				"Images": ["png", "jpg", "jpeg", "webp"],
@@ -337,6 +338,7 @@ func _on_splash_idx_selected(idx: int) -> void:
 			
 			var result: Array = await new_file_dialog.dialog_finished
 			new_file_dialog.queue_free()
+			splash_opt_btn.disabled = false
 			if not result[0]:
 				splash_opt_btn.select(0)
 				return
