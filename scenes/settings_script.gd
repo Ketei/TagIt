@@ -114,8 +114,8 @@ func _ready() -> void:
 	
 	api_container.visible = false
 	
-	splash_opt_btn.select(
-			1 if FileAccess.file_exists(ProjectSettings.globalize_path("user://custom_splash.webp")) else 0)
+	var has_splash: bool = DataManager.using_custom_splash()
+	splash_opt_btn.select(int(has_splash))
 	
 	port_spn_bx.value = TagIt.settings.hydrus_port
 	key_ln_edt.text = TagIt.settings.hydrus_key
@@ -310,40 +310,73 @@ func _setup_trees() -> void:
 
 
 func _on_splash_idx_selected(idx: int) -> void:
-	var file_path: String = ProjectSettings.globalize_path("user://custom_splash.webp")
 	var id: int = splash_opt_btn.get_item_id(idx)
 	
 	match id:
 		0:
+			var cfg: ConfigFile = DataManager.get_app_config()
+			var fallback: String = ProjectSettings.globalize_path("user://custom_splash.webp")
+			var file_path: String = cfg.get_value("App", "splash", fallback)
 			if FileAccess.file_exists(file_path):
 				OS.move_to_trash(file_path)
+			DataManager.set_splash_file("")
 		1:
-			var new_file_dialog := FileDialog.new()
+			var valid_images: Dictionary = {
+				"Valid Images": ["png", "jpg", "jpeg", "webp", "gif"],
+				"Images": ["png", "jpg", "jpeg", "webp"],
+				"Animated Images": ["gif"]}
+			var new_file_dialog := TagItFileDialog.new()
+			for type in valid_images:
+				for format in valid_images[type]:
+					new_file_dialog.add_filter_extension(type, format)
 			new_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 			new_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-			new_file_dialog.add_filter("*.png, *.jpg, *.jpeg, *.webp", "Image Files")
 			new_file_dialog.use_native_dialog = true
-			new_file_dialog.file_selected.connect(_on_file_finished.bind(new_file_dialog, true))
-			new_file_dialog.canceled.connect(_on_file_finished.bind("", new_file_dialog, false))
 			add_child(new_file_dialog)
 			new_file_dialog.show()
-
-
-func _on_file_finished(path: String, dialog: FileDialog, success: bool) -> void:
-	if not success:
-		splash_opt_btn.select(0)
-		dialog.queue_free()
-		return
-	
-	var img: Image = Image.load_from_file(path)
-	if img != null:
-		var resized_img: Image = DataManager.resize_image_to_constraints(img)
-		resized_img.save_webp(
-				ProjectSettings.globalize_path("user://custom_splash.webp"),
-				false,
-				1.0)
-	
-	dialog.queue_free()
+			
+			var result: Array = await new_file_dialog.dialog_finished
+			new_file_dialog.queue_free()
+			if not result[0]:
+				splash_opt_btn.select(0)
+				return
+			
+			var path: String = result[1]
+			var ext: String = path.get_extension()
+			
+			if ext == "gif":
+				var new_path: String = ProjectSettings.globalize_path("user://custom_splash.gif")
+				var err: int = DirAccess.copy_absolute(
+						path,
+						new_path)
+				if err == OK:
+					DataManager.set_splash_file("custom_splash.gif")
+				else:
+					splash_opt_btn.select(0)
+					TagIt.log_message(
+							"Couldn't save custom splash. Error: %s" % error_string(err),
+							DataManager.LogLevel.ERROR)
+			else:
+				var img: Image = Image.load_from_file(path)
+				if img == null:
+					splash_opt_btn.select(0)
+					TagIt.log_message(
+							"Couldn't save custom splash. Image couldn't be loaded",
+							DataManager.LogLevel.ERROR)
+					return
+				var resized_img: Image = DataManager.resize_image_to_constraints(img)
+				var err: int = resized_img.save_webp(
+						ProjectSettings.globalize_path("user://custom_splash.webp"),
+						false,
+						1.0)
+				
+				if err == OK:
+					DataManager.set_splash_file("custom_splash.webp")
+				else:
+					splash_opt_btn.select(0)
+					TagIt.log_message(
+							"Couldn't save custom splash. Error: %s" % error_string(err),
+							DataManager.LogLevel.ERROR)
 
 
 func _on_toggle_images_changed(is_enabled: bool) -> void:

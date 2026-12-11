@@ -21,6 +21,7 @@ signal website_deleted(site_id: int)
 signal icon_created(icon_id: int)
 signal icon_deleted(icon_id: int)
 
+const APP_CONFIG_PATH: String = "user://config.cfg"
 const DATABASE_PATH: String = "user://tag_database.db"
 const SEARCH_WILDCARD: String = "*"
 const DB_VERSION: int = 7
@@ -78,6 +79,14 @@ var splash_node: CanvasLayer = null
 var verbose: bool = false
 
 static var _valid_appends: Array[String] = []
+
+
+static func get_app_config() -> ConfigFile:
+	var cfg: ConfigFile = ConfigFile.new()
+	var path: String = ProjectSettings.globalize_path(APP_CONFIG_PATH)
+	if FileAccess.file_exists(path):
+		cfg.load(path)
+	return cfg
 
 
 static func get_valid_append_formats() -> Array[String]:
@@ -3863,7 +3872,7 @@ func show_splash() -> void:
 	splash_node = CanvasLayer.new()
 	splash_node.layer = 2
 	
-	var new_splash := TextureRect.new()
+	var new_splash := GifTextureRect.new()
 	var new_bg_col := ColorRect.new()
 	
 	new_splash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -3875,6 +3884,41 @@ func show_splash() -> void:
 	new_bg_col.show_behind_parent = true
 	new_bg_col.size = new_splash.size
 	new_bg_col.mouse_filter = Control.MOUSE_FILTER_PASS
+	
+	
+	var splash_path: String = ""
+	var config_path: String = ProjectSettings.globalize_path(APP_CONFIG_PATH)
+	
+	if FileAccess.file_exists(config_path):
+		var app_settings: ConfigFile = ConfigFile.new()
+		var err: int = app_settings.load(config_path)
+		if err == OK:
+			var splash_file: String = app_settings.get_value("App", "splash", "")
+			var full_path: String = ProjectSettings.globalize_path("user://".path_join(splash_file))
+			if not splash_file.is_empty():
+				var ext: String = splash_file.get_extension().to_lower()
+				if ext == "webp" or ext == "gif":
+					if FileAccess.file_exists(full_path):
+						splash_path = full_path
+	
+	if splash_path.is_empty():
+		splash_path = "res://textures/splash.png"
+	
+	var animated: bool = splash_path.get_extension().to_lower() == "gif"
+	if animated:
+		var frames: SpriteFrames = GifManager.sprite_frames_from_file(splash_path)
+		new_splash.gif = frames
+	else:
+		if splash_path.begins_with("res://"):
+			new_splash.texture = load(splash_path)
+		else:
+			var img: Image = Image.load_from_file(splash_path)
+			if img != null:
+				var tex: ImageTexture = ImageTexture.create_from_image(img)
+				new_splash.texture = tex
+			else:
+				new_splash.texture = load(splash_path)
+	
 	
 	if FileAccess.file_exists("user://custom_splash.webp"):
 		var img := Image.load_from_file("user://custom_splash.webp")
@@ -3890,7 +3934,29 @@ func show_splash() -> void:
 	add_child(splash_node)
 	if not splash_node.is_node_ready():
 		await splash_node.ready
-	splash_node.set_meta(&"SplashTime", Time.get_ticks_msec())
+	if animated:
+		new_splash.play()
+
+
+static func using_custom_splash() -> bool:
+	var cfg: ConfigFile = get_app_config()
+	var file: String = cfg.get_value("App", "splash", "custom_splash.webp")
+	if file.is_empty():
+		return false
+	
+	var full_path: String = ProjectSettings.globalize_path("user://".path_join(file))
+	return FileAccess.file_exists(full_path)
+
+
+static func set_splash_file(file: String) -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	var path: String = ProjectSettings.globalize_path(APP_CONFIG_PATH)
+	if FileAccess.file_exists(path):
+		cfg.load(path)
+	else:
+		cfg.set_value("App", "splash_duration", 2.0)
+	cfg.set_value("App", "splash", file)
+	cfg.save(path)
 
 
 static func resize_image_to_constraints(image: Image) -> Image:
@@ -3935,18 +4001,10 @@ static func resize_image_to_constraints(image: Image) -> Image:
 	return resized_image
 
 
-func get_splash_time() -> float:
-	if splash_node == null:
-		return 0
-	var now: int = Time.get_ticks_msec()
-	var elapsed: int = now - splash_node.get_meta(&"SplashTime", now)
-	return float(elapsed) / 1000.0
-
-
 func hide_splash() -> void:
 	if splash_node == null:
 		return
-	var target: TextureRect = splash_node.get_child(0)
+	var target: GifTextureRect = splash_node.get_child(0)
 	var tween: Tween = create_tween()
 	tween.tween_property(
 			target,
@@ -3954,6 +4012,8 @@ func hide_splash() -> void:
 			Color.TRANSPARENT,
 			0.5)
 	await tween.finished
+	if target.gif != null:
+		target.stop()
 	splash_node.queue_free()
 	splash_node = null
 

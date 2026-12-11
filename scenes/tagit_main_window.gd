@@ -257,10 +257,11 @@ func _ready() -> void:
 	if OS.has_feature("editor"):
 		TagIt.show_splash()
 	
-	var splash_time: float = maxf(0.0, 2.0 - TagIt.get_splash_time())
+	var cfg: ConfigFile = DataManager.get_app_config()
+	var configured_splash_time: float = maxf(0.0, cfg.get_value("App", "splash_duration", 2.0))
 	
-	if 0.1 < splash_time:
-		await get_tree().create_timer(splash_time).timeout
+	if 0.1 < configured_splash_time:
+		await get_tree().create_timer(configured_splash_time).timeout
 	
 	TagIt.hide_splash()
 	

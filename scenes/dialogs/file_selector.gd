@@ -1,3 +1,4 @@
+class_name TagItFileDialog
 extends FileDialog
 
 signal dialog_finished(success: bool, path: String)
