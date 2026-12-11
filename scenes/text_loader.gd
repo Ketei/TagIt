@@ -5,8 +5,8 @@ signal tags_split(tags: PackedStringArray)
 signal split_cancelled
 
 @onready var tags_text: TextEdit = $MainCenter/MainPanel/MainMargin/MainContainer/TagsText
-@onready var white_space_ln_edt: TextEdit = $MainCenter/MainPanel/MainMargin/MainContainer/HBoxContainer/WhiteSpaceLnEdt
-@onready var separator_ln_edt: TextEdit = $MainCenter/MainPanel/MainMargin/MainContainer/HBoxContainer/SeparatorLnEdt
+@onready var white_space_ln_edt: LineEdit = $MainCenter/MainPanel/MainMargin/MainContainer/HBoxContainer/WhiteSpaceLnEdt
+@onready var separator_ln_edt: LineEdit = $MainCenter/MainPanel/MainMargin/MainContainer/HBoxContainer/SeparatorLnEdt
 @onready var cancel_button: Button = $MainCenter/MainPanel/MainMargin/MainContainer/ButtonContainer/CancelButton
 @onready var save_button: Button = $MainCenter/MainPanel/MainMargin/MainContainer/ButtonContainer/SaveButton
 
@@ -44,10 +44,16 @@ func focus_main() -> void:
 
 
 func on_accept_pressed() -> void:
+	var whitespace_raw: String = white_space_ln_edt.text
+	var separator_raw: String = separator_ln_edt.text
+	
+	var whitespace: String = whitespace_raw.c_unescape()
+	var separator: String = separator_raw.c_unescape()
+	
 	var split_tags: PackedStringArray = Strings.split_tags(
 		tags_text.text.strip_edges(),
-		white_space_ln_edt.text,
-		separator_ln_edt.text)
+		whitespace,
+		separator)
 	
 	var tags_dict: Dictionary[String, bool] = {}
 	for tag in split_tags:

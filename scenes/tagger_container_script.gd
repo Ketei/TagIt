@@ -894,6 +894,8 @@ func clear() -> void:
 	_suggestion_blacklist.clear()
 	_group_blacklist.clear()
 	custom_order_list.clear()
+	if prioritizer_node != null:
+		prioritizer_node.clear_tags()
 	
 	if media_type != MediaType.NONE:
 		match media_type:
@@ -2150,9 +2152,10 @@ func _on_open_prioritizer_pressed() -> void:
 	if prioritizer_node == null:
 		prioritizer_node = preload("res://scenes/tag_prioritizer.tscn").instantiate()
 		add_child(prioritizer_node)
+		prioritizer_node.priority_tags = custom_order_list
+	
 	if not prioritizer_node.visible:
 		prioritizer_node.visible = true
-	prioritizer_node.priority_tags = custom_order_list
 
 
 func _on_prioritizer_close_pressed() -> void:

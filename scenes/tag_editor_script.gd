@@ -75,9 +75,9 @@ func on_save_tag_pressed() -> void:
 	var wiki_text: String = wiki_txt_edt.text.strip_edges()
 	var text_tooltip: String = tooltip_ln_edt.text.strip_edges()
 	
-	SingletonManager.TagIt.update_tag(
-			current_id,
-			{"is_valid": int(is_valid_chk_bx.button_pressed)})
+	SingletonManager.TagIt.set_tag_valid(
+		current_id,
+		is_valid_chk_bx.button_pressed)
 	
 	@warning_ignore("incompatible_ternary")
 	SingletonManager.TagIt.update_tag_data(
@@ -356,7 +356,6 @@ func load_tag(tag_id: int) -> void:
 	initial_suggestions = tag_data["suggestions"]
 	initial_groups = tag_data["suggested_groups"]
 	
-	#if tag_data["category"] != null and 0 < tag_data["category"]:
 	select_category(tag_data["category"])
 	
 	priority_spn_bx.value = tag_data["priority"]

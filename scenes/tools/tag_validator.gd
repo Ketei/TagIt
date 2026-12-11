@@ -14,6 +14,9 @@ var unsaved_changes: bool = false
 @onready var clear_button: Button = $CreatorContainer/PanelContainer/HBoxContainer/ClearButton
 @onready var import_button: Button = $CreatorContainer/PanelContainer/HBoxContainer/ImportButton
 
+@onready var prev_page_btn: Button = $TreeContainer/HBoxContainer/PrevPageBtn
+@onready var next_page_btn: Button = $TreeContainer/HBoxContainer/NextPageBtn
+
 
 func _init() -> void:
 	tool_id = "validator"
@@ -27,6 +30,8 @@ func _ready() -> void:
 	page_spinbox.value_changed.connect(on_tag_page_changed)
 	clear_button.pressed.connect(_on_clear_pressed)
 	import_button.pressed.connect(_on_add_from_text_pressed)
+	prev_page_btn.pressed.connect(_on_prev_page_pressed)
+	next_page_btn.pressed.connect(_on_next_page_pressed)
 
 
 func _on_add_from_text_pressed() -> void:
@@ -119,9 +124,14 @@ func on_tag_searched(search_text: String) -> void:
 	
 	var slice: Array[int] = tag_results.slice(0, SingletonManager.TagIt.settings.results_per_search)
 	page_spinbox.max_value = maxi(1, ceili(tag_results.size() / float(SingletonManager.TagIt.settings.results_per_search)))
-	max_page_label.text = "/ " + str(page_spinbox.max_value)
+	max_page_label.text = "/ " + str(int(page_spinbox.max_value))
 	
 	validator_tree.set_tags(slice)
+	
+	var disable_next: bool = page_spinbox.max_value <= page_spinbox.value
+	
+	prev_page_btn.disabled = true
+	next_page_btn.disabled = disable_next
 
 
 func on_tag_page_changed(new_page: float) -> void:
@@ -130,6 +140,21 @@ func on_tag_page_changed(new_page: float) -> void:
 	var to: int = SingletonManager.TagIt.settings.results_per_search * int(new_page)
 	var slice: Array[int] = tag_results.slice(from, to)
 	validator_tree.set_tags(slice)
+	
+	var disable_next: bool = page_spinbox.max_value <= page_spinbox.value
+	var disable_prev: bool = page_spinbox.value <= 1
+	
+	prev_page_btn.disabled = disable_prev
+	next_page_btn.disabled = disable_next
+
+
+func _on_next_page_pressed() -> void:
+	page_spinbox.value += 1
+
+
+func _on_prev_page_pressed() -> void:
+	page_spinbox.value -= 1
+
 
 
 func on_save_pressed() -> void:

@@ -342,7 +342,7 @@ disabled = true
 text = "Request"
 
 [node name="ConnectAPIBtn" type="Button" parent="SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/ApiContainer/ButtonsContainer" unique_id=1293742005]
-custom_minimum_size = Vector2(100, 0)
+custom_minimum_size = Vector2(115, 0)
 layout_mode = 2
 disabled = true
 text = "Connect"

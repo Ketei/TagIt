@@ -136,11 +136,6 @@ var project_index: TagItProjectResource = null
 @onready var backup_timer: Timer = $BackupTimer
 # -----------------------
 
-# ---- Splash ----
-@onready var front_container: PanelContainer = $FrontContainer
-var splash_node: Control
-# ----------------
-
 @onready var tab_bar: TabBar = $MainContainer/MenuMargin/MenuContainer/TabBar
 
 
@@ -167,7 +162,6 @@ func _ready() -> void:
 	sort_submenu.id_pressed.connect(_on_sort_submenu_id_selected)
 	menu_button.get_popup().set_item_submenu_node(7, sort_submenu)
 	
-	front_container.visible = false
 	tag_searcher.visible = true
 	tag_editor.visible = false
 	
@@ -278,10 +272,14 @@ func _ready() -> void:
 		news_window.visible = true
 	
 	if TagIt.settings.load_wiki_images and TagIt.settings.has_valid_hydrus_login():
-		settings_panel.set_connection_gui_enabled(false)
-		hydrus_connected = await hydrus_images.connect_to_hydrus(
+		settings_panel.hydrus_connection = settings_panel.ConnectionStatus.CONNECTING
+		var connection: bool = await hydrus_images.connect_to_hydrus(
 				TagIt.settings.hydrus_port,
 				TagIt.settings.hydrus_key)
+		if connection:
+			hydrus_connected = connection
+		else:
+			settings_panel.hydrus_connection = settings_panel.ConnectionStatus.DISCONNECTED
 
 
 func _input(event: InputEvent) -> void:

@@ -118,12 +118,12 @@ func connect_to_hydrus(port: int, key: String) -> bool:
 	
 	var ip_address: String = LOCAL_ADDRESS % port
 	var url: String = ip_address.path_join("verify_access_key")
-	hydrus_requester.request(url, get_hydrus_headers(key))
 	
+	hydrus_requester.request(url, get_hydrus_headers(key))
 	var response: Array = await hydrus_requester.request_completed
-
+	
 	var headers = parse_hydrus_headers(response[2])
-
+	
 	if response[0] != OK:
 		SingletonManager.TagIt.log_message(
 				"Hydrus Response: " + str(response[0]),
@@ -144,6 +144,7 @@ func connect_to_hydrus(port: int, key: String) -> bool:
 							"Successfully connected to Hydrus",
 							SingletonManager.TagIt.LogLevel.INFO)
 					_hydrus_connection_success.emit(true)
+					_trying_hydryus_connection = false
 					return true
 				else:
 					SingletonManager.TagIt.log_message(
@@ -157,4 +158,5 @@ func connect_to_hydrus(port: int, key: String) -> bool:
 	_trying_hydryus_connection = false
 	
 	_hydrus_connection_success.emit(false)
+	
 	return false

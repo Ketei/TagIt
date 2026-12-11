@@ -40,6 +40,8 @@ func _input(_event: InputEvent) -> void:
 		if Input.is_action_just_pressed(&"ui_text_delete"):
 			var current: TreeItem = prio_tree.get_next_selected(null)
 			while current != null:
+				var tag: String = current.get_text(0)
+				priority_tags.erase(tag)
 				var next: TreeItem = prio_tree.get_next_selected(current)
 				current.free()
 				current = next

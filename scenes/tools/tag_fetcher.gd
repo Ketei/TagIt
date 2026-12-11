@@ -238,7 +238,6 @@ func on_save_pressed() -> void:
 	var new_ids: Dictionary = SingletonManager.TagIt.get_tags_ids(
 			Array(new_tags.keys(), TYPE_STRING, &"", null))
 	
-	
 	for tag in new_ids:
 		var tag_id: int = new_ids[tag]
 		new_tags[tag]["tag_id"] = tag_id

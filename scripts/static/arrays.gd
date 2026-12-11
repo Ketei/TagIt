@@ -467,3 +467,17 @@ static func clean_tag_array(array: Variant) -> void:
 	for item_idx in range(array.size()):
 		if typeof(array[item_idx]) == TYPE_STRING:
 			array[item_idx] = array[item_idx].strip_edges().replace("_", " ").to_lower()
+
+
+static func deduplicate_strings(target_array: Array[String]) -> void:
+	var seen_strings: Dictionary[String, bool] = {}
+	var write_index: int = 0
+	for read_index: int in range(target_array.size()):
+		var current_string: String = target_array[read_index]
+		if seen_strings.has(current_string):
+			continue
+		
+		seen_strings[current_string] = true
+		target_array[write_index] = current_string
+		write_index += 1
+	target_array.resize(write_index)

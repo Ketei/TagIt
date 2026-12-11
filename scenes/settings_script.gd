@@ -11,9 +11,45 @@ const ICON_SELECTION_DIALOG = preload("res://scenes/dialogs/icon_selection_dialo
 const CREATE_GROUP_DIALOG = preload("res://scenes/dialogs/create_group_dialog.tscn")
 const SET_DESC_DIALOG = preload("res://scenes/dialogs/set_desc_dialog.tscn")
 
+const COLOR_CONNECTED: Color = Color(0.441, 0.883, 0)
+const COLOR_CONNECTING: Color = Color(0.88, 0.727, 0.104)
+const COLOR_DISCONNECTED: Color = Color(0.78, 0.139, 0.117)
+
+
+enum ConnectionStatus {
+	DISCONNECTED = 0,
+	CONNECTING = 1,
+	CONNECTED = 2}
+
 var TagIt: DataManager
 
 var range_to_id: Dictionary[int, int] = {}
+var hydrus_connection: ConnectionStatus = ConnectionStatus.DISCONNECTED:
+	set(c):
+		hydrus_connection = c
+		var connected: bool = c == ConnectionStatus.CONNECTED
+		var editable: bool = c != ConnectionStatus.CONNECTING
+		
+		load_img_chk_btn.disabled = not editable
+		image_load_spn_bx.editable = editable
+		
+		key_ln_edt.editable = editable and not connected
+		port_spn_bx.editable = editable and not connected
+		connect_api_btn.disabled = not editable
+		request_api_btn.disabled = c != ConnectionStatus.DISCONNECTED
+		
+		connection_status_txt_rect.texture = preload("res://icons/connected_icon.svg") if connected else preload("res://icons/disconnected_icon.svg")
+		
+		match c:
+			ConnectionStatus.DISCONNECTED:
+				connect_api_btn.text = "Connect"
+				connection_status_txt_rect.modulate = COLOR_DISCONNECTED
+			ConnectionStatus.CONNECTING:
+				connect_api_btn.text = "Connecting..."
+				connection_status_txt_rect.modulate = COLOR_CONNECTING
+			ConnectionStatus.CONNECTED:
+				connect_api_btn.text = "Disconnect"
+				connection_status_txt_rect.modulate = COLOR_CONNECTED
 
 @onready var splash_opt_btn: OptionButton = $SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/SplashScreen/MainContainer/HBoxContainer/SplashOptBtn
 @onready var load_img_chk_btn: CheckButton = $SettingsMargin/MainContainer/AllScrlContainer/SettingsContainer/ImagesPanel/MainContainer/EnableContainer/ToggleContainer/LoadImgChkBtn
@@ -331,44 +367,28 @@ func _on_expand_api_pressed() -> void:
 
 func _on_hydrys_connection_changed(connected: bool) -> void:
 	if connected:
-		connection_status_txt_rect.texture = load("res://icons/connected_icon.svg")
-		connection_status_txt_rect.modulate = Color(0.441, 0.883, 0)
-		connect_api_btn.text = "Disconnect"
+		hydrus_connection = ConnectionStatus.CONNECTED
 	else:
-		request_api_btn.disabled = false
-		connection_status_txt_rect.texture = load("res://icons/disconnected_icon.svg")
-		connection_status_txt_rect.modulate = Color(0.78, 0.139, 0.117)
-	connect_api_btn.disabled = false
+		hydrus_connection = ConnectionStatus.DISCONNECTED
 
 
 func set_connection_gui_enabled(enable: bool) -> void:
+	load_img_chk_btn.disabled = not enable
+	image_load_spn_bx.editable = enable
 	request_api_btn.disabled = not enable
 	connect_api_btn.disabled = not enable
 	key_ln_edt.editable = enable
 	port_spn_bx.editable = enable
-	connection_status_txt_rect.modulate = Color(0.88, 0.727, 0.104)
 
 
 func _on_connect_to_hydrus_pressed() -> void:
 	var connected: bool = false
 	
 	if not TagIt.is_connected_to_hydrus():
-		set_connection_gui_enabled(false)
+		hydrus_connection = ConnectionStatus.CONNECTING
 		connected = await hydrus_node.connect_to_hydrus(int(port_spn_bx.value), key_ln_edt.text.strip_edges())
-		
-		if not connected:
-			request_api_btn.disabled = false
-		else:
-			connect_api_btn.text = "Disconnect"
-		connect_api_btn.disabled = false
-	else:
-		connect_api_btn.text = "Connect"
-		request_api_btn.disabled = false
-		key_ln_edt.editable = true
-		port_spn_bx.editable = true
-		connected = false
-		connection_status_txt_rect.modulate = Color(0.78, 0.137, 0.118)
 	
+	hydrus_connection = ConnectionStatus.CONNECTED if connected else ConnectionStatus.DISCONNECTED
 	TagIt._hydrus_connected = connected
 
 

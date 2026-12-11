@@ -1366,6 +1366,32 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
+[node name="NudeContainer" type="VBoxContainer" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others" unique_id=2059209936]
+layout_mode = 2
+
+[node name="NudeLabel" type="Label" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/NudeContainer" unique_id=1704313333]
+layout_mode = 2
+tooltip_text = "Character isn't wearing any clothing at all"
+mouse_filter = 1
+text = "Nude"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NudeLevelSlider" type="HSlider" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/NudeContainer" unique_id=1436901259]
+layout_mode = 2
+tooltip_text = "Clothing Level
+Details available on tooltip of
+above text"
+mouse_filter = 1
+max_value = 3.0
+editable = false
+tick_count = 4
+ticks_on_borders = true
+ticks_position = 3
+
+[node name="DebounceTimer" type="Timer" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/NudeContainer/NudeLevelSlider" unique_id=903787510]
+wait_time = 0.1
+
 [node name="BodyTraits" type="Tree" parent="MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others" unique_id=1478616529]
 custom_minimum_size = Vector2(0, 260)
 layout_mode = 2

@@ -218,3 +218,29 @@ static func get_string_prefix(string: String) -> String:
 			end_index = char_idx
 	
 	return string.substr(0, end_index + 1)
+
+
+static func unescape_whitespace(raw_text: String) -> String:
+	var result_chars := PackedStringArray()
+	var text_length: int = raw_text.length()
+	var index: int = 0
+	while index < text_length:
+		var current_char: String = raw_text[index]
+		if current_char == "\\" and index + 1 < text_length:
+			var next_char: String = raw_text[index + 1]
+			match next_char:
+				"n":
+					result_chars.append("\n")
+					index += 2
+					continue
+				"t":
+					result_chars.append("\t")
+					index += 2
+					continue
+				"\\":
+					result_chars.append("\\")
+					index += 2
+					continue
+		result_chars.append(current_char)
+		index += 1
+	return "".join(result_chars)

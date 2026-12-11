@@ -545,12 +545,14 @@ func _on_wiki_previous_image(from: int) -> void:
 
 func _on_wiki_searched(search_text: String) -> void:
 	var wiki_search: String = search_text.strip_edges().to_lower()
+	
 	_current_wiki_search = wiki_search
 	thumbnails_scroll_container.clear_gallery()
 	wiki_search_ln_edt.editable = false
 	search_btn.disabled = true
 	
 	var tag_id: int = TagIt.get_tag_id(wiki_search)
+	
 	if 0 < tag_id and TagIt.has_tag_data(wiki_search):
 		var tag_data: Dictionary = TagIt.get_tag_data(tag_id)
 		title_lbl.text = Strings.title_case(tag_data["tag"])

@@ -390,9 +390,609 @@ func gender_to_latest(gender_int: int, _current_version: int) -> String:
 func clothing_to_latest(data: Dictionary, current_version: int) -> Dictionary:
 	var fixed_data: Dictionary = {}
 	if current_version == 0:
+		const CLOTHING: Array[Dictionary] = [
+			{
+				"section": "Armwear",
+				"tag": "armwear",
+				"only_tag": "armwear only",
+				"tooltip": "Articles of clothing designed to cover a considerable part of the arm and sometimes the hands.",
+				"options": [
+					{
+						"title": "Arm warmers",
+						"tag": "arm warmers"
+					},
+					{
+						"title": "Bridal gauntlets",
+						"tag": "bridal gauntlets"
+					},
+					{
+						"title": "Detached sleeves",
+						"tag": "detached sleeves"
+					},
+					{
+						"title": "Elbow gloves",
+						"tag": "elbow gloves"
+					},
+					{
+						"title": "Fishnet armwear",
+						"tag": "fishnet armwear"
+					},
+					{
+						"title": "Wrist warmers",
+						"tag": "wrist warmers"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Bottomwear",
+				"tag": "bottomwear",
+				"only_tag": "bottomwear only",
+				"tooltip": "Clothing worn on the lower and outermost part of the body around the pelvic region.",
+				"options": [
+					{
+						"title": "Loincloth",
+						"tag": "loincloth"
+					},
+					{
+						"title": "Pants",
+						"tag": "pants"
+					},
+					{
+						"title": "Shorts",
+						"tag": "shorts"
+					},
+					{
+						"title": "Skirt",
+						"tag": "skirt"
+					}
+				],
+				"score": 150
+			},
+			{
+				"section": "Chastity",
+				"tag": "chastity device",
+				"only_tag": "chastity device only",
+				"tooltip": "A lockable BDSM device that limits access to the genitals.",
+				"options": [
+					{
+						"title": "Chastity cage",
+						"tag": "chastity cage"
+					},
+					{
+						"title": "Chastity belt",
+						"tag": "chastity belt"
+					},
+					{
+						"title": "Chastity bra",
+						"tag": "chastity bra"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Collar",
+				"tag": "collar",
+				"only_tag": "collar only",
+				"tooltip": "A device that snaps, buckles, and/or otherwise secures/locks around one's neck.",
+				"options": [
+					{
+						"title": "Chain collar",
+						"tag": "chain collar"
+					},
+					{
+						"title": "Frilly collar",
+						"tag": "frilly collar"
+					},
+					{
+						"title": "Leather collar",
+						"tag": "leather collar"
+					},
+					{
+						"title": "Metal collar",
+						"tag": "metal collar"
+					},
+					{
+						"title": "Shock collar",
+						"tag": "shock collar"
+					},
+					{
+						"title": "Spiked collar",
+						"tag": "spiked collar"
+					},
+					{
+						"title": "Studded collar",
+						"tag": "studded collar"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Diaper",
+				"tag": "diaper",
+				"only_tag": "diaper only",
+				"tooltip": "A type of underwear, recognized by its puffed out appearance, that allows one to release waste without the use of a toilet.",
+				"options": [
+					{
+						"title": "Abuniverse",
+						"tag": "abuniverse"
+					},
+					{
+						"title": "Cloth diaper",
+						"tag": "cloth diaper"
+					},
+					{
+						"title": "Frilly diaper",
+						"tag": "frilly diaper"
+					},
+					{
+						"title": "Pull-ups (diaper)",
+						"tag": "pull-ups (diaper)"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Eyewear",
+				"tag": "eyewear",
+				"only_tag": "eyewear only",
+				"tooltip": "Items designed to be worn over your eyes, usually to protect them.",
+				"options": [
+					{
+						"title": "Blinders",
+						"tag": "blinders"
+					},
+					{
+						"title": "Blindfold",
+						"tag": "blindfold"
+					},
+					{
+						"title": "Eye patch",
+						"tag": "eye patch"
+					},
+					{
+						"title": "Glasses",
+						"tag": "glasses"
+					},
+					{
+						"title": "Goggles",
+						"tag": "goggles"
+					},
+					{
+						"title": "Monocle",
+						"tag": "monocle"
+					},
+					{
+						"title": "Shutter shades",
+						"tag": "shutter shades"
+					},
+					{
+						"title": "Sunglasses",
+						"tag": "sunglasses"
+					},
+					{
+						"title": "Visor",
+						"tag": "visor"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Footwear",
+				"tag": "footwear",
+				"only_tag": "footwear only",
+				"tooltip": "A clothing item typically worn on the feet",
+				"options": [
+					{
+						"title": "Boots",
+						"tag": "boots"
+					},
+					{
+						"title": "Crocs",
+						"tag": "crocs"
+					},
+					{
+						"title": "Fishnet footwear",
+						"tag": "fishnet footwear"
+					},
+					{
+						"title": "Foot wraps",
+						"tag": "foot wraps"
+					},
+					{
+						"title": "High heels",
+						"tag": "high heels"
+					},
+					{
+						"title": "Mary janes",
+						"tag": "mary janes"
+					},
+					{
+						"title": "Sandals",
+						"tag": "sandals"
+					},
+					{
+						"title": "Slippers",
+						"tag": "slippers"
+					},
+					{
+						"title": "Sneakers",
+						"tag": "sneakers"
+					},
+					{
+						"title": "Socks",
+						"tag": "socks"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Handwear",
+				"tag": "handwear",
+				"only_tag": "handwear only",
+				"tooltip": "Clothing that is designed to be worn on hands.",
+				"options": [
+					{
+						"title": "Boxing gloves",
+						"tag": "boxing gloves"
+					},
+					{
+						"title": "Fishnet handwear",
+						"tag": "fishnet handwear"
+					},
+					{
+						"title": "Gloves",
+						"tag": "gloves"
+					},
+					{
+						"title": "Mittens",
+						"tag": "mittens"
+					},
+					{
+						"title": "Oven mitts",
+						"tag": "oven mitts"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Headwear",
+				"tag": "headwear",
+				"only_tag": "headwear only",
+				"tooltip": "Articles of clothing worn on the head.",
+				"options": [
+					{
+						"title": "Hat",
+						"tag": "hat"
+					},
+					{
+						"title": "Hat feather",
+						"tag": "hat feather"
+					},
+					{
+						"title": "Headkerchief",
+						"tag": "headkerchief"
+					},
+					{
+						"title": "Headscarf",
+						"tag": "headscarf"
+					},
+					{
+						"title": "Hood",
+						"tag": "hood"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Headgear",
+				"tag": "headgear",
+				"only_tag": "headgear only",
+				"tooltip": "An article of non-clothing headpiece designed to be worn on the head",
+				"options": [
+					{
+						"title": "Crown",
+						"tag": "crown"
+					},
+					{
+						"title": "Headset",
+						"tag": "headset"
+					},
+					{
+						"title": "Headphones",
+						"tag": "headphones"
+					},
+					{
+						"title": "Helmet",
+						"tag": "helmet"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Jewelry",
+				"tag": "jewelry",
+				"only_tag": "jewelry only",
+				"tooltip": "Accessories usually worn as vanity objects.",
+				"options": [
+					{
+						"title": "armlet",
+						"tag": "armlet"
+					},
+					{
+						"title": "anklet",
+						"tag": "anklet"
+					},
+					{
+						"title": "bangle",
+						"tag": "bangle",
+						"tooltip": "A rigid bracelet or anklet."
+					},
+					{
+						"title": "bracelet",
+						"tag": "bracelet"
+					},
+					{
+						"title": "brooch",
+						"tag": "brooch"
+					},
+					{
+						"title": "circlet",
+						"tag": "circlet"
+					},
+					{
+						"title": "medallion",
+						"tag": "medallion"
+					},
+					{
+						"title": "necklace",
+						"tag": "necklace"
+					},
+					{
+						"title": "pendant",
+						"tag": "pendant"
+					},
+					{
+						"title": "ring (jewelry)",
+						"tag": "ring (jewelry)"
+					},
+					{
+						"title": "torc",
+						"tag": "torc",
+						"tooltip": "A large, single-piece, rigid or stiff neck ring in metal\nThe great majority are open at the front"
+					},
+					{
+						"title": "usekh",
+						"tag": "usekh",
+						"tooltip": "A type of broad collar or necklace often depicted worn by egyptian gods."
+					},
+					{
+						"title": "pectoral (jewelry)",
+						"tag": "pectoral (jewelry)",
+						"tooltip": "Egyptian jewelry worn upon the neck or chest.\nUnlike the usekh it doesn't cover fully the shoulders."
+					},
+					{
+						"title": "tribal jewelry",
+						"tag": "tribal jewelry"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Legwear",
+				"tag": "legwear",
+				"only_tag": "legwear only",
+				"legwear": "Garments worn on legs",
+				"options": [
+					{
+						"title": "Fishnet legwear",
+						"tag": "fishnet legwear"
+					},
+					{
+						"title": "Knee highs",
+						"tag": "knee highs"
+					},
+					{
+						"title": "Leggings",
+						"tag": "leggings"
+					},
+					{
+						"title": "Leg warmers",
+						"tag": "leg warmers"
+					},
+					{
+						"title": "Leg wraps",
+						"tag": "leg wraps"
+					},
+					{
+						"title": "Pantyhose",
+						"tag": "pantyhose"
+					},
+					{
+						"title": "Stockings",
+						"tag": "stockings"
+					},
+					{
+						"title": "Tights",
+						"tag": "tights"
+					},
+					{
+						"title": "Thigh highs",
+						"tag": "thigh highs"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Tail Accessory",
+				"tag": "tail accessory",
+				"only_tag": "accessories only",
+				"tooltip": "Decorative accessory placed on tail",
+				"options": [
+					{
+						"title": "Tail bag",
+						"tag": "tail bag"
+					},
+					{
+						"title": "Tailband",
+						"tag": "tailband"
+					},
+					{
+						"title": "Tail bell",
+						"tag": "tail bell"
+					},
+					{
+						"title": "Tail belt",
+						"tag": "tail belt"
+					},
+					{
+						"title": "Tail collar",
+						"tag": "tail collar"
+					},
+					{
+						"title": "Tail garter",
+						"tag": "tail garter"
+					},
+					{
+						"title": "Tail ornament",
+						"tag": "tail ornament"
+					},
+					{
+						"title": "Tail ribbon",
+						"tag": "tail ribbon"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Tail Jewelry",
+				"tag": "tail jewelry",
+				"only_tag": "jewelry only",
+				"tooltip": "Jewelry that is placed on the tail",
+				"options": [
+					{
+						"title": "Tail bangle",
+						"tag": "tail bangle",
+						"tooltip": "A rigid ring worn on the tail."
+					},
+					{
+						"title": "Tail bracelet",
+						"tag": "tail bracelet"
+					},
+					{
+						"title": "Tail ring",
+						"tag": "tail ring"
+					},
+					{
+						"title": "Tail ring (piercing)",
+						"tag": "tail ring (piercing)"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Tailwear",
+				"tag": "tail clothing",
+				"only_tag": "",
+				"tooltip": "Clothing designed to be worn on the tail",
+				"options": [
+					{
+						"title": "Fishnet Tailwear",
+						"tag": "fishnet tailwear"
+					},
+					{
+						"title": "Tail sleeve",
+						"tag": "tail sleeve"
+					},
+					{
+						"title": "Tail stocking",
+						"tag": "tail stocking"
+					},
+					{
+						"title": "Tail warmer",
+						"tag": "tail warmer"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Topwear",
+				"tag": "topwear",
+				"only_tag": "topwear only",
+				"tooltip": "A garment that covers the upper body.",
+				"options": [
+					{
+						"title": "Coat",
+						"tag": "coat"
+					},
+					{
+						"title": "Jacket",
+						"tag": "jacket"
+					},
+					{
+						"title": "Shirt",
+						"tag": "shirt"
+					},
+					{
+						"title": "Sweater",
+						"tag": "sweater"
+					},
+					{
+						"title": "Vest",
+						"tag": "vest"
+					}
+				],
+				"score": 150
+			},
+			{
+				"section": "Underwear",
+				"tag": "underwear",
+				"only_tag": "underwear only",
+				"tooltip": "Clothing designed to be worn underneath other clothing",
+				"options": [
+					{
+						"title": "Boxer briefs",
+						"tag": "boxer briefs"
+					},
+					{
+						"title": "Boxers (clothing)",
+						"tag": "boxers (clothing)"
+					},
+					{
+						"title": "Boy shorts",
+						"tag": "boy shorts"
+					},
+					{
+						"title": "Bra",
+						"tag": "bra"
+					},
+					{
+						"title": "Briefs",
+						"tag": "briefs"
+					},
+					{
+						"title": "Jockstrap",
+						"tag": "jockstrap"
+					},
+					{
+						"title": "Lingerie",
+						"tag": "lingerie"
+					},
+					{
+						"title": "Panties",
+						"tag": "panties"
+					},
+					{
+						"title": "Thong",
+						"tag": "thong"
+					}
+				],
+				"score": 50
+			}
+			]
 		var key_map: Dictionary = {}
 		
-		for apparel_section in TagItWizard.CLOTHING:
+		for apparel_section in CLOTHING:
 			var clothing: Dictionary = {}
 			for clothing_piece in apparel_section["options"]:
 				clothing[clothing_piece["title"]] = clothing_piece["tag"]

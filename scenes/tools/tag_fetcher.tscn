@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3 uid="uid://cw2aeveshn5m6"]
+[gd_scene format=3 uid="uid://cw2aeveshn5m6"]
 
-[ext_resource type="Script" path="res://scenes/tools/tag_fetcher.gd" id="1_p4pos"]
+[ext_resource type="Script" uid="uid://c65yukgs4y8mi" path="res://scenes/tools/tag_fetcher.gd" id="1_p4pos"]
 [ext_resource type="Theme" uid="uid://u13wuypqagrc" path="res://style/table_theme.tres" id="1_wbcnj"]
-[ext_resource type="Script" path="res://scripts/lookable_tree.gd" id="2_3x56h"]
+[ext_resource type="Script" uid="uid://rfcyj7uvg5rx" path="res://scripts/lookable_tree.gd" id="2_3x56h"]
 
-[node name="TagFetcher" type="HBoxContainer"]
+[node name="TagFetcher" type="HBoxContainer" unique_id=1023816580]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -13,29 +13,29 @@ grow_vertical = 2
 theme_override_constants/separation = 20
 script = ExtResource("1_p4pos")
 
-[node name="QueueContainer" type="VBoxContainer" parent="."]
+[node name="QueueContainer" type="VBoxContainer" parent="." unique_id=905043979]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 
-[node name="HeaderContainer" type="HBoxContainer" parent="QueueContainer"]
+[node name="HeaderContainer" type="HBoxContainer" parent="QueueContainer" unique_id=1925998256]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="QueueContainer/HeaderContainer"]
+[node name="Label" type="Label" parent="QueueContainer/HeaderContainer" unique_id=2012252201]
 layout_mode = 2
 size_flags_horizontal = 2
 text = "Queue"
 
-[node name="ImportCurrentBtn" type="Button" parent="QueueContainer/HeaderContainer"]
+[node name="ImportCurrentBtn" type="Button" parent="QueueContainer/HeaderContainer" unique_id=1498044152]
 layout_mode = 2
 text = "Import from Project"
 
-[node name="ClearQueueBtn" type="Button" parent="QueueContainer/HeaderContainer"]
+[node name="ClearQueueBtn" type="Button" parent="QueueContainer/HeaderContainer" unique_id=733567179]
 layout_mode = 2
 size_flags_horizontal = 8
 text = "Clear Queue"
 
-[node name="QueueTree" type="Tree" parent="QueueContainer"]
+[node name="QueueTree" type="Tree" parent="QueueContainer" unique_id=141887138]
 layout_mode = 2
 size_flags_vertical = 3
 theme = ExtResource("1_wbcnj")
@@ -46,16 +46,16 @@ hide_root = true
 select_mode = 1
 script = ExtResource("2_3x56h")
 
-[node name="AddQueueLnEdt" type="LineEdit" parent="QueueContainer"]
+[node name="AddQueueLnEdt" type="LineEdit" parent="QueueContainer" unique_id=1856785666]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Add to Queue"
 caret_blink = true
 
-[node name="FetchContainer" type="HBoxContainer" parent="QueueContainer"]
+[node name="FetchContainer" type="HBoxContainer" parent="QueueContainer" unique_id=1066982000]
 layout_mode = 2
 
-[node name="FetchProgress" type="ProgressBar" parent="QueueContainer/FetchContainer"]
+[node name="FetchProgress" type="ProgressBar" parent="QueueContainer/FetchContainer" unique_id=256542396]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -64,30 +64,30 @@ max_value = 1.0
 step = 1.0
 show_percentage = false
 
-[node name="CancelFetchBtn" type="Button" parent="QueueContainer/FetchContainer"]
+[node name="CancelFetchBtn" type="Button" parent="QueueContainer/FetchContainer" unique_id=1906482138]
 custom_minimum_size = Vector2(80, 32)
 layout_mode = 2
 disabled = true
 text = "Cancel"
 
-[node name="FetchTagsBtn" type="Button" parent="QueueContainer/FetchContainer"]
+[node name="FetchTagsBtn" type="Button" parent="QueueContainer/FetchContainer" unique_id=369631279]
 custom_minimum_size = Vector2(100, 32)
 layout_mode = 2
 text = "Fetch Data"
 
-[node name="LogContainer" type="VBoxContainer" parent="."]
+[node name="LogContainer" type="VBoxContainer" parent="." unique_id=2091750231]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 3.0
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="LogContainer"]
+[node name="Label" type="Label" parent="LogContainer" unique_id=1856568411]
 layout_mode = 2
 text = "Log"
 
-[node name="LogLabel" type="RichTextLabel" parent="LogContainer"]
+[node name="LogLabel" type="RichTextLabel" parent="LogContainer" unique_id=34924235]
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
 
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=70445535]

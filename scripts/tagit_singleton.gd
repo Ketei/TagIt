@@ -929,10 +929,610 @@ func update_storage() -> void:
 			LogLevel.INFO)
 	
 	if current_version == 5:
+		const CLOTHING: Array[Dictionary] = [
+			{
+				"section": "Armwear",
+				"tag": "armwear",
+				"only_tag": "armwear only",
+				"tooltip": "Articles of clothing designed to cover a considerable part of the arm and sometimes the hands.",
+				"options": [
+					{
+						"title": "Arm warmers",
+						"tag": "arm warmers"
+					},
+					{
+						"title": "Bridal gauntlets",
+						"tag": "bridal gauntlets"
+					},
+					{
+						"title": "Detached sleeves",
+						"tag": "detached sleeves"
+					},
+					{
+						"title": "Elbow gloves",
+						"tag": "elbow gloves"
+					},
+					{
+						"title": "Fishnet armwear",
+						"tag": "fishnet armwear"
+					},
+					{
+						"title": "Wrist warmers",
+						"tag": "wrist warmers"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Bottomwear",
+				"tag": "bottomwear",
+				"only_tag": "bottomwear only",
+				"tooltip": "Clothing worn on the lower and outermost part of the body around the pelvic region.",
+				"options": [
+					{
+						"title": "Loincloth",
+						"tag": "loincloth"
+					},
+					{
+						"title": "Pants",
+						"tag": "pants"
+					},
+					{
+						"title": "Shorts",
+						"tag": "shorts"
+					},
+					{
+						"title": "Skirt",
+						"tag": "skirt"
+					}
+				],
+				"score": 150
+			},
+			{
+				"section": "Chastity",
+				"tag": "chastity device",
+				"only_tag": "chastity device only",
+				"tooltip": "A lockable BDSM device that limits access to the genitals.",
+				"options": [
+					{
+						"title": "Chastity cage",
+						"tag": "chastity cage"
+					},
+					{
+						"title": "Chastity belt",
+						"tag": "chastity belt"
+					},
+					{
+						"title": "Chastity bra",
+						"tag": "chastity bra"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Collar",
+				"tag": "collar",
+				"only_tag": "collar only",
+				"tooltip": "A device that snaps, buckles, and/or otherwise secures/locks around one's neck.",
+				"options": [
+					{
+						"title": "Chain collar",
+						"tag": "chain collar"
+					},
+					{
+						"title": "Frilly collar",
+						"tag": "frilly collar"
+					},
+					{
+						"title": "Leather collar",
+						"tag": "leather collar"
+					},
+					{
+						"title": "Metal collar",
+						"tag": "metal collar"
+					},
+					{
+						"title": "Shock collar",
+						"tag": "shock collar"
+					},
+					{
+						"title": "Spiked collar",
+						"tag": "spiked collar"
+					},
+					{
+						"title": "Studded collar",
+						"tag": "studded collar"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Diaper",
+				"tag": "diaper",
+				"only_tag": "diaper only",
+				"tooltip": "A type of underwear, recognized by its puffed out appearance, that allows one to release waste without the use of a toilet.",
+				"options": [
+					{
+						"title": "Abuniverse",
+						"tag": "abuniverse"
+					},
+					{
+						"title": "Cloth diaper",
+						"tag": "cloth diaper"
+					},
+					{
+						"title": "Frilly diaper",
+						"tag": "frilly diaper"
+					},
+					{
+						"title": "Pull-ups (diaper)",
+						"tag": "pull-ups (diaper)"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Eyewear",
+				"tag": "eyewear",
+				"only_tag": "eyewear only",
+				"tooltip": "Items designed to be worn over your eyes, usually to protect them.",
+				"options": [
+					{
+						"title": "Blinders",
+						"tag": "blinders"
+					},
+					{
+						"title": "Blindfold",
+						"tag": "blindfold"
+					},
+					{
+						"title": "Eye patch",
+						"tag": "eye patch"
+					},
+					{
+						"title": "Glasses",
+						"tag": "glasses"
+					},
+					{
+						"title": "Goggles",
+						"tag": "goggles"
+					},
+					{
+						"title": "Monocle",
+						"tag": "monocle"
+					},
+					{
+						"title": "Shutter shades",
+						"tag": "shutter shades"
+					},
+					{
+						"title": "Sunglasses",
+						"tag": "sunglasses"
+					},
+					{
+						"title": "Visor",
+						"tag": "visor"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Footwear",
+				"tag": "footwear",
+				"only_tag": "footwear only",
+				"tooltip": "A clothing item typically worn on the feet",
+				"options": [
+					{
+						"title": "Boots",
+						"tag": "boots"
+					},
+					{
+						"title": "Crocs",
+						"tag": "crocs"
+					},
+					{
+						"title": "Fishnet footwear",
+						"tag": "fishnet footwear"
+					},
+					{
+						"title": "Foot wraps",
+						"tag": "foot wraps"
+					},
+					{
+						"title": "High heels",
+						"tag": "high heels"
+					},
+					{
+						"title": "Mary janes",
+						"tag": "mary janes"
+					},
+					{
+						"title": "Sandals",
+						"tag": "sandals"
+					},
+					{
+						"title": "Slippers",
+						"tag": "slippers"
+					},
+					{
+						"title": "Sneakers",
+						"tag": "sneakers"
+					},
+					{
+						"title": "Socks",
+						"tag": "socks"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Handwear",
+				"tag": "handwear",
+				"only_tag": "handwear only",
+				"tooltip": "Clothing that is designed to be worn on hands.",
+				"options": [
+					{
+						"title": "Boxing gloves",
+						"tag": "boxing gloves"
+					},
+					{
+						"title": "Fishnet handwear",
+						"tag": "fishnet handwear"
+					},
+					{
+						"title": "Gloves",
+						"tag": "gloves"
+					},
+					{
+						"title": "Mittens",
+						"tag": "mittens"
+					},
+					{
+						"title": "Oven mitts",
+						"tag": "oven mitts"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Headwear",
+				"tag": "headwear",
+				"only_tag": "headwear only",
+				"tooltip": "Articles of clothing worn on the head.",
+				"options": [
+					{
+						"title": "Hat",
+						"tag": "hat"
+					},
+					{
+						"title": "Hat feather",
+						"tag": "hat feather"
+					},
+					{
+						"title": "Headkerchief",
+						"tag": "headkerchief"
+					},
+					{
+						"title": "Headscarf",
+						"tag": "headscarf"
+					},
+					{
+						"title": "Hood",
+						"tag": "hood"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Headgear",
+				"tag": "headgear",
+				"only_tag": "headgear only",
+				"tooltip": "An article of non-clothing headpiece designed to be worn on the head",
+				"options": [
+					{
+						"title": "Crown",
+						"tag": "crown"
+					},
+					{
+						"title": "Headset",
+						"tag": "headset"
+					},
+					{
+						"title": "Headphones",
+						"tag": "headphones"
+					},
+					{
+						"title": "Helmet",
+						"tag": "helmet"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Jewelry",
+				"tag": "jewelry",
+				"only_tag": "jewelry only",
+				"tooltip": "Accessories usually worn as vanity objects.",
+				"options": [
+					{
+						"title": "armlet",
+						"tag": "armlet"
+					},
+					{
+						"title": "anklet",
+						"tag": "anklet"
+					},
+					{
+						"title": "bangle",
+						"tag": "bangle",
+						"tooltip": "A rigid bracelet or anklet."
+					},
+					{
+						"title": "bracelet",
+						"tag": "bracelet"
+					},
+					{
+						"title": "brooch",
+						"tag": "brooch"
+					},
+					{
+						"title": "circlet",
+						"tag": "circlet"
+					},
+					{
+						"title": "medallion",
+						"tag": "medallion"
+					},
+					{
+						"title": "necklace",
+						"tag": "necklace"
+					},
+					{
+						"title": "pendant",
+						"tag": "pendant"
+					},
+					{
+						"title": "ring (jewelry)",
+						"tag": "ring (jewelry)"
+					},
+					{
+						"title": "torc",
+						"tag": "torc",
+						"tooltip": "A large, single-piece, rigid or stiff neck ring in metal\nThe great majority are open at the front"
+					},
+					{
+						"title": "usekh",
+						"tag": "usekh",
+						"tooltip": "A type of broad collar or necklace often depicted worn by egyptian gods."
+					},
+					{
+						"title": "pectoral (jewelry)",
+						"tag": "pectoral (jewelry)",
+						"tooltip": "Egyptian jewelry worn upon the neck or chest.\nUnlike the usekh it doesn't cover fully the shoulders."
+					},
+					{
+						"title": "tribal jewelry",
+						"tag": "tribal jewelry"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Legwear",
+				"tag": "legwear",
+				"only_tag": "legwear only",
+				"legwear": "Garments worn on legs",
+				"options": [
+					{
+						"title": "Fishnet legwear",
+						"tag": "fishnet legwear"
+					},
+					{
+						"title": "Knee highs",
+						"tag": "knee highs"
+					},
+					{
+						"title": "Leggings",
+						"tag": "leggings"
+					},
+					{
+						"title": "Leg warmers",
+						"tag": "leg warmers"
+					},
+					{
+						"title": "Leg wraps",
+						"tag": "leg wraps"
+					},
+					{
+						"title": "Pantyhose",
+						"tag": "pantyhose"
+					},
+					{
+						"title": "Stockings",
+						"tag": "stockings"
+					},
+					{
+						"title": "Tights",
+						"tag": "tights"
+					},
+					{
+						"title": "Thigh highs",
+						"tag": "thigh highs"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Tail Accessory",
+				"tag": "tail accessory",
+				"only_tag": "accessories only",
+				"tooltip": "Decorative accessory placed on tail",
+				"options": [
+					{
+						"title": "Tail bag",
+						"tag": "tail bag"
+					},
+					{
+						"title": "Tailband",
+						"tag": "tailband"
+					},
+					{
+						"title": "Tail bell",
+						"tag": "tail bell"
+					},
+					{
+						"title": "Tail belt",
+						"tag": "tail belt"
+					},
+					{
+						"title": "Tail collar",
+						"tag": "tail collar"
+					},
+					{
+						"title": "Tail garter",
+						"tag": "tail garter"
+					},
+					{
+						"title": "Tail ornament",
+						"tag": "tail ornament"
+					},
+					{
+						"title": "Tail ribbon",
+						"tag": "tail ribbon"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Tail Jewelry",
+				"tag": "tail jewelry",
+				"only_tag": "jewelry only",
+				"tooltip": "Jewelry that is placed on the tail",
+				"options": [
+					{
+						"title": "Tail bangle",
+						"tag": "tail bangle",
+						"tooltip": "A rigid ring worn on the tail."
+					},
+					{
+						"title": "Tail bracelet",
+						"tag": "tail bracelet"
+					},
+					{
+						"title": "Tail ring",
+						"tag": "tail ring"
+					},
+					{
+						"title": "Tail ring (piercing)",
+						"tag": "tail ring (piercing)"
+					}
+				],
+				"score": 0
+			},
+			{
+				"section": "Tailwear",
+				"tag": "tail clothing",
+				"only_tag": "",
+				"tooltip": "Clothing designed to be worn on the tail",
+				"options": [
+					{
+						"title": "Fishnet Tailwear",
+						"tag": "fishnet tailwear"
+					},
+					{
+						"title": "Tail sleeve",
+						"tag": "tail sleeve"
+					},
+					{
+						"title": "Tail stocking",
+						"tag": "tail stocking"
+					},
+					{
+						"title": "Tail warmer",
+						"tag": "tail warmer"
+					}
+				],
+				"score": 10
+			},
+			{
+				"section": "Topwear",
+				"tag": "topwear",
+				"only_tag": "topwear only",
+				"tooltip": "A garment that covers the upper body.",
+				"options": [
+					{
+						"title": "Coat",
+						"tag": "coat"
+					},
+					{
+						"title": "Jacket",
+						"tag": "jacket"
+					},
+					{
+						"title": "Shirt",
+						"tag": "shirt"
+					},
+					{
+						"title": "Sweater",
+						"tag": "sweater"
+					},
+					{
+						"title": "Vest",
+						"tag": "vest"
+					}
+				],
+				"score": 150
+			},
+			{
+				"section": "Underwear",
+				"tag": "underwear",
+				"only_tag": "underwear only",
+				"tooltip": "Clothing designed to be worn underneath other clothing",
+				"options": [
+					{
+						"title": "Boxer briefs",
+						"tag": "boxer briefs"
+					},
+					{
+						"title": "Boxers (clothing)",
+						"tag": "boxers (clothing)"
+					},
+					{
+						"title": "Boy shorts",
+						"tag": "boy shorts"
+					},
+					{
+						"title": "Bra",
+						"tag": "bra"
+					},
+					{
+						"title": "Briefs",
+						"tag": "briefs"
+					},
+					{
+						"title": "Jockstrap",
+						"tag": "jockstrap"
+					},
+					{
+						"title": "Lingerie",
+						"tag": "lingerie"
+					},
+					{
+						"title": "Panties",
+						"tag": "panties"
+					},
+					{
+						"title": "Thong",
+						"tag": "thong"
+					}
+				],
+				"score": 50
+			}
+		]
 		# Mapping the title -> ID
 		var id_map: Dictionary = {}
 		var trait_map: Dictionary = {}
-		for clothing_section in TagItWizard.CLOTHING:
+		for clothing_section in CLOTHING:
 			var options: Dictionary = {}
 			for option in clothing_section["options"]:
 				options[option["title"]] = option["tag"]
@@ -1434,16 +2034,20 @@ func add_alias(from: String, to: String) -> void:
 
 
 func add_aliases(from: Array[String], to: String) -> void:
+	if from.is_empty():
+		return
 	var new_tags: Array[String] = []
 	var consequent_id: int = 0
 	var new_rows: Array[Dictionary] = []
-
-	for tag in from:
-		if not has_tag(tag):
-			new_tags.append(tag)
 	
-	if not has_tag(to) and not new_tags.has(to):
-		new_tags.append(to)
+	var tags_to_check: Array[String] = from.duplicate()
+	if not tags_to_check.has(to):
+		tags_to_check.append(to)
+	
+	var existing_map: Dictionary[String, bool] = has_tags(tags_to_check)
+	for tag: String in existing_map:
+		if not existing_map[tag]:
+			new_tags.append(tag)
 	
 	if not new_tags.is_empty():
 		create_empty_tags(new_tags, true)
@@ -1451,6 +2055,10 @@ func add_aliases(from: Array[String], to: String) -> void:
 	consequent_id = get_tag_id(to)
 	
 	var from_ids: Array[int] = Array(get_tags_ids(from).values(), TYPE_INT, &"", null)
+	
+	if from_ids.is_empty():
+		return
+	
 	var from_string = "(" + ",".join(from_ids) + ")"
 	
 	var existing_aliases: Array[int] = []
@@ -1468,7 +2076,8 @@ func add_aliases(from: Array[String], to: String) -> void:
 						"antecedent": from_id,
 						"consequent": consequent_id})
 	
-	tag_database.insert_rows("aliases", new_rows)
+	if not new_rows.is_empty():
+		tag_database.insert_rows("aliases", new_rows)
 
 
 func has_alias(tag: int) -> bool:
@@ -1665,17 +2274,18 @@ func get_category_column(category_id: int, column: String) -> Variant:
 # --- Tags ---
 
 func create_tag(tag_name: String, tag_category: int, tag_desc: String, tag_group: int, tooltip: String = "", priority: int = 0) -> void:
-	if not has_tag(tag_name):
+	var clean_tag: String = tag_name.strip_edges().to_lower()
+	if not has_tag(clean_tag):
 		var new_tag: Dictionary = {
-			"name": tag_name,
+			"name": clean_tag,
 			"is_valid": 1}
 	
 		tag_database.insert_row("tags", new_tag)
 		
-		register_tag_to_memory(tag_database.last_insert_rowid, tag_name, true)
-		log_message("Tag created: " + "\"" + tag_name + "\"", LogLevel.INFO)
+		register_tag_to_memory(tag_database.last_insert_rowid, clean_tag, true)
+		log_message("Tag created: " + "\"" + clean_tag + "\"", LogLevel.INFO)
 	
-	var tag_id: int = get_tag_id(tag_name)
+	var tag_id: int = get_tag_id(clean_tag)
 	
 	@warning_ignore("incompatible_ternary")
 	var new_data: Dictionary = {
@@ -1686,13 +2296,40 @@ func create_tag(tag_name: String, tag_category: int, tag_desc: String, tag_group
 		"group_id": tag_group if 0 < tag_group else null,
 		"tooltip": tooltip if not tooltip.is_empty() else null}
 	
-	tag_database.insert_row("data", new_data)
-	tag_created.emit(tag_name, tag_id)
+	if tag_database.insert_row("data", new_data):
+		tags_with_data[clean_tag] = true
+		tag_created.emit(clean_tag, tag_id)
 
 
-func set_data_columns(columns: Dictionary) -> void:
-	# keys are tags, values are all column data from the data table.
-	tag_database.insert_rows("data", columns.values())
+func set_data_columns(columns: Dictionary) -> bool:
+	if columns.is_empty():
+		return true
+	
+	tag_database.query("BEGIN TRANSACTION;")
+	for tag: Variant in columns:
+		var row: Dictionary = columns[tag]
+		if not row.has("tag_id"):
+			continue
+		var keys: Array = row.keys()
+		var placeholders: Array[String] = []
+		placeholders.resize(keys.size())
+		placeholders.fill("?")
+		var sql: String = "INSERT OR REPLACE INTO data (%s) VALUES (%s);" % [", ".join(keys), ", ".join(placeholders)]
+		var bindings: Array = []
+		for k: Variant in keys:
+			bindings.append(row[k])
+		if not tag_database.query_with_bindings(sql, bindings):
+			tag_database.query("ROLLBACK;")
+			return false
+	tag_database.query("COMMIT;")
+	
+	for tag: Variant in columns.keys():
+		if not columns[tag].has("tag_id"):
+			continue
+		var clean_tag: String = str(tag).strip_edges().to_lower()
+		tags_with_data[clean_tag] = true
+	
+	return true
 
 
 func create_empty_tag(tag_name: String) -> void:
@@ -2337,6 +2974,50 @@ func has_tag(tag_name: String) -> bool:
 	tag_validity_registry[tag_id] = bool(column["is_valid"])
 	
 	return true
+
+
+func has_tags(tag_array: Array[String]) -> Dictionary[String, bool]:
+	var return_dict: Dictionary[String, bool] = {}
+	if tag_array.is_empty():
+		return return_dict
+	
+	var uncached: Array[String] = []
+	var seen_uncached: Dictionary = {}
+	
+	for tag: String in tag_array:
+		var clean_tag: String = tag.strip_edges().to_lower()
+		if clean_tag.is_empty():
+			return_dict[tag] = false
+		elif loaded_tags.has(clean_tag):
+			return_dict[tag] = true
+		else:
+			return_dict[tag] = false
+			if not seen_uncached.has(clean_tag):
+				seen_uncached[clean_tag] = true
+				uncached.append(clean_tag)
+	
+	if not uncached.is_empty():
+		const CHUNK_SIZE: int = 500
+		for offset: int in range(0, uncached.size(), CHUNK_SIZE):
+			var chunk: Array[String] = uncached.slice(offset, offset + CHUNK_SIZE)
+			var placeholders: Array[String] = []
+			placeholders.resize(chunk.size())
+			placeholders.fill("?")
+			var query: String = "SELECT id, name, is_valid FROM tags WHERE name IN (%s);" % ", ".join(placeholders)
+			tag_database.query_with_bindings(query, chunk)
+			
+			for row: Dictionary in tag_database.query_result:
+				var row_id: int = row["id"]
+				var row_name: String = str(row["name"]).strip_edges().to_lower()
+				loaded_tags[row_name] = row_id
+				tag_validity_registry[row_id] = bool(row["is_valid"])
+		
+		for tag: String in tag_array:
+			var clean_tag: String = tag.strip_edges().to_lower()
+			if loaded_tags.has(clean_tag):
+				return_dict[tag] = true
+	
+	return return_dict
 
 
 func has_tag_id(tag_id: int) -> bool:

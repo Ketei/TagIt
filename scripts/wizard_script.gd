@@ -10,606 +10,6 @@ const THREE_PLUS_COLOR_BODY: String = "multicolored"
 
 const ARRAY_EMPTY: Array = []
 const BIN_ICON = preload("res://icons/bin_icon.svg")
-const CLOTHING: Array[Dictionary] = [
-	{
-		"section": "Armwear",
-		"tag": "armwear",
-		"only_tag": "armwear only",
-		"tooltip": "Articles of clothing designed to cover a considerable part of the arm and sometimes the hands.",
-		"options": [
-			{
-				"title": "Arm warmers",
-				"tag": "arm warmers"
-			},
-			{
-				"title": "Bridal gauntlets",
-				"tag": "bridal gauntlets"
-			},
-			{
-				"title": "Detached sleeves",
-				"tag": "detached sleeves"
-			},
-			{
-				"title": "Elbow gloves",
-				"tag": "elbow gloves"
-			},
-			{
-				"title": "Fishnet armwear",
-				"tag": "fishnet armwear"
-			},
-			{
-				"title": "Wrist warmers",
-				"tag": "wrist warmers"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Bottomwear",
-		"tag": "bottomwear",
-		"only_tag": "bottomwear only",
-		"tooltip": "Clothing worn on the lower and outermost part of the body around the pelvic region.",
-		"options": [
-			{
-				"title": "Loincloth",
-				"tag": "loincloth"
-			},
-			{
-				"title": "Pants",
-				"tag": "pants"
-			},
-			{
-				"title": "Shorts",
-				"tag": "shorts"
-			},
-			{
-				"title": "Skirt",
-				"tag": "skirt"
-			}
-		],
-		"score": 150
-	},
-	{
-		"section": "Chastity",
-		"tag": "chastity device",
-		"only_tag": "chastity device only",
-		"tooltip": "A lockable BDSM device that limits access to the genitals.",
-		"options": [
-			{
-				"title": "Chastity cage",
-				"tag": "chastity cage"
-			},
-			{
-				"title": "Chastity belt",
-				"tag": "chastity belt"
-			},
-			{
-				"title": "Chastity bra",
-				"tag": "chastity bra"
-			}
-		],
-		"score": 0
-	},
-	{
-		"section": "Collar",
-		"tag": "collar",
-		"only_tag": "collar only",
-		"tooltip": "A device that snaps, buckles, and/or otherwise secures/locks around one's neck.",
-		"options": [
-			{
-				"title": "Chain collar",
-				"tag": "chain collar"
-			},
-			{
-				"title": "Frilly collar",
-				"tag": "frilly collar"
-			},
-			{
-				"title": "Leather collar",
-				"tag": "leather collar"
-			},
-			{
-				"title": "Metal collar",
-				"tag": "metal collar"
-			},
-			{
-				"title": "Shock collar",
-				"tag": "shock collar"
-			},
-			{
-				"title": "Spiked collar",
-				"tag": "spiked collar"
-			},
-			{
-				"title": "Studded collar",
-				"tag": "studded collar"
-			}
-		],
-		"score": 0
-	},
-	{
-		"section": "Diaper",
-		"tag": "diaper",
-		"only_tag": "diaper only",
-		"tooltip": "A type of underwear, recognized by its puffed out appearance, that allows one to release waste without the use of a toilet.",
-		"options": [
-			{
-				"title": "Abuniverse",
-				"tag": "abuniverse"
-			},
-			{
-				"title": "Cloth diaper",
-				"tag": "cloth diaper"
-			},
-			{
-				"title": "Frilly diaper",
-				"tag": "frilly diaper"
-			},
-			{
-				"title": "Pull-ups (diaper)",
-				"tag": "pull-ups (diaper)"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Eyewear",
-		"tag": "eyewear",
-		"only_tag": "eyewear only",
-		"tooltip": "Items designed to be worn over your eyes, usually to protect them.",
-		"options": [
-			{
-				"title": "Blinders",
-				"tag": "blinders"
-			},
-			{
-				"title": "Blindfold",
-				"tag": "blindfold"
-			},
-			{
-				"title": "Eye patch",
-				"tag": "eye patch"
-			},
-			{
-				"title": "Glasses",
-				"tag": "glasses"
-			},
-			{
-				"title": "Goggles",
-				"tag": "goggles"
-			},
-			{
-				"title": "Monocle",
-				"tag": "monocle"
-			},
-			{
-				"title": "Shutter shades",
-				"tag": "shutter shades"
-			},
-			{
-				"title": "Sunglasses",
-				"tag": "sunglasses"
-			},
-			{
-				"title": "Visor",
-				"tag": "visor"
-			}
-		],
-		"score": 0
-	},
-	{
-		"section": "Footwear",
-		"tag": "footwear",
-		"only_tag": "footwear only",
-		"tooltip": "A clothing item typically worn on the feet",
-		"options": [
-			{
-				"title": "Boots",
-				"tag": "boots"
-			},
-			{
-				"title": "Crocs",
-				"tag": "crocs"
-			},
-			{
-				"title": "Fishnet footwear",
-				"tag": "fishnet footwear"
-			},
-			{
-				"title": "Foot wraps",
-				"tag": "foot wraps"
-			},
-			{
-				"title": "High heels",
-				"tag": "high heels"
-			},
-			{
-				"title": "Mary janes",
-				"tag": "mary janes"
-			},
-			{
-				"title": "Sandals",
-				"tag": "sandals"
-			},
-			{
-				"title": "Slippers",
-				"tag": "slippers"
-			},
-			{
-				"title": "Sneakers",
-				"tag": "sneakers"
-			},
-			{
-				"title": "Socks",
-				"tag": "socks"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Handwear",
-		"tag": "handwear",
-		"only_tag": "handwear only",
-		"tooltip": "Clothing that is designed to be worn on hands.",
-		"options": [
-			{
-				"title": "Boxing gloves",
-				"tag": "boxing gloves"
-			},
-			{
-				"title": "Fishnet handwear",
-				"tag": "fishnet handwear"
-			},
-			{
-				"title": "Gloves",
-				"tag": "gloves"
-			},
-			{
-				"title": "Mittens",
-				"tag": "mittens"
-			},
-			{
-				"title": "Oven mitts",
-				"tag": "oven mitts"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Headwear",
-		"tag": "headwear",
-		"only_tag": "headwear only",
-		"tooltip": "Articles of clothing worn on the head.",
-		"options": [
-			{
-				"title": "Hat",
-				"tag": "hat"
-			},
-			{
-				"title": "Hat feather",
-				"tag": "hat feather"
-			},
-			{
-				"title": "Headkerchief",
-				"tag": "headkerchief"
-			},
-			{
-				"title": "Headscarf",
-				"tag": "headscarf"
-			},
-			{
-				"title": "Hood",
-				"tag": "hood"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Headgear",
-		"tag": "headgear",
-		"only_tag": "headgear only",
-		"tooltip": "An article of non-clothing headpiece designed to be worn on the head",
-		"options": [
-			{
-				"title": "Crown",
-				"tag": "crown"
-			},
-			{
-				"title": "Headset",
-				"tag": "headset"
-			},
-			{
-				"title": "Headphones",
-				"tag": "headphones"
-			},
-			{
-				"title": "Helmet",
-				"tag": "helmet"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Jewelry",
-		"tag": "jewelry",
-		"only_tag": "jewelry only",
-		"tooltip": "Accessories usually worn as vanity objects.",
-		"options": [
-			{
-				"title": "armlet",
-				"tag": "armlet"
-			},
-			{
-				"title": "anklet",
-				"tag": "anklet"
-			},
-			{
-				"title": "bangle",
-				"tag": "bangle",
-				"tooltip": "A rigid bracelet or anklet."
-			},
-			{
-				"title": "bracelet",
-				"tag": "bracelet"
-			},
-			{
-				"title": "brooch",
-				"tag": "brooch"
-			},
-			{
-				"title": "circlet",
-				"tag": "circlet"
-			},
-			{
-				"title": "medallion",
-				"tag": "medallion"
-			},
-			{
-				"title": "necklace",
-				"tag": "necklace"
-			},
-			{
-				"title": "pendant",
-				"tag": "pendant"
-			},
-			{
-				"title": "ring (jewelry)",
-				"tag": "ring (jewelry)"
-			},
-			{
-				"title": "torc",
-				"tag": "torc",
-				"tooltip": "A large, single-piece, rigid or stiff neck ring in metal\nThe great majority are open at the front"
-			},
-			{
-				"title": "usekh",
-				"tag": "usekh",
-				"tooltip": "A type of broad collar or necklace often depicted worn by egyptian gods."
-			},
-			{
-				"title": "pectoral (jewelry)",
-				"tag": "pectoral (jewelry)",
-				"tooltip": "Egyptian jewelry worn upon the neck or chest.\nUnlike the usekh it doesn't cover fully the shoulders."
-			},
-			{
-				"title": "tribal jewelry",
-				"tag": "tribal jewelry"
-			}
-		],
-		"score": 0
-	},
-	{
-		"section": "Legwear",
-		"tag": "legwear",
-		"only_tag": "legwear only",
-		"legwear": "Garments worn on legs",
-		"options": [
-			{
-				"title": "Fishnet legwear",
-				"tag": "fishnet legwear"
-			},
-			{
-				"title": "Knee highs",
-				"tag": "knee highs"
-			},
-			{
-				"title": "Leggings",
-				"tag": "leggings"
-			},
-			{
-				"title": "Leg warmers",
-				"tag": "leg warmers"
-			},
-			{
-				"title": "Leg wraps",
-				"tag": "leg wraps"
-			},
-			{
-				"title": "Pantyhose",
-				"tag": "pantyhose"
-			},
-			{
-				"title": "Stockings",
-				"tag": "stockings"
-			},
-			{
-				"title": "Tights",
-				"tag": "tights"
-			},
-			{
-				"title": "Thigh highs",
-				"tag": "thigh highs"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Tail Accessory",
-		"tag": "tail accessory",
-		"only_tag": "accessories only",
-		"tooltip": "Decorative accessory placed on tail",
-		"options": [
-			{
-				"title": "Tail bag",
-				"tag": "tail bag"
-			},
-			{
-				"title": "Tailband",
-				"tag": "tailband"
-			},
-			{
-				"title": "Tail bell",
-				"tag": "tail bell"
-			},
-			{
-				"title": "Tail belt",
-				"tag": "tail belt"
-			},
-			{
-				"title": "Tail collar",
-				"tag": "tail collar"
-			},
-			{
-				"title": "Tail garter",
-				"tag": "tail garter"
-			},
-			{
-				"title": "Tail ornament",
-				"tag": "tail ornament"
-			},
-			{
-				"title": "Tail ribbon",
-				"tag": "tail ribbon"
-			}
-		],
-		"score": 0
-	},
-	{
-		"section": "Tail Jewelry",
-		"tag": "tail jewelry",
-		"only_tag": "jewelry only",
-		"tooltip": "Jewelry that is placed on the tail",
-		"options": [
-			{
-				"title": "Tail bangle",
-				"tag": "tail bangle",
-				"tooltip": "A rigid ring worn on the tail."
-			},
-			{
-				"title": "Tail bracelet",
-				"tag": "tail bracelet"
-			},
-			{
-				"title": "Tail ring",
-				"tag": "tail ring"
-			},
-			{
-				"title": "Tail ring (piercing)",
-				"tag": "tail ring (piercing)"
-			}
-		],
-		"score": 0
-	},
-	{
-		"section": "Tailwear",
-		"tag": "tail clothing",
-		"only_tag": "",
-		"tooltip": "Clothing designed to be worn on the tail",
-		"options": [
-			{
-				"title": "Fishnet Tailwear",
-				"tag": "fishnet tailwear"
-			},
-			{
-				"title": "Tail sleeve",
-				"tag": "tail sleeve"
-			},
-			{
-				"title": "Tail stocking",
-				"tag": "tail stocking"
-			},
-			{
-				"title": "Tail warmer",
-				"tag": "tail warmer"
-			}
-		],
-		"score": 10
-	},
-	{
-		"section": "Topwear",
-		"tag": "topwear",
-		"only_tag": "topwear only",
-		"tooltip": "A garment that covers the upper body.",
-		"options": [
-			{
-				"title": "Coat",
-				"tag": "coat"
-			},
-			{
-				"title": "Jacket",
-				"tag": "jacket"
-			},
-			{
-				"title": "Shirt",
-				"tag": "shirt"
-			},
-			{
-				"title": "Sweater",
-				"tag": "sweater"
-			},
-			{
-				"title": "Vest",
-				"tag": "vest"
-			}
-		],
-		"score": 150
-	},
-	{
-		"section": "Underwear",
-		"tag": "underwear",
-		"only_tag": "underwear only",
-		"tooltip": "Clothing designed to be worn underneath other clothing",
-		"options": [
-			{
-				"title": "Boxer briefs",
-				"tag": "boxer briefs"
-			},
-			{
-				"title": "Boxers (clothing)",
-				"tag": "boxers (clothing)"
-			},
-			{
-				"title": "Boy shorts",
-				"tag": "boy shorts"
-			},
-			{
-				"title": "Bra",
-				"tag": "bra"
-			},
-			{
-				"title": "Briefs",
-				"tag": "briefs"
-			},
-			{
-				"title": "Jockstrap",
-				"tag": "jockstrap"
-			},
-			{
-				"title": "Lingerie",
-				"tag": "lingerie"
-			},
-			{
-				"title": "Panties",
-				"tag": "panties"
-			},
-			{
-				"title": "Thong",
-				"tag": "thong"
-			}
-		],
-		"score": 50
-	}
-]
 
 const BODY_TRAITS: Array[Dictionary] = [
 	{"title": "Aroused", "tag": "aroused"},
@@ -1549,8 +949,10 @@ var current_character: String = "":
 		character_clothing.root_visible = valid_character
 		body_traits.get_root().collapsed = not valid_character
 		body_properties_window.menu_enabled = valid_character
+		nude_level_slider.editable = valid_character
 		if not valid_character:
 			body_properties_window.clear()
+			nude_level_slider.value = 0
 var color_node: TreeItem = null
 var current_page: int = 0:
 	set(new_current):
@@ -1567,6 +969,7 @@ var body_data: Dictionary[String, Dictionary] = {}
 
 var character_clothing: WizardClothingTree
 var current_project_size: Vector2 = Vector2(310, 34)
+var _nude_level: int = 0
 
 @onready var title_label: Label = $MainPanel/MainContainer/TitleLabel
 @onready var previous_button: Button = $MainPanel/MainContainer/MarginContainer/NavigationContainer/PreviousButton
@@ -1657,6 +1060,10 @@ var current_project_size: Vector2 = Vector2(310, 34)
 @onready var save_char_btn: Button = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/NameContainer/SaveCharBtn
 @onready var body_properties_window: WizardBodyPropertiesGUI = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Wizard/CharacterField/MainWindow
 
+@onready var nude_level_label: Label = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/NudeContainer/NudeLabel
+@onready var nude_level_slider: HSlider = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/NudeContainer/NudeLevelSlider
+@onready var debounce_timer: Timer = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others/NudeContainer/NudeLevelSlider/DebounceTimer
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -1667,7 +1074,7 @@ func _ready() -> void:
 	character_clothing.root_visible = false
 	
 	clothing_parent.add_child(character_clothing)
-	clothing_parent.move_child(character_clothing, 0)
+	clothing_parent.move_child(character_clothing, 1)
 	
 	characters_tree.create_item()
 	body_traits.create_item()
@@ -1717,6 +1124,11 @@ func _ready() -> void:
 		if body_trait.has("tooltip") and not body_trait["tooltip"].is_empty():
 			new_trait.set_tooltip_text(0, body_trait["tooltip"])
 		new_trait.set_editable(0, true)
+	
+	nude_level_slider.drag_started.connect(_on_nude_level_drag_started)
+	nude_level_slider.drag_ended.connect(_on_nude_level_drag_ended)
+	debounce_timer.timeout.connect(_on_nude_slider_debounce_timeout)
+	nude_level_slider.value_changed.connect(_on_nude_slider_value_changed)
 	
 	play_pause_btn.pressed.connect(_on_play_pressed)
 	stop_btn.pressed.connect(_on_stop_pressed)
@@ -2221,7 +1633,8 @@ func create_character(default_name: String = "") -> void:
 		"lore_age": "",
 		"bodies": {},
 		"clothing": {},
-		"traits": {}}
+		"traits": {},
+		"nude_level": 0}
 	character_nodes[uuid] = new_character
 	
 	new_character.select(0)
@@ -2322,7 +1735,9 @@ func save_character() -> void:
 		"bodies": body_textures,
 		"clothing": used_clothing,
 		"traits": selected_traits,
-		"body_tags": body_properties_window.get_tags()}
+		"body_tags": body_properties_window.get_tags(),
+		"clothing_tags": character_clothing.get_clothing_tags(),
+		"nude_level": _nude_level}
 
 
 func save_wizard_character() -> void:
@@ -2397,6 +1812,9 @@ func _on_character_selected() -> void:
 	var clothing: Dictionary = dict["clothing"]
 	character_clothing.set_state(clothing)
 	
+	var nude_level: int = dict.get("nude_level", 0)
+	nude_level_slider.value = nude_level
+	
 	var traits_dict: Dictionary = dict["traits"]
 	for bod_trait in body_traits.get_root().get_children():
 		var id: String = bod_trait.get_metadata(0)
@@ -2447,7 +1865,6 @@ func generate_tags() -> Array[String]:
 	elif shading_type_opt_btn.selected == 2:
 		tags.append("soft shading")
 	
-	
 	if 0 < bg_opt_btn.selected:
 		tags.append(bg_opt_btn.get_item_text(bg_opt_btn.selected))
 	
@@ -2477,7 +1894,6 @@ func generate_tags() -> Array[String]:
 		if group.button_pressed:
 			tags.append(group.text)
 	
-	
 	match characters.size():
 		0:
 			tags.append("zero pictured")
@@ -2493,8 +1909,6 @@ func generate_tags() -> Array[String]:
 	for character_key in characters:
 		var character: Dictionary = characters[character_key]
 		var character_tags: Array[String] = []
-		var clothing_section_scores: Array[String] = []
-		var clothing_score: int = 0
 		var char_gender_id: String = character["gender"]
 		var body_type_id: String = character["body"]
 		
@@ -2540,45 +1954,11 @@ func generate_tags() -> Array[String]:
 				character_tags.append(
 					GENDERS[character["lore_gender"]]["tag"] + " (lore)")
 		
-		var only_wear: bool = true
-		var first_clothing_id: String = ""
-		var CLOTHING_LOOKUP: Dictionary = {}
-		for item: Dictionary in CLOTHING:
-			CLOTHING_LOOKUP[item["tag"]] = item
-		
-		for section_id:String in character["clothing"]:
-			var clothing_dict: Dictionary = character["clothing"][section_id]
-			
-			if first_clothing_id.is_empty(): # We do empty checks instead of constant assigning
-				first_clothing_id = section_id
-			
-			# We're wearing something OTHER than this clothing, so it's not "only wear"ing this.
-			if only_wear and first_clothing_id != section_id:
-				only_wear = false
-			
-			# We check if we previously added this score to prevent adding scores
-			# twice for the same item.
-			if section_id not in clothing_section_scores:
-				clothing_score += CLOTHING_LOOKUP[section_id]["score"]
-				clothing_section_scores.append(section_id)
-			# Since it's ID now, we need to iterate
-			character_tags.append(CLOTHING_LOOKUP[section_id]["tag"])
-			
-			for sub_id in clothing_dict: # Now a dictionary
-				if not clothing_dict[sub_id]:
-					continue
-				
-				for subsection:Dictionary in CLOTHING_LOOKUP[section_id]["options"]:
-					if subsection["tag"] != sub_id:
-						continue
-					character_tags.append(subsection["tag"])
-					break
-		
-		if only_wear and not first_clothing_id.is_empty() and CLOTHING_LOOKUP.has(first_clothing_id) and not CLOTHING_LOOKUP[first_clothing_id]["only_tag"].is_empty():
-			character_tags.append(CLOTHING_LOOKUP[first_clothing_id]["only_tag"])
-		
 		if not character["body_tags"].is_empty():
 			character_tags.append_array(character["body_tags"])
+		
+		if not character["clothing_tags"].is_empty():
+			character_tags.append_array(character["clothing_tags"])
 		
 		for bod_trait:String in character["traits"].keys():
 			if not character["traits"][bod_trait]:
@@ -2594,50 +1974,30 @@ func generate_tags() -> Array[String]:
 			elif bod_trait == "pregnant" and char_gender_id != "ambiguous_gender":
 				character_tags.append("pregnant " + gender_tag)
 		
-		if 300 <= clothing_score:
-			character_tags.append("fully clothed")
-		elif 200 <= clothing_score:
-			character_tags.append("mostly clothed")
-		elif 0 < clothing_score:
-			character_tags.append("mostly nude")
-		else:
-			character_tags.append("nude")
+		var clothing_level: int = character.get("nude_level", 0)
+		match clothing_level:
+			0:
+				var nude_body: String = "nude %s" % body_tag
+				character_tags.append(nude_body)
+			1:
+				var m_n: String = "mostly nude %s" % body_tag
+				character_tags.append(m_n)
+			2:
+				var m_c: String = "mostly clothed %s" % body_tag
+				character_tags.append(m_c)
+			3:
+				var clothed_body: String = "fully clothed %s" % body_tag
+				character_tags.append(clothed_body)
 		
-		if clothing_section_scores.has("bottomwear") and not clothing_section_scores.has("topwear"):
-			if clothing_section_scores.has("underwear"):
-				if not Arrays.has_any(character_tags, get_bottom_underwear_items()):
-					character_tags.append("bottomless")
-			else:
-				character_tags.append("bottomless")
-		
-		if Arrays.has_all(clothing_section_scores, ["topwear", "underwear"]) and not clothing_section_scores.has("bottomwear") and Arrays.has_any(clothing_section_scores, get_bottom_underwear_items()):
-			character_tags.append("pantsless")
-		
-		if clothing_section_scores.has("topwear") and not Arrays.has_any(clothing_section_scores, ["bottomwear", "underwear", "diaper"]):
-			character_tags.append("bottomless")
-		
-		if clothing_section_scores.has("bottomwear") and not clothing_section_scores.has("topwear"):
-			if clothing_section_scores.has("underwear"):
-				if character_tags.has("bra"):
-					character_tags.append("shirtless")
-				else:
-					character_tags.append("topless")
-			else:
-				character_tags.append("topless")
-		
-		if Arrays.has_any(clothing_section_scores, ["bottomwear", "diaper"]) and not clothing_section_scores.has("topwear"):
-			if character_tags.has("bra"):
-				character_tags.append("shirtless")
-			else:
-				character_tags.append("topless")
-		
-		Arrays.append_uniques(tags, character_tags)
+		tags.append_array(character_tags)
 	
 	if 0 < characters.size():
 		tags.append_array(get_pose_tags())
 		tags.append_array(get_action_tags())
 		tags.append_array(get_penetration_tags())
 		tags.append_array(get_sex_pose_tags())
+	
+	Arrays.deduplicate_strings(tags)
 	
 	return tags
 
@@ -2650,21 +2010,6 @@ func _on_property_button_clicked(item: TreeItem, _column: int, id: int, _mouse_b
 		wizard_checkboxes.set_boxes_checked(item.get_metadata(1)["selected_ids"], true)
 		wizard_checkboxes.show_box(get_local_mouse_position() - Vector2(20, 20))
 		color_node = item
-
-
-func get_bottom_underwear_items() -> Array[String]:
-	var underwear: Array[String] = []
-	
-	for item in CLOTHING:
-		if item["tag"] != "underwear":
-			continue
-		for option:Dictionary in item["options"]:
-			if option["tag"] == "bra":
-				continue
-			underwear.append(option["tag"])
-		break
-	
-	return underwear
 
 
 func add_body_types(to: OptionButton, select: int = 0) -> void:
@@ -3121,6 +2466,46 @@ func _on_media_type_selected(type: int) -> void:
 	
 	line_style_opt_btn.select(0)
 	_on_line_style_selected(0)
+
+
+func _on_nude_slider_value_changed(_value: float) -> void:
+	if debounce_timer.is_stopped():
+		_update_nude_level_label()
+
+
+func _update_nude_level_label() -> void:
+	var new_level: int = int(nude_level_slider.value)
+	if new_level == _nude_level:
+		return
+	
+	_nude_level = new_level
+	match new_level:
+		0:
+			nude_level_label.text = "Nude"
+			nude_level_label.tooltip_text = "Character isn't wearing any clothing at all"
+		1:
+			nude_level_label.text = "Mostly Nude"
+			nude_level_label.tooltip_text = "A clothed character with a completely\nunclothed torso and groin"
+		2:
+			nude_level_label.text = "Mostly Clothed"
+			nude_level_label.tooltip_text = "Fully clothed character whose clothing\nis pulled aside or partially removed"
+		3:
+			nude_level_label.text = "Fully Clothed"
+			nude_level_label.tooltip_text = "Character is wearing a full set of clothing\n(Footwear optional)"
+
+
+func _on_nude_slider_debounce_timeout() -> void:
+	_update_nude_level_label()
+
+
+func _on_nude_level_drag_started() -> void:
+	_update_nude_level_label()
+	debounce_timer.start()
+
+
+func _on_nude_level_drag_ended(_value_changed: bool) -> void:
+	_update_nude_level_label()
+	debounce_timer.stop()
 
 
 func id_to_tags(type: int, ids: Array[String], variant: String = "", suffix: bool = true, color_count_exceptions: Array = []) -> Array[String]:

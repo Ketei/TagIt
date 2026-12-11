@@ -232,6 +232,8 @@ func _get_full_data(raw_tag: String) -> Dictionary:
 		str("[eSix API] SUGGESTIONS request failed: ", s_res[0], "/", s_res[1]),
 		DataManager.LogLevel.INFO)
 	
+	Arrays.subtract_array(suggestions, parents, true)
+	
 	SingletonManager.TagIt.log_message(
 			"[eSix API] DATA request completed.",
 			DataManager.LogLevel.INFO)
