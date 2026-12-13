@@ -33,11 +33,13 @@ func _ready() -> void:
 	menu_popup.max_size.y = 300
 	
 	for key in body_entries:
+		if typeof(key) != TYPE_STRING or typeof(body_entries[key]) != TYPE_DICTIONARY:
+			continue
 		if body_entries[key].is_empty():
 			continue
 		
 		var data: Dictionary = body_entries[key]
-		var submenu_str: String = data.get("menu", "")
+		var submenu_str: String = DictUtils.get_string_value(data, "menu")
 		if submenu_str.is_empty():
 			continue
 		
@@ -48,11 +50,24 @@ func _ready() -> void:
 	var keys: Array = submenu_items.keys()
 	keys.sort()
 	
-	for submenu_str in keys:
+	for submenu_str: String in keys:
 		var arr: Array = submenu_items[submenu_str]
 		if arr.is_empty():
 			continue
-		arr.sort()
+		# --- START MODIFICATION ---
+		arr.sort_custom(
+				func(a: String, b: String) -> bool:
+					var a_data: Dictionary = body_entries.get(a, DictUtils.EMPTY)
+					var b_data: Dictionary = body_entries.get(b, DictUtils.EMPTY)
+					var a_name: String = DictUtils.get_string_value(
+							a_data,
+							"display",
+							"[MISSING DISPLAY]")
+					var b_name: String = DictUtils.get_string_value(
+							b_data,
+							"display",
+							"[MISSING DISPLAY]")
+					return a_name.naturalnocasecmp_to(b_name) < 0)
 		
 		var pop: PopupMenu = PopupMenu.new()
 		pop.max_size.y = 300
@@ -300,6 +315,19 @@ func _on_add_field_pressed(idx: int, pop: PopupMenu) -> void:
 	_add_field_internal(field_key, DictUtils.EMPTY, false)
 
 
+func _array_to_typed_string(arr: Array) -> Array[String]:
+	var new_arr: Array[String] = []
+	if arr.is_empty():
+		return new_arr
+	var filtered_items: Array = arr.filter(_filter_for_strings)
+	new_arr.assign(filtered_items)
+	return new_arr
+
+
+func _filter_for_strings(item: Variant) -> bool:
+	return typeof(item) == TYPE_STRING
+
+
 func _add_field_internal(field_key: String, saved_props: Dictionary, start_collapsed: bool) -> void:
 	if submenus.has(field_key):
 		var pop: PopupMenu = submenus[field_key]
@@ -315,13 +343,27 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 		entry.visible = true
 		properties_fields.move_child(entry, -1)
 	else:
-		var data: Dictionary = body_entries[field_key]
+		var data: Dictionary = body_entries.get(field_key, DictUtils.EMPTY)
 		entry = WizardPropertyEntry.new(field_key)
 		entry.property_title = data.get("display", "[TITLE MISSING]")
 		entry.field_tooltip = data.get("tooltip", "")
 		
 		var props: Dictionary = data.get("properties", DictUtils.EMPTY)
-		for property_id in props:
+		var property_order: Array[String] = []
+		if data.has("property_order") and typeof(data["property_order"]) == TYPE_ARRAY:
+			var added_properties: Dictionary[String, bool] = {}
+			for property in data["property_order"]:
+				var type: int = typeof(property)
+				if type == TYPE_STRING:
+					if props.has(property) and not added_properties.has(property):
+						property_order.append(property)
+						added_properties[property] = true
+		
+		var string_array: Array[String] = _array_to_typed_string(props.keys())
+		
+		Arrays.append_uniques(property_order, string_array)
+		
+		for property_id in property_order:
 			var dict: Variant = props[property_id]
 			if typeof(dict) != TYPE_DICTIONARY:
 				continue
@@ -386,7 +428,7 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 		_field_pool[field_key] = entry
 	
 	if not saved_props.is_empty():
-		var props: Dictionary = body_entries[field_key].get("properties", DictUtils.EMPTY)
+		var props: Dictionary = body_entries.get(field_key, DictUtils.EMPTY).get("properties", DictUtils.EMPTY)
 		for property_id in saved_props:
 			if not props.has(property_id):
 				continue

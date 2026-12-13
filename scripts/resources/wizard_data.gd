@@ -63,6 +63,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 		"display": "Fur",
 		"tag": "fur",
 		"include_standalone": StandaloneMode.ONLY_UNIQUE,
+		"property_order": ["color", "length", "markings"],
 		"properties": {
 			"color": {
 				"display": "Fur Colors",
@@ -673,7 +674,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 					{"display": "Arrow", "tag": "arrow (marking)"},
 					{"display": "Cogweel", "tag": "cogweel (marking)"},
 					{"display": "Diamond", "tag": "diamond (marking)"},
-					{"display": "Handpring", "tag": "handprint (marking)"},
+					{"display": "Handprint", "tag": "handprint (marking)"},
 					{"display": "Heart", "tag": "heart (marking)"},
 					{"display": "Mole", "tag": "mole (marking)"},
 					{"display": "Moon", "tag": "moon (marking)"},
