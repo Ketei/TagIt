@@ -921,7 +921,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 				"mode": PropertyMode.DROPDOWN,
 				"options": [
 					{"display": "Humanoid", "tag": "humanoid penis"},
-					{"display": "Animal", "tag": "animal penis"},
+					{"display": "Animal", "tag": "animal penis", "tooltip": "When the penis belongs to an animal"},
 					{"display": "Prehensile", "tag": "prehensile penis"},
 					{"display": "Hybrid", "tag": "hybrid penis"},
 					{"display": "Mechanical", "tag": "mechanical penis"},
@@ -930,6 +930,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 			"animal_type": {
 				"display": "Animal Shape",
 				"mode": PropertyMode.DROPDOWN,
+				"tooltip": "The shape of the animal the penis is of",
 				"enabled_when": {"property": "type", "is": "animal penis"},
 				"options": [
 					{"display": "N/A"},
