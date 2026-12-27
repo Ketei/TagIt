@@ -208,7 +208,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 			"color": {
 				"display": "Ball Colors",
 				"mode": PropertyMode.COLORS,
-				"tag": "{c} anus"},
+				"tag": "{c} balls"},
 			"height": {
 				"display": "Hang",
 				"mode": PropertyMode.DROPDOWN,
@@ -932,6 +932,7 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 				"mode": PropertyMode.DROPDOWN,
 				"enabled_when": {"property": "type", "is": "animal penis"},
 				"options": [
+					{"display": "N/A"},
 					{"display": "Ant-Eater", "tag": "anteater penis"},
 					{"display": "Antelope", "tag": "antelope penis"},
 					{"display": "Armadillo", "tag": "armadillo penis"},
