@@ -215,6 +215,7 @@ func get_tags() -> Array[String]:
 			if prop.is_empty():
 				continue
 			
+			var overrides: Dictionary = prop.get("overrides", DictUtils.EMPTY)
 			var combine_with: String = prop.get("combine_with", "")
 			var combine_if: Dictionary = prop.get("combine_if", DictUtils.EMPTY)
 			var combined: bool = false
@@ -246,7 +247,13 @@ func get_tags() -> Array[String]:
 			if not combined:
 				var color_str: String = properties.get(property_id, DictUtils.EMPTY).get("tag", "")
 				for color in color_properties[property_id]:
-					var add_tag: String = color_str.format({"c": color})
+					var add_tag: String = ""
+					
+					if overrides.has(color):
+						add_tag = overrides[color]
+					else:
+						add_tag = color_str.format({"c": color})
+					
 					if not add_tag.is_empty():
 						tags.append(add_tag)
 						properties_added[property_id] = null

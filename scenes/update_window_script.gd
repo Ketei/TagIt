@@ -19,7 +19,8 @@ const adds: Array[String] = [
 const fixes: Array[String] = [
 	"Fixed tag list not focusing last item added",
 	"Fixed suggestions fir added tags not being removed",
-	"Fixed wrong color tag formatting on balls"]
+	"Fixed wrong color tag formatting on balls",
+	"Fixed the wizard not correctly using the overrides"]
 
 
 func _ready() -> void:
