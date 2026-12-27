@@ -160,3 +160,18 @@ func connect_to_hydrus(port: int, key: String) -> bool:
 	_hydrus_connection_success.emit(false)
 	
 	return false
+
+
+func is_connecting() -> bool:
+	return _trying_hydryus_connection
+
+
+func cancel_connection() -> void:
+	if not _trying_hydryus_connection:
+		return
+	hydrus_requester.cancel_request()
+	hydrus_requester.request_completed.emit(
+			HTTPRequest.RESULT_NO_RESPONSE,
+			0,
+			PackedStringArray(),
+			PackedByteArray())

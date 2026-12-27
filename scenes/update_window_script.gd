@@ -12,35 +12,13 @@ const FIX_STR: String = "[font_size=20][b][color=SKY_BLUE]Fixes[/color][/b][/fon
 
 
 const adds: Array[String] = [
-	"Added GIF support for splash screen. ᓚᘏᕐᐷ",
-	"Improved how tags are handled internally. Improving startup load speed on large databases ʕ•ᴥ•ʔ",
-	"Added a new wizard setting option that'll let you customize character properties",
-	"Added a new wizard setting option that'll let you customize clothing entries",
-	"Added a skip button on the new alt creation screen in case you only need one extra list",
-	"Added a small feedback on using shortcuts to control the tagger (Alt+c, Ctrl+i, etc.)"
-]
+	"Added some checks to prevent a race condition error",
+	"Added a new tool to limit the length of your tag-list to a determined amount of characters",
+	"Added new advanced conditional body fields for the wizard"]
 
 const fixes: Array[String] = [
-	"Fixed tag priority not being truly removed when deleted",
-	"Fixed custom sorting not working for non-registered tags",
-	"Fixed adding tags via text not respecting aliasing rules",
-	"Fixed the tag list not scrolling to the bottom when submitting new tags",
-	"Fixed apparel items not saving when working on wizard characters",
-	"Fixed GUI not responding after exporting tags to file",
-	"Fixed category icon not applying correctly to alt lists of a current project when just registering a tag",
-	"Fixed opening a project while current is unsaved causing an error",
-	"Fixed loading a template not adding suggestions for the tags",
-	"Fixed suggestions of each alt not saving properly",
-	"Fixed cancelling the save when opening a new tag list triggering the project list anyways.",
-	"Fixed custom sorting not reopening after the first time and blocking input.",
-	"Fixed alt lists not being removed from the menu on new list",
-	"Fixed 'Save As' not creating a different save of a project.",
-	"Fixed wiki thumbnail images not working correctly.",
-	"Fixed erasing tags not working correctly.",
-	"Fixed changing lists after deleting a tag causing a crash",
-	"Corrected the page count on the tags window showing a float instead of an integer",
-	"Fixed prefixes not working correctly.",
-	"Fixed wizard image viewer zoom/drag not working."]
+	"Fixed tag list not focusing last item added",
+	"Fixed suggestions fir added tags not being removed"]
 
 
 func _ready() -> void:

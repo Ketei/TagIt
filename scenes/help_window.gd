@@ -17,6 +17,9 @@ var konami: bool = false
 
 
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	var stats: Dictionary = SingletonManager.TagIt.get_database_stats()
 	registered_lbl.text = Strings.beautify_int(stats["data_count"])#str(stats["data_count"])
 	total_tags_lbl.text = Strings.beautify_int(stats["tag_count"])

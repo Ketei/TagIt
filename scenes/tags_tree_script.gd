@@ -263,6 +263,13 @@ func add_tag(tag_id: int, tag_name: String, tooltip: String = "", icon: Texture2
 	return new_tag
 
 
+func focus_last_tag() -> void:
+	if _current_tags.is_empty():
+		return
+	var last: TreeItem = get_root().get_child(-1)
+	scroll_to_item.call_deferred(last)
+
+
 func remove_tag_from_text(tag: String) -> void:
 	if not _tag_trees.has(tag):
 		return

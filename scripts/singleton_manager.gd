@@ -6,6 +6,7 @@ signal singletons_ready
 
 var TagIt: DataManager = null
 var eSixAPI: ESixManager = null
+var _block_reloads: bool = false
 
 
 func _ready() -> void:
@@ -17,6 +18,10 @@ func _ready() -> void:
 
 
 func reload_singletons() -> void:
+	if _block_reloads:
+		return
+	_block_reloads = true
+	
 	if TagIt != null:
 		TagIt.queue_free()
 		TagIt = null

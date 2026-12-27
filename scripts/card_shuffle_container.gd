@@ -83,15 +83,11 @@ func hide_child(card: Control) -> void:
 		tween.set_ease(Tween.EASE_OUT)
 		tween.set_trans(Tween.TRANS_CIRC)
 		tween.tween_property(card, ^"modulate", Color.TRANSPARENT, 1.0)
-		#await tween.finished
-		#card.visible = false
 	else:
 		var tween: Tween = create_tween()
 		tween.set_ease(Tween.EASE_OUT)
 		tween.set_trans(Tween.TRANS_CIRC)
 		tween.parallel().tween_property(card, ^"modulate", Color.TRANSPARENT, 1.0)
-		#await tween.finished
-		#card.visible = false
 
 
 func show_child(card: Control) -> void:

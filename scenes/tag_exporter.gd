@@ -25,6 +25,9 @@ var _using_search: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	tags_tree.create_item()
 	
 	all_valid_tags = SingletonManager.TagIt.get_all_tag_names(true)

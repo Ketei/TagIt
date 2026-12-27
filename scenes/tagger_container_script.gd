@@ -20,8 +20,8 @@ enum MediaType {
 	VIDEO
 	}
 
-var _undo: UndoRedo = UndoRedo.new()
 var lists: Dictionary[String, TagList] = {}
+var _undo: UndoRedo = UndoRedo.new()
 var shared_list: TagList = TagList.new()
 var current_list: String = "":
 	get():
@@ -163,6 +163,8 @@ var sorting_node: Control = null
 
 func _ready() -> void:
 	TagIt = SingletonManager.TagIt
+	if not TagIt.is_singleton_ready():
+		await TagIt.singleton_finished
 	
 	# --- Visual Setup ---
 	reset_image_btn.visible = false
@@ -175,9 +177,9 @@ func _ready() -> void:
 	list_opt_btn.set_item_metadata(0, "")
 	list_opt_btn.select(0)
 	
-	add_tag_ln_edt.use_timer = SingletonManager.TagIt.settings.use_autofill
+	add_tag_ln_edt.use_timer = TagIt.settings.use_autofill
 	
-	generate_list_btn.disabled = SingletonManager.TagIt.get_site_count() == 0
+	generate_list_btn.disabled = TagIt.get_site_count() == 0
 	
 	visibility_changed.connect(_on_visibility_changed)
 	
@@ -674,24 +676,28 @@ func generate_tag_list() -> void:
 	
 	var ids: Array[int] = Arrays.create_typed(TYPE_INT, id_tags.values())
 	
-	var final_tag_ids: Array[int] = SingletonManager.TagIt.get_final_tag_ids(ids)
-	var sorted_tags: Dictionary = SingletonManager.TagIt.sort_tag_ids_by_priority(final_tag_ids)
+	var final_tag_ids: Array[int] = TagIt.get_final_tag_ids(ids)
+	var sorted_tags: Dictionary = TagIt.sort_tag_ids_by_priority(final_tag_ids)
 	if not sorted_tags.has(0):
 		sorted_tags[0] = Arrays.create_typed(TYPE_INT)
 	
 	var named_ids: Dictionary[String, int] = {}
-	var use_prefixes: bool = SingletonManager.TagIt.site_uses_prefixes(site_opt_btn.get_selected_website_id())
+	var use_prefixes: bool = TagIt.site_uses_prefixes(site_opt_btn.get_selected_website_id())
 	
 	var custom_id_priorities: Dictionary[int, int] = {}
 	if not custom_order_list.is_empty():
 		var custom_keys: Array[String] = Arrays.create_typed(TYPE_STRING, custom_order_list.keys())
-		var custom_tag_ids: Dictionary = SingletonManager.TagIt.get_tags_ids(custom_keys)
-		for custom_tag in custom_tag_ids:
-			custom_id_priorities[custom_tag_ids[custom_tag]] = custom_order_list[custom_tag]
+		var custom_tag_ids: Dictionary = TagIt.get_tags_ids(custom_keys) # [string, int]
+		var tag_ids: Array[int] = Arrays.create_typed(TYPE_INT, custom_tag_ids.values())
+		var alias_map: Dictionary = TagIt.get_alias_consequents(tag_ids)
+		for custom_tag:String in custom_tag_ids:
+			var custom_id: int = custom_tag_ids[custom_tag]
+			var final_id: int = alias_map.get(custom_id, custom_id)
+			custom_id_priorities[final_id] = custom_order_list[custom_tag]
 	
 	for priority in sorted_tags:
 		# ID: Name
-		var tag_names: Dictionary[int, String] = SingletonManager.TagIt.get_tags_name(sorted_tags[priority], use_prefixes)
+		var tag_names: Dictionary[int, String] = TagIt.get_tags_name(sorted_tags[priority], use_prefixes)
 		
 		for tag_id in tag_names:
 			var tag_text: String = tag_names[tag_id]
@@ -726,7 +732,7 @@ func generate_tag_list() -> void:
 	for priority in priorities:
 		tags_array.append_array(tag_priorities[priority])
 	
-	var website_data: Dictionary = SingletonManager.TagIt.get_site_formatting(formatter_opt_btn.get_selected_website_id())
+	var website_data: Dictionary = TagIt.get_site_formatting(formatter_opt_btn.get_selected_website_id())
 	
 	for tag_idx in range(tags_array.size()):
 		tags_array[tag_idx] = tags_array[tag_idx].replace(" ", website_data["whitespace"])
@@ -1140,6 +1146,8 @@ func add_tags_from_action(action: String, tags: Array[String]) -> void:
 	_undo.add_undo_method(_undo_add_tags.bind(current_list, valid_tags.duplicate()))
 	_undo.commit_action()
 	
+	tags_tree.focus_last_tag()
+	
 	var ids: Dictionary = TagIt.get_tags_ids(valid_tags)
 	var valid_tag_ids: Array[int] = Arrays.create_typed(TYPE_INT, ids.values())
 	var sugg_ids: Array = SingletonManager.TagIt.get_suggestions_for_tags(valid_tag_ids)
@@ -1181,6 +1189,9 @@ func clean_undo() -> void:
 
 
 func _do_add_tags(on_list: String, tags: Array[String]) -> void:
+	if tags.is_empty():
+		return
+	
 	var list: TagList = shared_list if on_list.is_empty() else lists.get(on_list)
 	if list == null:
 		return
@@ -1190,6 +1201,8 @@ func _do_add_tags(on_list: String, tags: Array[String]) -> void:
 		var id: int = TagIt.get_tag_id(tag)
 		if list.add_tag(tag, id) and update:
 			_add_tag_to_tree(id, tag)
+		if list.remove_suggestion(tag) and update:
+			suggestion_tags.remove_suggestion(tag)
 
 
 func _undo_add_tags(on_list: String, tags: Array[String]) -> void:
@@ -1226,6 +1239,8 @@ func _do_load_template(on_list: String, tags: Array[String], groups: Dictionary[
 		var id: int = SingletonManager.TagIt.get_tag_id(tag)
 		if list.add_tag(tag, id) and at_list:
 			_add_tag_to_tree(id, tag)
+		if list.remove_suggestion(tag) and at_list:
+			suggestion_tags.remove_suggestion(tag)
 	
 	for group_id in groups:
 		var data: Dictionary = groups[group_id]
@@ -1342,6 +1357,8 @@ func _do_add_search_tags(tags: Array[String], list: String) -> void:
 		
 		if list_obj.add_tag(tag, id) and on_list:
 			_add_tag_to_tree(id, tag)
+		if list_obj.remove_suggestion(tag) and on_list:
+			suggestion_tags.remove_suggestion(tag)
 
 
 func _undo_add_search_tags(tags: Array[String], list: String) -> void:
@@ -1612,6 +1629,8 @@ func _on_tag_submited(text: String) -> void:
 	_undo.add_do_method(_do_add_tags.bind(current_list, tags_array.duplicate()))
 	_undo.add_undo_method(_undo_add_tags.bind(current_list, tags_array.duplicate()))
 	_undo.commit_action()
+	
+	tags_tree.focus_last_tag()
 	list_changed.emit()
 	
 	var last_item: TreeItem = tags_tree.get_root().get_child(-1)
@@ -1661,9 +1680,12 @@ func _do_add_tag(tag: String, list: String) -> void:
 		return
 	
 	var id: int = SingletonManager.TagIt.get_tag_id(tag)
+	var on_current: bool = current_list == list
 	
-	if target_list.add_tag(tag, id) and current_list == list:
+	if target_list.add_tag(tag, id) and on_current:
 		_add_tag_to_tree(id, tag)
+	if target_list.remove_suggestion(tag) and on_current:
+		suggestion_tags.remove_suggestion(tag)
 
 
 func _undo_add_tag(tag: String, list: String) -> void:
@@ -1817,6 +1839,8 @@ func _do_add_group_tags(on_list: String, tags: Array[String], groups_to_remove: 
 		
 		if list.add_tag(tag, tag_id) and current:
 			_add_tag_to_tree(tag_id, tag)
+		if list.remove_suggestion(tag) and current:
+			suggestion_tags.remove_suggestion(tag)
 
 
 func _undo_add_group_tags(on_list: String, tags: Array[String], group_data: Dictionary[int, Dictionary]) -> void:
@@ -1855,6 +1879,8 @@ func _on_suggestions_activated(suggestions: Array[String]) -> void:
 	_undo.add_undo_method(_undo_add_suggestion_tags.bind(current_list, tags_to_add.duplicate(), suggestions.duplicate()))
 	_undo.commit_action()
 	
+	tags_tree.focus_last_tag()
+	
 	list_changed.emit()
 
 
@@ -1875,6 +1901,8 @@ func _do_add_suggestion_tags(on_list: String, tags: Array[String], suggestions: 
 		var id: int = SingletonManager.TagIt.get_tag_id(item)
 		if list.add_tag(item, id) and on_current:
 			_add_tag_to_tree(id, item)
+		if list.remove_suggestion(item) and on_current:
+			suggestion_tags.remove_suggestion(item)
 
 
 func _undo_add_suggestion_tags(on_list: String, tags: Array[String], suggestions: Array[String]) -> void:
@@ -2041,6 +2069,8 @@ func _do_add_dropped_groups(on_list: String, tags: Array[String], groups: Dictio
 		var id: int = SingletonManager.TagIt.get_tag_id(tag)
 		if list.add_tag(tag) and u:
 			_add_tag_to_tree(id, tag)
+		if list.remove_suggestion(tag) and u:
+			suggestion_tags.remove_suggestion(tag)
 
 
 func _undo_add_dropped_groups(on_list: String, tags: Array[String], groups: Dictionary[int, Dictionary]) -> void:
@@ -2102,6 +2132,8 @@ func _do_move_tags_to_new_list(from_list: String, to_list: String, tags: Array[S
 		var moved: bool = target_list.add_tag(tag, id)
 		if moved and on_target:
 			_add_tag_to_tree(id, tag)
+		if target_list.remove_suggestion(tag) and on_target:
+			suggestion_tags.remove_suggestion(tag)
 		var removed: bool = origin_list.remove_tag_text(tag)
 		if removed and on_origin:
 			tags_tree.remove_tag_from_text(tag)
@@ -2118,6 +2150,8 @@ func _undo_move_tags_to_new_list(origin_list: String, target_list: String, tags:
 		if origin.add_tag(tag) and on_list:
 			var id: int = SingletonManager.TagIt.get_tag_id(tag)
 			_add_tag_to_tree(id, tag)
+		if origin.remove_suggestion(tag) and on_list:
+			suggestion_tags.remove_suggestion(tag)
 
 
 func _on_move_tags_to_list_pressed(list: String, tags: Array[String]) -> void:
@@ -2146,6 +2180,8 @@ func _do_move_tags_to(origin: String, target: String, tags: Array[String]) -> vo
 			tags_tree.remove_tag_from_text(tag)
 		if target_list.add_tag(tag, id) and on_target:
 			_add_tag_to_tree(id, tag)
+		if target_list.remove_suggestion(tag) and on_target:
+			suggestion_tags.remove_suggestion(tag)
 
 
 func _on_open_prioritizer_pressed() -> void:

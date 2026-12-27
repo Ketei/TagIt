@@ -16,6 +16,9 @@ var groups: Dictionary = {}
 
 
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	set_prev_arrow_disabled(true)
 	set_next_arrow_disabled(true)
 	current_page_spn_bx.value_changed.connect(on_value_changed)

@@ -19,6 +19,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
 	alias_tree.create_item()
 	alias_tree.set_column_title(0, "Prefix Symbol")
 	alias_tree.set_column_title(1, "Tag Formatting")

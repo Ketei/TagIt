@@ -138,7 +138,7 @@ func _ready() -> void:
 	relevancy_spn_bx.value = TagIt.settings.suggestion_relevancy
 	relevancy_spn_bx.editable = request_sugg_chk_btn.button_pressed
 	blacklist_used_chk_btn.button_pressed = TagIt.settings.blacklist_used_suggestions
-	backup_freq_spn_bx.value = SingletonManager.TagIt.settings.backup_frequency
+	backup_freq_spn_bx.value = TagIt.settings.backup_frequency
 	
 	expand_btn.pressed.connect(_on_expand_api_pressed)
 	new_site_btn.pressed.connect(_on_new_site_pressed)

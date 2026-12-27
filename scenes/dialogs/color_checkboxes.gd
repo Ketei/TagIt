@@ -61,6 +61,14 @@ func _process(_delta: float) -> void:
 		set_process(false)
 
 
+func is_color_selected(color: String) -> bool:
+	if _pending_colors.has(color):
+		return true
+	if _fields.has(color):
+		return _fields[color].button_pressed
+	return false
+
+
 func _build_fields() -> void:
 	if _is_built:
 		return

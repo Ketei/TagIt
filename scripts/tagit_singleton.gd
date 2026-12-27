@@ -20,6 +20,9 @@ signal website_updated(site_id: int, data_updated: Dictionary)
 signal website_deleted(site_id: int)
 signal icon_created(icon_id: int)
 signal icon_deleted(icon_id: int)
+signal singleton_finished
+
+signal _db_initialized
 
 const APP_CONFIG_PATH: String = "user://config.cfg"
 const DATABASE_PATH: String = "user://tag_database.db"
@@ -28,7 +31,7 @@ const DB_VERSION: int = 7
 const PROJECTS_VERSION: int = 4
 const TEMPLATES_VERSION: int = 4
 const STORAGE_VERSION: int = 9
-const TAGIT_VERSION_ARRAY: Array[int] = [3, 7, 10]
+const TAGIT_VERSION_ARRAY: Array[int] = [3, 8, 1]
 const MAX_PARENT_RECURSION: int = 100
 const IMAGE_LIMITS: Vector2i = Vector2i(1000, 1000)
 const LEV_DISTANCE: float = 0.75
@@ -66,6 +69,7 @@ var _hydrus_connected: bool = false:
 			return
 		_hydrus_connected = h
 		hydrus_connection_changed.emit(h)
+var _singleton_working: bool = false
 
 var tag_database: SQLite = null
 var icons: Dictionary[int, Dictionary] = {} # id: {name: string, texture: resource}
@@ -110,8 +114,27 @@ static func is_valid_append_format(format: String) -> bool:
 	return _valid_appends.has(format)
 
 
-# Needs to be run on main tagger load.
 func _ready() -> void:
+	_singleton_working = true
+	var init_task_id: int = WorkerThreadPool.add_task(_initialize_data_worker)
+	await _db_initialized
+	WorkerThreadPool.wait_for_task_completion(init_task_id)
+	SingletonManager._block_reloads = false
+	_singleton_working = false
+	if OS.is_stdout_verbose():
+		verbose = true
+		tag_database.verbosity_level = SQLite.VerbosityLevel.VERBOSE
+	else:
+		tag_database.verbosity_level = SQLite.VerbosityLevel.NORMAL
+	
+	singleton_finished.emit()
+
+
+func is_singleton_ready() -> bool:
+	return not _singleton_working
+
+
+func _initialize_data_worker() -> void:
 	settings = AppSettingsRes.get_settings()
 	
 	if not DirAccess.dir_exists_absolute(TemplateResource.TEMPLATE_PATH.get_base_dir()):
@@ -126,9 +149,7 @@ func _ready() -> void:
 		DirAccess.make_dir_absolute(TagItProjectResource.get_thumbnails_path())
 	
 	tag_database = SQLite.new()
-	if OS.is_stdout_verbose():
-		verbose = true
-		tag_database.verbosity_level = SQLite.VerbosityLevel.VERBOSE
+	tag_database.verbosity_level = SQLite.VerbosityLevel.QUIET
 	tag_database.path = DATABASE_PATH
 	tag_database.foreign_keys = true
 	
@@ -245,31 +266,6 @@ func _ready() -> void:
 					"description": "A category for tags that lacks specificity.",
 					"icon_color": "ffffff"})
 
-	var version: int = tag_database.select_rows("_version", "", ["version"])[0]["version"]
-	if version < DB_VERSION:
-		update_tables(version)
-		tag_database.update_rows("_version", "version = " + str(version), {"version": DB_VERSION})
-
-	tag_database.query("CREATE INDEX IF NOT EXISTS idx_data_tag_id ON data(tag_id);")
-	tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_nocase ON tags(name COLLATE NOCASE);")
-	tag_database.query("CREATE INDEX IF NOT EXISTS idx_tags_name_length ON tags(LENGTH(name));")
-	tag_database.query("CREATE INDEX IF NOT EXISTS idx_relationships_child ON relationships(child);")
-	tag_database.query("CREATE INDEX IF NOT EXISTS idx_suggestions_suggestion_id ON suggestions(suggestion_id);")
-	tag_database.query("CREATE INDEX IF NOT EXISTS idx_aliases_consequent ON aliases(consequent);")
-
-	# Clean up tags that are not found in any of the reference tables.
-	tag_database.query(
-		"DELETE FROM tags
-		WHERE is_valid != 0
-		AND NOT EXISTS (SELECT 1 FROM data WHERE data.tag_id = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.parent = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM relationships WHERE relationships.child = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.tag_id = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM suggestions WHERE suggestions.suggestion_id = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.antecedent = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM aliases WHERE aliases.consequent = tags.id)
-		AND NOT EXISTS (SELECT 1 FROM group_suggestions WHERE group_suggestions.tag_id = tags.id);")
-	
 	var version_row: Array = tag_database.select_rows("_version", "", ["version"])
 	var db_version: int = version_row[0]["version"]
 	if db_version < DB_VERSION:
@@ -306,15 +302,40 @@ func _ready() -> void:
 	if TagItStorage.get_storage_version() < STORAGE_VERSION:
 		update_storage()
 	
-	var default_color: String = tag_database.select_rows("categories", "id = 1", ["icon_color"])[0]["icon_color"]
+	var def_color_query: String = "SELECT icon_color FROM categories WHERE id = 1;"
+	tag_database.query(def_color_query)
+	var query_result: Array = tag_database.query_result
+	
+	var default_color: String = "ffffff"
+	if query_result.is_empty():
+		if query_result.size() == 1:
+			default_color = query_result[0].get("icon_color", "ffffff")
+		else:
+			for result in query_result:
+				if result.has("icon_color"):
+					default_color = result["icon_color"]
+					break
+	
 	_default_icon_color = Color.from_string(default_color, Color.WHITE)
 	
-	for icon in tag_database.select_rows("icons", "", ["id", "name"]):
+	var icon_query: String = "SELECT id, name FROM icons;"
+	tag_database.query(icon_query)
+	var icon_result: Array = tag_database.query_result
+	for icon in icon_result:
+		if icon.has("journal_mode"):
+			continue
+		
 		icons[icon["id"]] = {
 			"name": icon["name"] if icon["name"] != null else "",
 			"texture": null}
 	
-	for category in tag_database.select_rows("categories", "", ["id", "icon_id", "icon_color"]):
+	var category_query: String = "SELECT id, icon_id, icon_color FROM categories;"
+	tag_database.query(category_query)
+	var category_result: Array = tag_database.query_result
+	
+	for category in category_result:
+		if category.has("journal_mode"):
+			continue
 		var id_data: Variant = category.get("icon_id", 1)
 		var color_data: Variant = category.get("icon_color", "ffffff")
 		
@@ -322,6 +343,8 @@ func _ready() -> void:
 		var color: String = color_data if typeof(color_data) == TYPE_STRING else "ffffff"
 		
 		icon_category[category["id"]] = {"icon": id, "color": color}
+	
+	_db_initialized.emit.call_deferred()
 
 
 func is_connected_to_hydrus() -> bool:
@@ -1922,7 +1945,12 @@ func get_icon_of_category(category: int) -> Texture2D:
 
 func get_tag_groups() -> Dictionary:
 	var groups: Dictionary = {}
-	for group in tag_database.select_rows("groups", "", ["*"]):
+	var group_query: String = "SELECT * FROM groups;"
+	tag_database.query(group_query)
+	var query_res: Array = tag_database.query_result
+	for group in query_res:
+		if group.has("journal_mode"):
+			continue
 		groups[group["id"]] = {
 			"name": group["name"] if group["name"] != null else "",
 			"description": group["description"] if group["description"] != null else ""}
@@ -2146,6 +2174,27 @@ func get_aliases_consequent_names_from(tag_ids: Array[int]) -> Dictionary[int, S
 	return exisiting_aliases
 
 
+func get_alias_consequents(antecedents: Array[int]) -> Dictionary[int, int]:
+	var result_dict: Dictionary[int, int] = {}
+	if antecedents.is_empty():
+		return result_dict
+
+	var placeholders: PackedStringArray = []
+	placeholders.resize(antecedents.size())
+	placeholders.fill("?")
+
+	var query: String = "
+		SELECT antecedent, consequent 
+		FROM aliases 
+		WHERE antecedent IN (" + ", ".join(placeholders) + ");"
+	tag_database.query_with_bindings(query, antecedents)
+
+	for row in tag_database.query_result:
+		result_dict[row["antecedent"]] = row["consequent"]
+
+	return result_dict
+
+
 func get_aliases_for_tags(tag_names: Array[String]) -> Dictionary[String, String]:
 	var result_map: Dictionary[String, String] = {}
 	if tag_names.is_empty():
@@ -2256,7 +2305,12 @@ func search_aliases(tags: Array[int]) -> Dictionary:
 func get_categories() -> Dictionary:
 	var all_cats: Dictionary = {}
 	
-	for category in tag_database.select_rows("categories", "", ["*"]):
+	var categories_query: String = "SELECT * FROM categories;"
+	tag_database.query(categories_query)
+	var result: Array = tag_database.query_result
+	for category in result:
+		if category.has("journal_mode"):
+			continue
 		all_cats[category["id"]] = {
 		"name": category["name"] if category["name"] != null else "",
 		"description": category["description"] if category["description"] != null else "",
@@ -2729,7 +2783,8 @@ func site_uses_prefixes(site_id: int) -> bool:
 
 func get_sites() -> Dictionary:
 	var all_sites: Dictionary = {}
-	for site in tag_database.select_rows("sites", "", ["*"]):
+	var result: Array = tag_database.select_rows("sites", "", ["*"])
+	for site in result:
 		all_sites[site["id"]] = {
 			"name": site["name"] if site["name"] != null else "",
 			"whitespace": site["whitespace"],
@@ -3185,31 +3240,50 @@ func format_prefix(clean_text: String, _prefixes: Array[String] = [], _formats: 
 
 
 func get_final_tag_ids(current_list: Array[int]) -> Array[int]:
-	var all_tags: Array[int] = []
+	var all_tags: Dictionary[int, bool] = {}
+	var queue: Array[int] = []
 	var final_tags: Array[int] = []
 	
-	all_tags.assign(current_list)
-	all_tags.sort()
+	queue.assign(current_list)
 	
-	for tag in current_list:
-		var parents: Array[int] = get_parents_recursive(tag)
+	while not queue.is_empty():
+		var aliases: Dictionary[int, int] = get_alias_consequents(queue)
+		var next_queue: Array[int] = []
 		
-		for parent_tag in parents:
-			var tag_id: int = Arrays.binary_search(all_tags, parent_tag)
-			if tag_id == -1:
-				Arrays.insert_sorted_asc(all_tags, parent_tag)
-
-	var id_query: String = "(" + ",".join(all_tags) + ")"
+		for tag_id: int in queue:
+			var resolved_id: int = aliases.get(tag_id, tag_id)
+			if all_tags.has(resolved_id):
+				continue
+			all_tags[resolved_id] = true
+			
+			var parents: Array[int] = get_parents_recursive(resolved_id)
+			for parent_id: int in parents:
+				if not all_tags.has(parent_id):
+					next_queue.append(parent_id)
+		
+		queue = next_queue
 	
-	tag_database.query( # id, priority, iS_valid
-			"SELECT id, is_valid FROM tags WHERE id IN " + 
-			id_query + ";")
+	if all_tags.is_empty():
+		return final_tags
 	
-	for query in tag_database.query_result:
-		if not query["is_valid"] and not settings.include_invalid:
+	var tag_ids: Array[int] = []
+	tag_ids.assign(all_tags.keys())
+	
+	var placeholders: PackedStringArray = []
+	placeholders.resize(tag_ids.size())
+	placeholders.fill("?")
+	
+	var query: String = "
+		SELECT id, is_valid
+		FROM tags
+		WHERE id IN (" + ", ".join(placeholders) + ");"
+	tag_database.query_with_bindings(query, tag_ids)
+	
+	for row in tag_database.query_result:
+		if not row.get("is_valid", true) and not settings.include_invalid:
 			continue
 		
-		final_tags.append(query["id"])
+		final_tags.append(row["id"])
 	
 	return final_tags
 
@@ -3278,6 +3352,8 @@ func quit_request() -> void:
 	SingletonManager.eSixAPI.close_esix_api()
 	tag_database.close_db()
 	settings.save()
+	if not is_singleton_ready():
+		await singleton_finished
 	get_tree().quit()
 
 
@@ -3651,14 +3727,13 @@ func search_for_tag_contains(text: String, limit: int = 10, use_distance: bool =
 			continue
 
 		var upper_tag: String = tag.to_upper()
-		# Changed: Pass threshold for early-exit optimization
+		
 		var best_score: float = Strings.levenshtein_similarity(upper_text, upper_tag, threshold)
 
 		# Compare against each individual word in multi-word tags
 		var words: PackedStringArray = upper_tag.split(" ", false)
 		if words.size() > 1:
 			for word: String in words:
-				# Changed: Pass threshold for early-exit optimization
 				var word_score: float = Strings.levenshtein_similarity(upper_text, word, threshold)
 				if word_score > best_score:
 					best_score = word_score
@@ -3920,10 +3995,17 @@ func show_splash() -> void:
 	new_splash.add_child(new_bg_col)
 	splash_node.add_child(new_splash)
 	add_child(splash_node)
-	if not splash_node.is_node_ready():
-		await splash_node.ready
+	splash_node.set_meta(&"show_time", Time.get_ticks_msec())
 	if animated:
 		new_splash.play()
+
+
+func get_splash_display_time() -> float:
+	if splash_node == null or not splash_node.has_meta(&"show_time"):
+		return 0.0
+	
+	var start_msec: int = splash_node.get_meta(&"show_time")
+	return float(Time.get_ticks_msec() - start_msec) / 1000.0
 
 
 static func using_custom_splash() -> bool:

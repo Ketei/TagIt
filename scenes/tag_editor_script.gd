@@ -33,6 +33,9 @@ var initial_groups: Array[int] = []
 
 
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	load_tag_groups()
 	load_categories()
 	saved_notification.visible = false

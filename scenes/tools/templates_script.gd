@@ -53,6 +53,8 @@ func _init() -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
 	template_tree.create_item()
 	group_tree.create_item()
 	tags_tree.create_item()

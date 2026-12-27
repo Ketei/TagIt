@@ -18,6 +18,9 @@ enum ItemType {
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	var sorting_root: TreeItem = sorting_tree.create_item()
 	sorting_root.set_metadata(0, {"type": ItemType.ROOT})
 	sorting_root.collapsed = false

@@ -965,7 +965,6 @@ var current_page: int = 0:
 		current_page_lbl.text = str(current_page + 1)
 		title_label.text = sections[current_page]
 var _applying_character: bool = false
-var body_data: Dictionary[String, Dictionary] = {}
 
 var character_clothing: WizardClothingTree
 var current_project_size: Vector2 = Vector2(310, 34)
@@ -1067,8 +1066,6 @@ var _nude_level: int = 0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	body_data = WizardBodyData.get_body_entries()
-	
 	var clothing_parent: VBoxContainer = $MainPanel/MainContainer/MainPanel/Characters/MainContainer/CharDataSmoothScroll/ScrollPanel/DataContainer/Others
 	character_clothing = WizardClothingTree.new()
 	character_clothing.root_visible = false

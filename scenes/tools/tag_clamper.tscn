@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://cj17cq8ud17lm"]
+
+[ext_resource type="Script" uid="uid://cux45ajsq34df" path="res://scenes/tools/tag_clamper_script.gd" id="1_w5djf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rgpde"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="TagClamper" type="HBoxContainer" unique_id=958382644]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+script = ExtResource("1_w5djf")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1457768085]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="OriginalTxtEdt" type="TextEdit" parent="VBoxContainer" unique_id=2138481580]
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "Original Tags"
+wrap_mode = 1
+
+[node name="ConfigContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1673594415]
+layout_mode = 2
+
+[node name="SeparatorLnEdt" type="LineEdit" parent="VBoxContainer/ConfigContainer" unique_id=1552528702]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Separator"
+
+[node name="CharacterSpn" type="SpinBox" parent="VBoxContainer/ConfigContainer" unique_id=1257344679]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+tooltip_text = "Output will be limited to this amount of characters."
+allow_greater = true
+suffix = "Characters"
+
+[node name="ResizeBtn" type="Button" parent="VBoxContainer" unique_id=1824299180]
+layout_mode = 2
+text = "Resize"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="." unique_id=542073416]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ResultTxtEdit" type="TextEdit" parent="VBoxContainer2" unique_id=2101263096]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_readonly_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
+theme_override_styles/read_only = SubResource("StyleBoxFlat_rgpde")
+placeholder_text = "Resulting Tags"
+editable = false
+wrap_mode = 1
+
+[node name="CopyBtn" type="Button" parent="VBoxContainer2" unique_id=1478606247]
+layout_mode = 2
+text = "Copy"

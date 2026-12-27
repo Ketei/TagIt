@@ -17,6 +17,9 @@ var group_blacklist: PackedInt64Array = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	tags_tree.create_item()
 	groups_tree.create_item()
 	

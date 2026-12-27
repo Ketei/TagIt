@@ -28,6 +28,10 @@ const TOOLS: Array[Dictionary] = [
 		"scene": preload("res://scenes/tools/wizard_character.tscn"),
 		"name": "Wizard Characters"
 	},
+	{
+		"scene": preload("res://scenes/tools/tag_clamper.tscn"),
+		"name": "List Length Limiter"
+	}
 ]
 
 const MessageConfirmationDialog = preload("res://scenes/dialogs/message_confirmation_dialog.gd")

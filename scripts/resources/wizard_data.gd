@@ -927,6 +927,53 @@ const BODY_ENTRIES: Dictionary[String, Dictionary] = {
 					{"display": "Mechanical", "tag": "mechanical penis"},
 					{"display": "Unusual", "tag": "unusual penis"},
 					{"display": "N/A"}]},
+			"animal_type": {
+				"display": "Animal Shape",
+				"mode": PropertyMode.DROPDOWN,
+				"enabled_when": {"property": "type", "is": "animal penis"},
+				"options": [
+					{"display": "Ant-Eater", "tag": "anteater penis"},
+					{"display": "Antelope", "tag": "antelope penis"},
+					{"display": "Armadillo", "tag": "armadillo penis"},
+					{"display": "Bat", "tag": "chiropteran penis"},
+					{"display": "Bear", "tag": "ursine penis"},
+					{"display": "Bovine", "tag": "bovine penis"},
+					{"display": "Camel", "tag": "camelid penis"},
+					{"display": "Canine", "tag": "canine penis"},
+					{"display": "Cervine", "tag": "cervine penis"},
+					{"display": "Cetacean", "tag": "cetacean penis"},
+					{"display": "Crocodile", "tag": "crocodilian penis"},
+					{"display": "Duck", "tag": "duck penis"},
+					{"display": "Echidna", "tag": "echidna penis"},
+					{"display": "Elephant", "tag": "elephant penis"},
+					{"display": "Equine", "tag": "equine penis"},
+					{"display": "Feline", "tag": "feline penis"},
+					{"display": "Fossa", "tag": "fossa penis"},
+					{"display": "Gastropod", "tag": "gastropod penis"},
+					{"display": "Giraffe", "tag": "giraffe penis"},
+					{"display": "Goat", "tag": "caprine penis"},
+					{"display": "Hyena", "tag": "hyaenid penis"},
+					{"display": "Kangaroo", "tag": "marsupial penis"},
+					{"display": "Ostrich", "tag": "ostrich penis"},
+					{"display": "Otter", "tag": "lutrine penis"},
+					{"display": "Pig", "tag": "porcine penis"},
+					{"display": "Rabbit", "tag": "lagomorph penis"},
+					{"display": "Raccoon", "tag": "raccoon penis"},
+					{"display": "Rhino", "tag": "rhino penis"},
+					{"display": "Rodent", "tag": "rodent penis"},
+					{"display": "Seal", "tag": "seal penis"},
+					{"display": "Shark", "tag": "claspers"},
+					{"display": "Tapir", "tag": "tapir penis"},
+					{"display": "Tasmanian Tiger", "tag": "thylacine penis"},
+					{"display": "Turtle", "tag": "turtle penis"},
+					{"display": "Weasel", "tag": "mustelid penis"}]},
+			"knotted_canine": {
+				"display": "Knotted",
+				"mode": PropertyMode.CHECK,
+				"check_display": "Knotted Penis",
+				"tooltip": "When the penis of the character posseses a knot",
+				"tags": {true: "knotted penis"},
+				"enabled_when": {"property": "animal_type", "is": "canine penis"}},
 			"color": {
 				"display": "Penis Colors",
 				"mode": PropertyMode.COLORS,
@@ -1943,6 +1990,14 @@ const CLOTHING_ENTRIES: Dictionary[String, Dictionary] = {
 }
 
 
+static var _importer_regex: RegEx
+
+
+static func _static_init() -> void:
+	_importer_regex = RegEx.new()
+	_importer_regex.compile("^(?J)(?:(?<op><=|>=|==|!=|[<>=!])\\s*(?<num>-?\\d+(?:\\.\\d+)?)|(?<num>-?\\d+(?:\\.\\d+)?)\\s*(?<op><=|>=|==|!=|[<>=!]))$")
+
+
 static func _property_mode_to_str(mode: PropertyMode) -> String:
 	match mode:
 		PropertyMode.DROPDOWN:
@@ -1957,6 +2012,61 @@ static func _property_mode_to_str(mode: PropertyMode) -> String:
 			return "multi_choice"
 		_:
 			return ""
+
+
+static func _str_range_to_data(text: String) -> Dictionary:
+	if text.is_empty():
+		return {}
+	
+	var reg_result: RegExMatch = _importer_regex.search(text)
+	if reg_result == null:
+		return {}
+	
+	var op_str: String = ""
+	var num_str: String = ""
+	var inverted_op: bool = false
+	
+	var op_val: int = OP_EQUAL
+	
+	if reg_result.get_string(1).is_empty():
+		num_str = reg_result.get_string(3)
+		op_str = reg_result.get_string(4)
+		inverted_op = true
+	else:
+		op_str = reg_result.get_string(1)
+		num_str = reg_result.get_string(2)
+	
+	match op_str:
+		"=", "==":
+			op_val = OP_EQUAL
+		"!", "!=":
+			op_val = OP_NOT_EQUAL
+		"<":
+			if inverted_op: # 10< -> >10
+				op_val = OP_GREATER
+			else:
+				op_val = OP_LESS
+		">":
+			if inverted_op: # 10> -> <10
+				op_val = OP_LESS
+			else:
+				op_val = OP_GREATER
+		"<=":
+			if inverted_op: # 10<= -> >=10
+				op_val = OP_GREATER_EQUAL
+			else: # <=10
+				op_val = OP_LESS_EQUAL
+		">=":
+			if inverted_op: # 10 >= -> <= 10
+				op_val = OP_LESS_EQUAL
+			else: # >= 10
+				op_val = OP_GREATER_EQUAL
+	
+	var data: Dictionary = {
+		"integer": int(num_str.to_float()),
+		"operator": op_val}
+	
+	return data
 
 
 static func _str_to_property_mode(text: String) -> int:
@@ -1999,6 +2109,17 @@ static func _str_to_standalone(stand_str: String) -> int:
 			return StandaloneMode.ALWAYS
 		_:
 			return StandaloneMode.NEVER
+
+
+static func _operator_to_str(operator: int) -> String:
+	match operator:
+		OP_EQUAL: return "=="
+		OP_NOT_EQUAL: return "!="
+		OP_LESS: return "<"
+		OP_LESS_EQUAL: return "<="
+		OP_GREATER: return ">"
+		OP_GREATER_EQUAL: return ">="
+		_: return "=="
 
 
 static func get_clothing_entries() -> Dictionary[String, Dictionary]:
@@ -2049,6 +2170,15 @@ static func get_body_entries() -> Dictionary[String, Dictionary]:
 						var mode_string: String = prop_dict.get("mode", "")
 						var mode: int = _str_to_property_mode(mode_string)
 						prop_dict["mode"] = mode
+						
+						if prop_dict.has("enabled_when") and prop_dict["enabled_when"] is Dictionary and prop_dict["enabled_when"].has("is"):
+							var is_data: Variant = prop_dict["enabled_when"]["is"]
+							if is_data is String:
+								var op_data: Dictionary = _str_range_to_data(is_data.strip_edges())
+								if not op_data.is_empty():
+									prop_dict["enabled_when"]["is"] = op_data["integer"]
+									prop_dict["enabled_when"]["operator"] = op_data["operator"]
+				
 				var dict: Dictionary[String, Dictionary]
 				dict.assign(data)
 				return dict
@@ -2090,6 +2220,12 @@ static func export_body_entries() -> void:
 			var mode: int = prop_dict.get("mode", -1)
 			if -1 < mode:
 				prop_dict["mode"] = _property_mode_to_str(mode)
+			if prop_dict.get("enabled_when", DictUtils.EMPTY).has("operator"):
+				var target: Dictionary = prop_dict["enabled_when"]
+				var op_string: String = _operator_to_str(target["operator"])
+				var math_str: String = op_string + str(target["is"])
+				target["is"] = math_str
+				target.erase("operator")
 	
 	var path: String = ProjectSettings.globalize_path(EXPORT_PATH)
 	var file := FileAccess.open(path, FileAccess.WRITE)

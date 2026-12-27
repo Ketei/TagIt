@@ -2,6 +2,9 @@ extends OptionButton
 
 
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await  SingletonManager.TagIt.singleton_finished
+	
 	var websites := SingletonManager.TagIt.get_sites()
 	for site in websites:
 		add_item(websites[site]["name"], site)

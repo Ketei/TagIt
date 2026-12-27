@@ -54,7 +54,7 @@ func _ready() -> void:
 		var arr: Array = submenu_items[submenu_str]
 		if arr.is_empty():
 			continue
-		# --- START MODIFICATION ---
+		
 		arr.sort_custom(
 				func(a: String, b: String) -> bool:
 					var a_data: Dictionary = body_entries.get(a, DictUtils.EMPTY)
@@ -364,10 +364,11 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 		Arrays.append_uniques(property_order, string_array)
 		
 		for property_id in property_order:
-			var dict: Variant = props[property_id]
-			if typeof(dict) != TYPE_DICTIONARY:
+			var dict_data: Variant = props[property_id]
+			if dict_data is not Dictionary:
 				continue
 			
+			var dict: Dictionary = dict_data
 			match dict.get("mode", -1):
 				WizardBodyData.PropertyMode.DROPDOWN:
 					var option_data: Variant = dict.get("options", Arrays.EMPTY)
@@ -380,6 +381,19 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 								option_data,
 								default,
 								DictUtils.get_string_value(dict, "tooltip"))
+						
+						if dict.has("enabled_when"):
+							var enabled_data: Variant = dict["enabled_when"]
+							if enabled_data is Dictionary:
+								var enabled_dict: Dictionary = enabled_data
+								if enabled_dict.has_all(["property", "is"]) and enabled_dict["property"] is String:
+									var op_data: Variant = enabled_dict.get("operator", OP_EQUAL)
+									var operator: int = op_data if op_data is int else OP_EQUAL
+									entry.add_validation_to(
+										property_id,
+										enabled_dict["property"],
+										enabled_dict["is"],
+										operator)
 				WizardBodyData.PropertyMode.CHECK:
 					var def_data: Variant = dict.get("default", false)
 					var default: bool = def_data if typeof(def_data) == TYPE_BOOL else false
@@ -389,6 +403,18 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 							DictUtils.get_string_value(dict, "check_display"),
 							default,
 							DictUtils.get_string_value(dict, "tooltip"))
+					if dict.has("enabled_when"):
+							var enabled_data: Variant = dict["enabled_when"]
+							if enabled_data is Dictionary:
+								var enabled_dict: Dictionary = enabled_data
+								if enabled_dict.has_all(["property", "is"]) and enabled_dict["property"] is String:
+									var op_data: Variant = enabled_dict.get("operator", OP_EQUAL)
+									var operator: int = op_data if op_data is int else OP_EQUAL
+									entry.add_validation_to(
+										property_id,
+										enabled_dict["property"],
+										enabled_dict["is"],
+										operator)
 				WizardBodyData.PropertyMode.RANGE:
 					var n_min: int = 0
 					var n_max: int = 100
@@ -402,6 +428,7 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 							n_min = int(min_d)
 						if typeof(max_d) == TYPE_INT or typeof(max_d) == TYPE_FLOAT:
 							n_max = int(max_d)
+					
 					entry.add_range_property(
 							property_id,
 							DictUtils.get_string_value(dict, "display", "[MISSING DISPLAY]"),
@@ -409,11 +436,35 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 							n_max,
 							default,
 							DictUtils.get_string_value(dict, "tooltip", ""))
+					if dict.has("enabled_when"):
+						var enabled_data: Variant = dict["enabled_when"]
+						if enabled_data is Dictionary:
+							var enabled_dict: Dictionary = enabled_data
+							if enabled_dict.has_all(["property", "is"]) and enabled_dict["property"] is String:
+								var op_data: Variant = enabled_dict.get("operator", OP_EQUAL)
+								var operator: int = op_data if op_data is int else OP_EQUAL
+								entry.add_validation_to(
+									property_id,
+									enabled_dict["property"],
+									enabled_dict["is"],
+									operator)
 				WizardBodyData.PropertyMode.COLORS:
 					entry.add_color_property(
 							property_id,
 							DictUtils.get_string_value(dict, "display", "[MISSING DISPLAY]"),
 							DictUtils.get_string_value(dict, "tooltip"))
+					if dict.has("enabled_when"):
+							var enabled_data: Variant = dict["enabled_when"]
+							if enabled_data is Dictionary:
+								var enabled_dict: Dictionary = enabled_data
+								if enabled_dict.has_all(["property", "is"]) and enabled_dict["property"] is String:
+									var op_data: Variant = enabled_dict.get("operator", OP_EQUAL)
+									var operator: int = op_data if op_data is int else OP_EQUAL
+									entry.add_validation_to(
+										property_id,
+										enabled_dict["property"],
+										enabled_dict["is"],
+										operator)
 				WizardBodyData.PropertyMode.MULTI_SELECT:
 					var opt_data: Variant = dict.get("options", Arrays.EMPTY)
 					var options: Array = opt_data if typeof(opt_data) == TYPE_ARRAY else Arrays.EMPTY
@@ -422,6 +473,18 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 							DictUtils.get_string_value(dict, "display", "[MISSING DISPLAY]"),
 							options,
 							DictUtils.get_string_value(dict, "tooltip", ""))
+					if dict.has("enabled_when"):
+							var enabled_data: Variant = dict["enabled_when"]
+							if enabled_data is Dictionary:
+								var enabled_dict: Dictionary = enabled_data
+								if enabled_dict.has_all(["property", "is"]) and enabled_dict["property"] is String:
+									var op_data: Variant = enabled_dict.get("operator", OP_EQUAL)
+									var operator: int = op_data if op_data is int else OP_EQUAL
+									entry.add_validation_to(
+										property_id,
+										enabled_dict["property"],
+										enabled_dict["is"],
+										operator)
 		
 		properties_fields.add_child(entry)
 		entry.remove_property.connect(_on_remove_field_pressed)
@@ -454,6 +517,7 @@ func _add_field_internal(field_key: String, saved_props: Dictionary, start_colla
 						entry.set_multi_select_property(property_id, saved_val)
 	
 	entry.collapsed = start_collapsed
+	entry._update_dependants()
 	added_fields[field_key] = entry
 
 

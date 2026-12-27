@@ -1,6 +1,8 @@
 extends Control
 
 
+signal _startup_data_loaded(data: Dictionary)
+
 # ----- Scene Preload -----
 const CREATE_GROUP_DIALOG = preload("res://scenes/dialogs/create_group_dialog.tscn")
 const NEW_TAG_DIALOG = preload("res://scenes/dialogs/new_tag_dialog.tscn")
@@ -147,11 +149,22 @@ func _ready() -> void:
 	hide_all_sections()
 	tab_bar.current_tab = 0
 	on_tab_changed(0)
+	if OS.has_feature("editor"):
+		TagIt.show_splash()
+	
+	if not TagIt.is_singleton_ready():
+		await TagIt.singleton_finished
 	
 	loaded_project = TagItProject.new()
 	
-	project_index = TagItProjectResource.get_projects()
-	project_index.validate_projects()
+	var startup_task_id: int = WorkerThreadPool.add_task(_load_startup_data_worker)
+	var startup_data: Dictionary = await _startup_data_loaded
+	WorkerThreadPool.wait_for_task_completion(startup_task_id)
+	
+	project_index = startup_data["project_index"]
+	project_backup = startup_data["project_backup"]
+	var shortcuts: Dictionary = startup_data["shortcuts"]
+	var configured_splash_time: float = startup_data["splash_time"]
 	
 	sort_submenu = PopupMenu.new()
 	sort_submenu.add_item("Alphabetically", 0)
@@ -166,17 +179,18 @@ func _ready() -> void:
 	tag_editor.visible = false
 	
 	generate_icon_range()
+	await get_tree().process_frame
 	
 	var menu_popup: PopupMenu = menu_button.get_popup()
 	
-	menu_popup.set_item_shortcut(0, load("res://shortcuts/new_list_shortcut.tres"))
-	menu_popup.set_item_shortcut(1, load("res://shortcuts/new_alt_list_shortcut.tres"))
-	menu_popup.set_item_shortcut(2, load("res://shortcuts/save_list_shortcut.tres"))
-	menu_popup.set_item_shortcut(3, load("res://shortcuts/save_list_as_shortcut.tres"))
-	menu_popup.set_item_shortcut(4, load("res://shortcuts/open_list_shortcut.tres"))
-	menu_popup.set_item_shortcut(10, load("res://shortcuts/add_template.tres"))
-	menu_popup.set_item_shortcut(11, load("res://shortcuts/import_from_text_shortcut.tres"))
-	menu_popup.set_item_shortcut(14, load("res://shortcuts/quit_shortcut.tres"))
+	menu_popup.set_item_shortcut(0, shortcuts["new_list"])
+	menu_popup.set_item_shortcut(1, shortcuts["new_alt_list"])
+	menu_popup.set_item_shortcut(2, shortcuts["save_list"])
+	menu_popup.set_item_shortcut(3, shortcuts["save_list_as"])
+	menu_popup.set_item_shortcut(4, shortcuts["open_list"])
+	menu_popup.set_item_shortcut(10, shortcuts["add_template"])
+	menu_popup.set_item_shortcut(11, shortcuts["import_text"])
+	menu_popup.set_item_shortcut(14, shortcuts["quit"])
 	
 	var help_p: PopupMenu = help_button.get_popup()
 	var help_idx: int = help_p.get_item_index(0)
@@ -189,14 +203,13 @@ func _ready() -> void:
 			still exist.")
 	help_p.set_item_shortcut(
 			help_idx,
-			load("res://shortcuts/about_shortcut.tres"))
+			shortcuts["about"])
 	
 	# --- Loading and applying TagIt saved settings ---
 	$MainContainer/TaggerContainer/MainMargin/Containers/TagsContainer.size.x = TagIt.settings.tag_container_width
 	backup_timer.wait_time = maxf(60.0, float(TagIt.settings.backup_frequency) * 60.0)
 	
 	# Checking for autosaves
-	project_backup = AutoSave.get_autosave_file()
 	if not project_backup.exited_correctly:
 		tagger_container.set_tags_of_list("", project_backup.main_list)
 		for list_id in project_backup.lists:
@@ -205,16 +218,16 @@ func _ready() -> void:
 					project_backup.lists[list_id],
 					true)
 		
-		if not project_backup.project_uuid.is_empty():
-			if project_index.project_exists(project_backup.project_uuid):
-				var project: TagItProject = project_index.get_project_data(project_backup.project_uuid)
-				if project != null:
-					loaded_project._uuid = project_backup.project_uuid
-					get_window().title = "TagIt - " + project.title
-					
-					tagger_container.restore_from_project(project)
-					loaded_project = project
+		var restored_project: TagItProject = startup_data["restored_project"]
+		if restored_project != null:
+			loaded_project._uuid = project_backup.project_uuid
+			get_window().title = "TagIt - " + restored_project.title
+			
+			tagger_container.restore_from_project(restored_project)
+			loaded_project = restored_project
+		
 		set_save_required(true)
+		await get_tree().process_frame
 	
 	# --- Window ---
 	get_viewport().files_dropped.connect(_on_files_dropped)
@@ -254,14 +267,10 @@ func _ready() -> void:
 	
 	project_backup.exited_correctly = false # Set just in case.
 	
-	if OS.has_feature("editor"):
-		TagIt.show_splash()
+	var remaining_splash_time: float = configured_splash_time - TagIt.get_splash_display_time()
 	
-	var cfg: ConfigFile = DataManager.get_app_config()
-	var configured_splash_time: float = maxf(0.0, cfg.get_value("Splash", "duration", 2.0))
-	
-	if 0.1 < configured_splash_time:
-		await get_tree().create_timer(configured_splash_time).timeout
+	if 0.1 < remaining_splash_time:
+		await get_tree().create_timer(remaining_splash_time).timeout
 	
 	TagIt.hide_splash()
 	
@@ -314,6 +323,41 @@ func _input(event: InputEvent) -> void:
 		
 	if _local_consumed:
 		get_viewport().set_input_as_handled()
+
+
+func _load_startup_data_worker() -> void:
+	var idx: TagItProjectResource = TagItProjectResource.get_projects()
+	idx.validate_projects()
+	
+	var backup: AutoSave = AutoSave.get_autosave_file()
+	var restored: TagItProject = null
+	if not backup.exited_correctly and not backup.project_uuid.is_empty():
+		if idx.project_exists(backup.project_uuid):
+			restored = idx.get_project_data(backup.project_uuid)
+	
+	var cfg: ConfigFile = DataManager.get_app_config()
+	var splash_time: float = maxf(0.0, cfg.get_value("Splash", "duration", 2.0))
+	
+	var shortcuts: Dictionary = {
+		"new_list": load("res://shortcuts/new_list_shortcut.tres"),
+		"new_alt_list": load("res://shortcuts/new_alt_list_shortcut.tres"),
+		"save_list": load("res://shortcuts/save_list_shortcut.tres"),
+		"save_list_as": load("res://shortcuts/save_list_as_shortcut.tres"),
+		"open_list": load("res://shortcuts/open_list_shortcut.tres"),
+		"add_template": load("res://shortcuts/add_template.tres"),
+		"import_text": load("res://shortcuts/import_from_text_shortcut.tres"),
+		"quit": load("res://shortcuts/quit_shortcut.tres"),
+		"about": load("res://shortcuts/about_shortcut.tres"),
+		}
+	
+	var result: Dictionary = {
+		"project_index": idx,
+		"project_backup": backup,
+		"restored_project": restored,
+		"shortcuts": shortcuts,
+		"splash_time": splash_time,
+	}
+	_startup_data_loaded.emit.call_deferred(result)
 
 
 func _on_files_dropped(files: PackedStringArray) -> void:
@@ -1873,6 +1917,9 @@ func _notification(what):
 			backup_timer.stop()
 		# Signal the subthread to stop work
 		hydrus_images.signal_close.emit() 
+		
+		if hydrus_images.is_connecting():
+			hydrus_images.cancel_connection()
 		
 		if loading_image:
 			hydrus_large_image.cancel_request()

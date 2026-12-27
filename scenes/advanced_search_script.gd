@@ -18,6 +18,9 @@ signal cancel_pressed
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if not SingletonManager.TagIt.is_singleton_ready():
+		await SingletonManager.TagIt.singleton_finished
+	
 	position = starting_position
 	size = Vector2(307, 252)
 	group_opt_btn.get_popup().max_size.y = 300

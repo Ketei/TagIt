@@ -62,6 +62,13 @@ func has_suggestion(suggestion_text: String) -> bool:
 	return _suggestions.has(suggestion_text)
 
 
+func remove_suggestion(suggestion_text: String) -> void:
+	var target: TreeItem = _suggestions.get(suggestion_text)
+	if target != null:
+		_suggestions.erase(suggestion_text)
+		target.free()
+
+
 func get_selected_names() -> Array[String]:
 	var selected_ids: Array[String] = []
 	var current: TreeItem = get_next_selected(null)
